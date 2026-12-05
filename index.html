@@ -3450,7 +3450,16 @@ window.__GAMES__ = [
       setTimeout(function () { collect(g.id); }, 350);
       setTimeout(function () { collect(g.id); }, 1600);
     });
-    if (g.external) f.src = g.external;
+    if (g.external) {
+      var roomParam = '';
+      try { roomParam = new URLSearchParams(location.search).get('room') || ''; } catch (e) { }
+      f.src = g.external + (roomParam ? '?room=' + encodeURIComponent(roomParam) : '');
+      f.addEventListener('load', function () {
+        if (roomParam && f.contentWindow) {
+          f.contentWindow.postMessage({ t: 'mw.room', code: roomParam.toUpperCase() }, '*');
+        }
+      });
+    }
     else f.srcdoc = gsaveInject(g.html, gsavePrelude(g));
     stage.appendChild(f);
     current = { gid: g.id, frame: f, startedAt: Date.now() };
@@ -3806,6 +3815,10 @@ window.__GAMES__ = [
     buildChips();
     buildGrid();
     bindBanner();
+    try {
+      var _ir = new URLSearchParams(location.search).get('room');
+      if (_ir && /^[A-Za-z0-9]{4}$/.test(_ir)) setTimeout(function () { playGame('multi-world'); }, 420);
+    } catch (e) { }
     buildSpotlight();
     renderStats();
     applyFilter();

@@ -1108,8 +1108,8 @@ MW.Net = (() => {
     await MW.Net.loadFriends();
     renderHome();
     refreshRooms();
-    const deep = new URLSearchParams(location.search).get('room');
-    if (deep) setTimeout(() => MW.joinByCode(deep.toUpperCase()), 380);
+    const deep = new URLSearchParams(location.search).get('room') || MW.pendingRoom;
+    if (deep) setTimeout(() => MW.joinByCode(String(deep).toUpperCase()), 380);
   }
 
   /* ───────── 홈 ───────── */
@@ -3559,6 +3559,15 @@ MW.Defense = (() => {
     if (mode !== 'horror') return;
     // 세로로 길면 살짝 안내(막지는 않음)
   }
+
+  // 포털(iframe)에서 ?room=CODE 로 넘어온 초대 처리
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.t === 'mw.room' && /^[A-Z0-9]{4}$/.test(String(d.code || '').toUpperCase())) {
+      MW.pendingRoom = String(d.code).toUpperCase();
+      if (S.me && MW.joinByCode) MW.joinByCode(MW.pendingRoom);
+    }
+  });
 
   document.addEventListener('DOMContentLoaded', boot);
   if (document.readyState !== 'loading') boot();
