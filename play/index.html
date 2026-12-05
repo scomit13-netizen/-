@@ -3466,7 +3466,7 @@ MW.Defense = (() => {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   }
 
-  return { start, stop, render, resize, showHelp, get running() { return running; } };
+  return { start, stop, render, resize, showHelp, debugCoins: (n) => { coins = n; updateBuildBar(); }, get running() { return running; } };
 })();
 
 
