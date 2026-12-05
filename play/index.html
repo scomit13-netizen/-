@@ -221,9 +221,12 @@ input{font-family:inherit}
 /* ── 인게임 ── */
 .game{background:#04060A}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* 터치 입력 전용 레이어 — 캔버스 위, HUD/버튼 아래. 두 게임의 조이스틱·시점 드래그가 여기서 잡힌다 */
+#touch-catch{position:absolute;inset:0;pointer-events:auto;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #hud-top{position:absolute;top:0;left:0;right:0;padding:calc(8px + var(--safe-t)) 10px 0;display:flex;justify-content:space-between;gap:10px;
   pointer-events:none;z-index:6}
-.hud-left{display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.hud-left{display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .hud-pill{align-self:flex-start;font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:11px;background:#080D17cc;
   border:1px solid var(--line2);backdrop-filter:blur(8px);letter-spacing:.2px}
 .hud-players{display:flex;flex-direction:column;gap:5px}
@@ -244,13 +247,15 @@ input{font-family:inherit}
   padding:9px 15px;border-radius:12px;font-size:12.5px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:8;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .hp-wrap{position:absolute;left:14px;bottom:calc(16px + var(--safe-b));width:132px;height:26px;border-radius:13px;background:#0A0F19cc;
-  border:1px solid var(--line2);overflow:hidden;z-index:6;display:flex;align-items:center;justify-content:center}
+  border:1px solid var(--line2);overflow:hidden;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #hp-bar{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#FF5C5C,#FF8A5C 60%,#FFC44D);transition:width .18s}
 #hp-txt{position:relative;font-size:11px;font-weight:900;text-shadow:0 1px 3px #000}
 .touch-ui{position:absolute;inset:0;pointer-events:none;z-index:5}
 .joystick{position:absolute;left:20px;bottom:calc(58px + var(--safe-b));width:118px;height:118px;border-radius:50%;
-  background:radial-gradient(circle,#ffffff10,#ffffff06 60%,transparent 70%);border:1px solid #ffffff1f;pointer-events:auto;touch-action:none;opacity:.9}
-.js-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,#ffffff10,#ffffff06 60%,transparent 70%);border:1px solid #ffffff1f;
+  pointer-events:none;touch-action:none;opacity:.78;transition:opacity .15s,border-color .15s;will-change:left,top}
+.joystick.on{opacity:1;border-color:#3DE1FF88;box-shadow:0 0 22px #3DE1FF33 inset}
+.js-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
   background:radial-gradient(circle at 40% 35%,#BFEFFF,#3DE1FF 65%,#0E7C9B);box-shadow:0 6px 18px #0008,0 0 22px #3DE1FF55}
 .touch-right{position:absolute;right:16px;bottom:calc(52px + var(--safe-b));display:flex;align-items:flex-end;gap:12px;pointer-events:auto}
 .act-btn{width:76px;height:76px;border-radius:50%;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;
@@ -493,6 +498,7 @@ input{font-family:inherit}
   <div id="toast" class="toast"></div>
 
   <div id="touch-ui" class="touch-ui">
+    <div id="touch-catch"></div>
     <div id="joystick" class="joystick"><div class="js-knob"></div></div>
     <div class="touch-right">
       <button id="btn-act" class="act-btn">E</button>
@@ -708,6 +714,163 @@ MW.genCode = () => {
   for (let i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
   return s;
 };
+
+/* ═══════════ 11 · 모바일 터치 입력 (조이스틱 + 시점) ═══════════
+   #touch-catch 레이어가 모든 터치를 받고, 두 게임이 같은 코드를 쓴다.
+   · 왼쪽(또는 화면 전체) = 가상 조이스틱, 오른쪽 = 3D 시점 드래그
+   · 손가락마다 pointerId 로 구분 → 이동하면서 동시에 시점 회전 가능
+   · 조이스틱 그림은 pointer-events:none 이라 터치를 가로채지 않는다
+   · iframe(포털) 안에서도 innerWidth/innerHeight 기준이라 그대로 동작 */
+MW.Touch = (() => {
+  const joy = { active: false, id: null, x0: 0, y0: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
+  const look = { active: false, id: null, x0: 0, y0: 0, moved: 0 };
+  const KNOB_MAX = 30;
+  let opts = null, layer = null, ready = false;
+
+  const ringEl = () => document.getElementById('joystick');
+  const knobEl = () => document.querySelector('#joystick .js-knob');
+
+  function setKnob(dx, dy) {
+    const k = knobEl();
+    if (k) k.style.transform = `translate(calc(-50% + ${(dx * KNOB_MAX).toFixed(1)}px), calc(-50% + ${(dy * KNOB_MAX).toFixed(1)}px))`;
+  }
+  /* 조이스틱을 CSS 기본 자리(왼쪽 아래)로 되돌린다 — 인라인 값을 지워 모드별 CSS 가 살아나게 */
+  function parkRing() {
+    const j = ringEl();
+    if (j) {
+      j.style.left = ''; j.style.top = ''; j.style.bottom = ''; j.style.opacity = '';
+    }
+    setKnob(0, 0);
+  }
+  function park() {
+    const j = ringEl();
+    if (j) j.classList.remove('on');
+    parkRing();
+    joy.active = false; joy.id = null; joy.dx = joy.dy = 0;
+    look.active = false; look.id = null; look.moved = 0;
+  }
+  /* 손가락이 닿은 곳으로 조이스틱을 옮긴다(플로팅) — 화면 밖으로 나가지 않게 클램프 */
+  function placeRing(x, y) {
+    const j = ringEl();
+    if (!j) { joy.cx = x; joy.cy = y; return; }
+    const r = j.getBoundingClientRect();
+    const hw = r.width / 2, hh = r.height / 2;
+    const cx = clamp(x, hw + 6, innerWidth - hw - 6);
+    const cy = clamp(y, hh + 6, innerHeight - hh - 6);
+    j.style.left = (cx - hw) + 'px';
+    j.style.top = (cy - hh) + 'px';
+    j.style.bottom = 'auto';
+    j.style.opacity = '';
+    joy.cx = cx; joy.cy = cy;
+  }
+  function radius() {
+    const j = ringEl();
+    const r = j ? j.getBoundingClientRect() : null;
+    return r && r.width ? Math.max(24, r.width / 2 - 16) : 43;
+  }
+
+  function onDown(e) {
+    if (!opts || !layer) return;
+    if (opts.blocked && opts.blocked()) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    /* PC 마우스는 시점 전용 — 조이스틱은 터치(손가락) 몫 */
+    const isMouse = e.pointerType === 'mouse';
+    const split = opts.split;
+    const onJoySide = (opts.look && isMouse) ? false : (split == null ? true : e.clientX < innerWidth * split);
+    if (onJoySide && !joy.active) {
+      const j = ringEl();
+      if (j) {
+        const r = j.getBoundingClientRect();
+        const pad = 10;
+        const inside = e.clientX >= r.left - pad && e.clientX <= r.right + pad &&
+                       e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
+        /* 보이는 스틱을 직접 잡으면 그대로, 화면 다른 곳을 잡으면 스틱이 따라온다 */
+        if (opts.floating && !inside) placeRing(e.clientX, e.clientY);
+        else { joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2; }
+        j.classList.add('on');
+      } else { joy.cx = e.clientX; joy.cy = e.clientY; }
+      joy.active = true; joy.id = e.pointerId;
+      joy.x0 = joy.cx; joy.y0 = joy.cy;
+      joy.dx = 0; joy.dy = 0;
+      setKnob(0, 0);
+    } else if (!onJoySide && opts.look && !look.active) {
+      look.active = true; look.id = e.pointerId;
+      look.x0 = e.clientX; look.y0 = e.clientY; look.moved = 0;
+    } else return;
+    try { layer.setPointerCapture(e.pointerId); } catch (_) {}
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function onMove(e) {
+    if (!opts) return;
+    if (joy.active && e.pointerId === joy.id) {
+      const R = radius();
+      joy.dx = clamp((e.clientX - joy.x0) / R, -1, 1);
+      joy.dy = clamp((e.clientY - joy.y0) / R, -1, 1);
+      setKnob(joy.dx, joy.dy);
+      if (e.cancelable) e.preventDefault();
+    } else if (look.active && e.pointerId === look.id) {
+      const dx = e.clientX - look.x0, dy = e.clientY - look.y0;
+      look.moved += Math.abs(dx) + Math.abs(dy);
+      look.x0 = e.clientX; look.y0 = e.clientY;
+      if (opts.onLook) opts.onLook(dx, dy, 1);
+      if (e.cancelable) e.preventDefault();
+    }
+  }
+
+  function onUp(e) {
+    if (joy.active && e.pointerId === joy.id) {
+      joy.active = false; joy.id = null; joy.dx = joy.dy = 0;
+      const j = ringEl();
+      if (j) j.classList.remove('on');
+      setKnob(0, 0);
+      /* 플로팅 모드만 스틱을 제자리로 — 시점 손가락 상태는 건드리지 않는다 */
+      if (opts && opts.floating) parkRing();
+    }
+    if (look.active && e.pointerId === look.id) { look.active = false; look.id = null; }
+  }
+
+  function onCancel(e) { onUp(e); }
+
+  function onClick() {
+    if (!opts || !opts.lockOnDesktop || !layer) return;
+    if ('ontouchstart' in window) return;
+    if (layer.requestPointerLock) layer.requestPointerLock();
+  }
+
+  addEventListener('mousemove', (e) => {
+    if (!opts || !opts.onLook || !layer) return;
+    if (document.pointerLockElement !== layer) return;
+    opts.onLook(e.movementX, e.movementY, 0.62);
+  });
+  addEventListener('blur', () => { if (opts) park(); });
+
+  function start(o) {
+    opts = o || {};
+    if (!layer) layer = document.getElementById('touch-catch');
+    if (layer && !ready) {
+      ready = true;
+      layer.onpointerdown = onDown;
+      layer.onpointermove = onMove;
+      layer.onpointerup = onUp;
+      layer.onpointercancel = onCancel;
+      layer.onlostpointercapture = onUp;
+      layer.onclick = onClick;
+      layer.oncontextmenu = (e) => e.preventDefault();
+      addEventListener('pointerup', onUp, true);
+      addEventListener('pointercancel', onCancel, true);
+    }
+    park();
+    return joy;
+  }
+  function stop() { opts = null; park(); }
+
+  return {
+    start, stop, park, joy, look,
+    layer: () => (layer || (layer = document.getElementById('touch-catch'))),
+    get active() { return !!opts; }
+  };
+})();
 
 
 /* ═══════════ 20 · 네트워크 (Supabase) ═══════════ */
@@ -2008,81 +2171,47 @@ MW.Horror = (() => {
   }
 
   /* ───────── 입력 ───────── */
-  const input = { mx: 0, my: 0, look: 0, lookY: 0, sprint: false, hold: false, keys: {} };
-  let joy = { active: false, id: null, x0: 0, y0: 0, dx: 0, dy: 0 };
-  let look = { active: false, id: null, x0: 0, y0: 0, moved: 0 };
+  const input = { sprint: false, hold: false, keys: {} };
+  const joy = MW.Touch.joy;          // 공용 터치 모듈의 조이스틱 상태
+  let keyBound = false;
 
   function bindInput() {
-    const el = $('#gl');
-    el.onpointerdown = (e) => {
-      if (ended) return;
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.clientX < innerWidth * 0.45 && e.pointerType !== 'mouse') {
-        joy.active = true; joy.id = e.pointerId; joy.x0 = e.clientX; joy.y0 = e.clientY; joy.dx = 0; joy.dy = 0;
-        showJoy(e.clientX, e.clientY);
-      } else {
-        look.active = true; look.id = e.pointerId; look.x0 = e.clientX; look.y0 = e.clientY; look.moved = 0;
+    // 터치: 왼쪽 절반 조이스틱(플로팅) / 오른쪽 시점 드래그 — 공용 모듈
+    MW.Touch.start({
+      floating: true,
+      split: 0.45,
+      look: true,
+      lockOnDesktop: true,
+      blocked: () => ended,
+      onLook: (dx, dy, sens) => {
+        if (ended) return;
+        self.yaw -= dx * 0.0042 * sens;
+        self.pitch = clamp(self.pitch - dy * 0.0042 * sens, -1.15, 1.15);
       }
-      el.setPointerCapture && el.setPointerCapture(e.pointerId);
-    };
-    el.onpointermove = (e) => {
-      if (joy.active && e.pointerId === joy.id) {
-        joy.dx = clamp((e.clientX - joy.x0) / 55, -1, 1);
-        joy.dy = clamp((e.clientY - joy.y0) / 55, -1, 1);
-        moveJoy(e.clientX, e.clientY);
-      } else if (look.active && e.pointerId === look.id) {
-        const dx = e.clientX - look.x0, dy = e.clientY - look.y0;
-        look.moved += Math.abs(dx) + Math.abs(dy);
-        self.yaw -= dx * 0.0042;
-        self.pitch = clamp(self.pitch - dy * 0.0042, -1.15, 1.15);
-        look.x0 = e.clientX; look.y0 = e.clientY;
-      }
-    };
-    const up = (e) => {
-      if (e.pointerId === joy.id) { joy.active = false; joy.dx = joy.dy = 0; hideJoy(); }
-      if (e.pointerId === look.id) look.active = false;
-    };
-    el.onpointerup = up; el.onpointercancel = up;
-    el.onpointerleave = up;
+    });
+    input.hold = false; input.sprint = false; input.keys = {};
 
-    addEventListener('keydown', (e) => {
-      input.keys[e.code] = true;
-      if (e.code === 'KeyE' || e.code === 'Space') { input.hold = true; e.preventDefault(); }
-      if (e.code === 'KeyF') input.sprint = true;
-    });
-    addEventListener('keyup', (e) => {
-      input.keys[e.code] = false;
-      if (e.code === 'KeyE' || e.code === 'Space') input.hold = false;
-      if (e.code === 'KeyF') input.sprint = false;
-    });
-    addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement === el) {
-        self.yaw -= e.movementX * 0.0026;
-        self.pitch = clamp(self.pitch - e.movementY * 0.0026, -1.15, 1.15);
-      }
-    });
-    el.addEventListener('click', () => { if (!('ontouchstart' in window)) el.requestPointerLock && el.requestPointerLock(); });
+    if (!keyBound) {
+      keyBound = true;
+      addEventListener('keydown', (e) => {
+        if (!running) return;
+        input.keys[e.code] = true;
+        if (e.code === 'KeyE' || e.code === 'Space') { input.hold = true; e.preventDefault(); }
+        if (e.code === 'KeyF') input.sprint = true;
+      });
+      addEventListener('keyup', (e) => {
+        input.keys[e.code] = false;
+        if (e.code === 'KeyE' || e.code === 'Space') input.hold = false;
+        if (e.code === 'KeyF') input.sprint = false;
+      });
+    }
 
     const act = $('#btn-act');
     const setHold = (v) => { input.hold = v; };
-    act.onpointerdown = (e) => { e.preventDefault(); setHold(true); act.classList.add('dim'); };
+    act.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); setHold(true); act.classList.add('dim'); };
     act.onpointerup = (e) => { e.preventDefault(); setHold(false); act.classList.remove('dim'); };
-    act.onpointercancel = () => setHold(false);
-    act.onpointerleave = () => setHold(false);
-  }
-  function showJoy(x, y) {
-    const j = $('#joystick');
-    j.style.left = (x - 59) + 'px'; j.style.bottom = 'auto';
-    j.style.top = (y - 59) + 'px'; j.style.opacity = '.95';
-  }
-  function moveJoy(x, y) {
-    const k = $('#joystick .js-knob');
-    k.style.transform = `translate(calc(-50% + ${joy.dx * 30}px), calc(-50% + ${joy.dy * 30}px))`;
-  }
-  function hideJoy() {
-    const j = $('#joystick'), k = $('#joystick .js-knob');
-    j.style.left = '20px'; j.style.top = 'auto'; j.style.bottom = 'calc(58px + var(--safe-b))';
-    k.style.transform = 'translate(-50%,-50%)';
+    act.onpointercancel = () => { setHold(false); act.classList.remove('dim'); };
+    act.onpointerleave = () => { setHold(false); act.classList.remove('dim'); };
   }
 
   /* ───────── 충돌 ───────── */
@@ -2222,10 +2351,9 @@ MW.Horror = (() => {
   function stop() {
     running = false;
     MW.onGameChat = null;
+    MW.Touch.stop();
     if (renderer) { renderer.dispose(); renderer = null; }
     scene = null; camera = null; monsterMesh = null; players.clear();
-    const c = $('#gl');
-    if (c) { c.onpointerdown = c.onpointermove = c.onpointerup = null; }
     $$('#screen-game > div[id^="hg-"]').forEach((n) => n.remove());
   }
 
@@ -2903,39 +3031,33 @@ MW.Defense = (() => {
 
   function stop() {
     running = false; MW.onGameChat = null;
+    MW.Touch.stop();
     $('#screen-game').classList.remove('def');
     if (renderer) { renderer.dispose(); renderer = null; }
     scene = null; camera = null; players.clear(); enemies = []; turrets = [];
-    const c = $('#gl'); if (c) { c.onpointerdown = c.onpointermove = c.onpointerup = null; }
   }
 
   /* ── 입력 ── */
   const input = { keys: {}, hold: false };
-  let joy = { active: false, id: null, x0: 0, y0: 0, dx: 0, dy: 0 };
+  const joy = MW.Touch.joy;          // 공용 터치 모듈의 조이스틱 상태
+  let keyBound = false;
   function bindInput() {
-    const el = $('#gl');
-    el.onpointerdown = (e) => {
-      joy.active = true; joy.id = e.pointerId; joy.x0 = e.clientX; joy.y0 = e.clientY; joy.dx = 0; joy.dy = 0;
-    };
-    el.onpointermove = (e) => {
-      if (!joy.active || e.pointerId !== joy.id) return;
-      joy.dx = clamp((e.clientX - joy.x0) / 60, -1, 1);
-      joy.dy = clamp((e.clientY - joy.y0) / 60, -1, 1);
-      const k = $('#joystick .js-knob');
-      k.style.transform = `translate(calc(-50% + ${joy.dx * 28}px), calc(-50% + ${joy.dy * 28}px))`;
-    };
-    const up = (e) => { if (e.pointerId === joy.id) { joy.active = false; joy.dx = joy.dy = 0; $('#joystick .js-knob').style.transform = 'translate(-50%,-50%)'; } };
-    el.onpointerup = up; el.onpointercancel = up;
-
-    addEventListener('keydown', (e) => {
-      input.keys[e.code] = true;
-      if (e.code === 'Space') { input.hold = true; e.preventDefault(); }
-      if (e.code === 'Digit1') setBuild('mg');
-      if (e.code === 'Digit2') setBuild('laser');
-      if (e.code === 'Digit3') setBuild('slow');
-      if (e.code === 'Digit4') setBuild('cannon');
-    });
-    addEventListener('keyup', (e) => { input.keys[e.code] = false; if (e.code === 'Space') input.hold = false; });
+    // 터치는 화면 어디를 잡아도 이동(조이스틱은 제자리) — 공용 모듈
+    MW.Touch.start({ floating: false, split: null, look: false, blocked: () => !running });
+    input.keys = {}; input.hold = false;
+    if (!keyBound) {
+      keyBound = true;
+      addEventListener('keydown', (e) => {
+        if (!running) return;
+        input.keys[e.code] = true;
+        if (e.code === 'Space') { input.hold = true; e.preventDefault(); }
+        if (e.code === 'Digit1') setBuild('mg');
+        if (e.code === 'Digit2') setBuild('laser');
+        if (e.code === 'Digit3') setBuild('slow');
+        if (e.code === 'Digit4') setBuild('cannon');
+      });
+      addEventListener('keyup', (e) => { input.keys[e.code] = false; if (e.code === 'Space') input.hold = false; });
+    }
     const fire = $('#btn-fire');
     fire.textContent = '🔫';
     fire.onpointerdown = (e) => { e.preventDefault(); input.hold = true; };
@@ -3466,7 +3588,8 @@ MW.Defense = (() => {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   }
 
-  return { start, stop, render, resize, showHelp, debugCoins: (n) => { coins = n; updateBuildBar(); }, get running() { return running; } };
+  return { start, stop, render, resize, showHelp, debugCoins: (n) => { coins = n; updateBuildBar(); },
+    get running() { return running; }, get self() { return self; } };
 })();
 
 
