@@ -863,7 +863,12 @@ MW.Touch = (() => {
     park();
     return joy;
   }
-  function stop() { opts = null; park(); }
+  function stop() {
+    opts = null;
+    park();
+    /* PC 포인터락이 남아 커서가 사라진 채로 나가는 일이 없게 */
+    if (layer && document.pointerLockElement === layer && document.exitPointerLock) document.exitPointerLock();
+  }
 
   return {
     start, stop, park, joy, look,
