@@ -1319,7 +1319,8 @@ MW.Net = (() => {
     renderInviteList();
 
     clearInterval(hbTimer);
-    hbTimer = setInterval(() => { MW.Net.heartbeatRoom(room.code); refreshPlayers(); }, 3000);
+    hbTimer = setInterval(() => { refreshPlayers(); }, 1800);
+    setInterval(() => MW.Net.heartbeatRoom(room.code), 20000);
     // 방 상태 실시간 감시
     if (MW._roomWatch) MW._roomWatch.unsubscribe();
     MW._roomWatch = MW.Net.client().channel('roomstate:' + room.code)
@@ -1801,7 +1802,7 @@ MW.Horror = (() => {
     camera.rotation.order = 'YXZ';
     clock = new THREE.Clock();
     raycaster = new THREE.Raycaster();
-    scene.add(new THREE.AmbientLight(0x121a2e, 0.30));
+    scene.add(new THREE.AmbientLight(0x0E1526, 0.34));
     const hemi = new THREE.HemisphereLight(0x121a30, 0x03040a, 0.16); scene.add(hemi);
   }
 
@@ -1812,7 +1813,7 @@ MW.Horror = (() => {
     const wallTex = texWall();
     const floorTex = texFloor(); floorTex.repeat.set(GRID * .5, GRID * .5);
     const ceilTex = texCeil(); ceilTex.repeat.set(GRID * .5, GRID * .5);
-    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, color: 0x646C7C, roughness: .95, metalness: .04 });
+    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, color: 0x4A505E, roughness: 1, metalness: .02 });
     const wallGeo = new THREE.BoxGeometry(CELL, 3.4, CELL);
     for (let z = 0; z < GRID; z++) for (let x = 0; x < GRID; x++) {
       if (wallGrid[z][x] === 1) {
@@ -1841,8 +1842,11 @@ MW.Horror = (() => {
     lampCells.slice(0, 9).forEach(([cx, cz]) => {
       const w = cellToWorld(cx, cz);
       const g = new THREE.Group();
-      const tube = new THREE.Mesh(new THREE.BoxGeometry(1.5, .09, .26),
-        new THREE.MeshBasicMaterial({ color: 0xC9E4FF }));
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(1.62, .14, .38),
+        new THREE.MeshStandardMaterial({ color: 0x22262E, metalness: .7, roughness: .4 }));
+      housing.position.y = .06; g.add(housing);
+      const tube = new THREE.Mesh(new THREE.BoxGeometry(1.44, .07, .2),
+        new THREE.MeshBasicMaterial({ color: 0xBBD6FF }));
       g.add(tube);
       const pl = new THREE.PointLight(0xA8CDFF, 0.75, 8, 2);
       pl.position.y = -.25; g.add(pl);
@@ -1879,7 +1883,7 @@ MW.Horror = (() => {
       const pl = new THREE.PointLight(0xFF2D4A, 0.9, 8, 2); pl.position.set(w.x, 3.0, w.z); scene.add(pl);
     }
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(size, size),
-      new THREE.MeshStandardMaterial({ map: floorTex, color: 0x5A6376, roughness: .82, metalness: .16 }));
+      new THREE.MeshStandardMaterial({ map: floorTex, color: 0x3E4655, roughness: .88, metalness: .12 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true;
     scene.add(floor); walls.push(floor);
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: ceilTex, color: 0x3A404C, roughness: 1 }));
@@ -1894,15 +1898,15 @@ MW.Horror = (() => {
       const [cx, cz] = cells[i + 3] || cells[i];
       const p = cellToWorld(cx, cz);
       const g = new THREE.Group();
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.45),
-        new THREE.MeshStandardMaterial({ color: 0x1A2432, emissive: 0x0A2A3A, roughness: .82, metalness: .25 }));
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.82, 0.36),
+        new THREE.MeshStandardMaterial({ color: 0x2A303C, roughness: .85, metalness: .3 }));
       box.position.y = 1.15; box.castShadow = true; g.add(box);
       const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10),
         new THREE.MeshBasicMaterial({ color: 0xFF9A5C }));
       lamp.position.set(0, 1.47, 0.3); g.add(lamp);
       const strip = new THREE.Mesh(new THREE.BoxGeometry(.5, .06, .02), new THREE.MeshBasicMaterial({ color: 0xFF6A2A }));
       strip.position.set(0, 0.78, 0.24); g.add(strip);
-      const light = new THREE.PointLight(0xFF7A3C, 0.55, 5.5, 2); light.position.set(0, 1.62, 0.62); g.add(light);
+      const light = new THREE.PointLight(0xFF8A45, 0.42, 4.2, 2); light.position.set(0, 1.5, 0.95); g.add(light);
       g.position.copy(p); g.position.y = 0;
       scene.add(g);
       fuses.push({ idx: i, grp: g, lamp, light, x: p.x, z: p.z, p: 0, done: false });
@@ -1953,13 +1957,15 @@ MW.Horror = (() => {
     };
     camera.position.set(0, 1.65, 0);
     // 손전등
-    const spot = new THREE.SpotLight(0xFFF0C8, 2.0, 24, 0.44, 0.6, 1.5);
+    const spot = new THREE.SpotLight(0xFFF2CE, 2.4, 26, 0.36, 0.42, 1.35);
     spot.castShadow = true;
     spot.shadow.mapSize.set(1024, 1024);
     spot.shadow.camera.near = 0.5; spot.shadow.camera.far = 30;
     spot.shadow.bias = -0.0009;
     spot.position.set(0, 0, 0);
     camera.add(spot);
+    const near = new THREE.PointLight(0xFFE9BE, 0.45, 5.5, 2);
+    near.position.set(0, -0.1, -0.35); camera.add(near);
     const tgt = new THREE.Object3D(); tgt.position.set(0, 0, -6); camera.add(tgt); spot.target = tgt;
     self.flash = spot;
 
@@ -3093,9 +3099,10 @@ MW.Defense = (() => {
       if (len > .1) self.step += dt * 9;
     }
     // 카메라 (부드럽게 추적)
-    const camTarget = new THREE.Vector3(self.pos.x * .42, 13.4, self.pos.z * .42 + 10.6);
+    const fx = self.pos.x * .40, fz = self.pos.z * .40;
+    const camTarget = new THREE.Vector3(fx, 19.5, fz + 14.5);
     camera.position.lerp(camTarget, Math.min(1, dt * 3.2));
-    camera.lookAt(self.pos.x * .55, 1.8, self.pos.z * .55 - 2.6);
+    camera.lookAt(fx, 0.8, fz - 2.2);
     if (shake > 0) {
       camera.position.x += rand(-shake, shake) * .5;
       camera.position.y += rand(-shake, shake) * .5;
