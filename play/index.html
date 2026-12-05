@@ -1240,6 +1240,7 @@ MW.Net = (() => {
     try {
       MW.snack('방 만드는 중…');
       const room = await MW.Net.createRoom(mode);
+      await MW.Net.joinRoom(room.code);   // 방장도 room_players 에 등록
       await enterRoom(room);
     } catch (e) { MW.snack('방 생성 실패: ' + e.message); }
   }
@@ -1280,6 +1281,7 @@ MW.Net = (() => {
   async function practiceBot(mode) {
     // 혼자 방을 만들고 봇 채우기
     const room = await MW.Net.createRoom(mode || 'horror');
+    await MW.Net.joinRoom(room.code);
     await enterRoom(room);
     setTimeout(() => { if (MW.botFill) MW.botFill(3); }, 600);
   }
