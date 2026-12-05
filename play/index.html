@@ -1900,18 +1900,38 @@ MW.Horror = (() => {
       const [cx, cz] = cells[i + 3] || cells[i];
       const p = cellToWorld(cx, cz);
       const g = new THREE.Group();
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.82, 0.36),
-        new THREE.MeshStandardMaterial({ color: 0x2A303C, roughness: .85, metalness: .3 }));
-      box.position.y = 1.15; box.castShadow = true; g.add(box);
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10),
-        new THREE.MeshBasicMaterial({ color: 0xFF9A5C }));
-      lamp.position.set(0, 1.47, 0.3); g.add(lamp);
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(.5, .06, .02), new THREE.MeshBasicMaterial({ color: 0xFF6A2A }));
-      strip.position.set(0, 0.78, 0.24); g.add(strip);
-      const light = new THREE.PointLight(0xFF8A45, 0.42, 4.2, 2); light.position.set(0, 1.5, 0.95); g.add(light);
+      // 금속 패널 박스
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.02, 0.4),
+        new THREE.MeshStandardMaterial({ color: 0x171C24, roughness: .78, metalness: .45 }));
+      box.position.y = 1.25; box.castShadow = true; box.receiveShadow = true; g.add(box);
+      // 테두리
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.1, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x353D4B, roughness: .5, metalness: .8 }));
+      rim.position.set(0, 1.25, -0.02); g.add(rim);
+      // 발광 스크린
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.34),
+        new THREE.MeshBasicMaterial({ color: 0xFF7A34 }));
+      screen.position.set(0, 1.42, 0.21); g.add(screen);
+      const screenFrame = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.44),
+        new THREE.MeshBasicMaterial({ color: 0x080A0E }));
+      screenFrame.position.set(0, 1.42, 0.2); g.add(screenFrame);
+      // 표시등 3개
+      const dots = [];
+      for (let d = 0; d < 3; d++) {
+        const dot = new THREE.Mesh(new THREE.CircleGeometry(0.035, 8),
+          new THREE.MeshBasicMaterial({ color: d === 0 ? 0x57E389 : 0x5A2A2A }));
+        dot.position.set(-0.16 + d * 0.16, 1.06, 0.21); g.add(dot); dots.push(dot);
+      }
+      // 케이블
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6),
+        new THREE.MeshStandardMaterial({ color: 0x0E1116, roughness: .9 }));
+      cable.position.set(0.3, 2.15, 0); g.add(cable);
+      const light = new THREE.PointLight(0xFF8A45, 0.5, 4.6, 2); light.position.set(0, 1.45, 0.85); g.add(light);
       g.position.copy(p); g.position.y = 0;
+      // 벽 쪽으로 붙이기
+      g.rotation.y = Math.random() < .5 ? 0 : Math.PI;
       scene.add(g);
-      fuses.push({ idx: i, grp: g, lamp, light, x: p.x, z: p.z, p: 0, done: false });
+      fuses.push({ idx: i, grp: g, lamp: screen, light, dots, x: p.x, z: p.z, p: 0, done: false });
     }
     const [ex, ez] = cells[cells.length - 1];
     const ep = cellToWorld(ex, ez);
@@ -2402,7 +2422,7 @@ MW.Horror = (() => {
         f.p = Math.min(1, f.p + dt / 2.6);
         if (Math.random() < dt * 6) MW.audio.fuse();
         if (f.p >= 1) {
-          f.done = true; f.lamp.material.color.set(0x57E389); f.light.color.set(0x57E389);
+          f.done = true; f.lamp.material.color.set(0x57E389); f.light.color.set(0x57E389); f.dots.forEach((d) => d.material.color.set(0x57E389));
           MW.audio.pickup(); MW.Net.send('game', { t: 'fx', kind: 'fuse', i: f.idx });
         }
       } else f.p = Math.max(0, f.p - dt * 0.35);
