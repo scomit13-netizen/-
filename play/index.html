@@ -3125,10 +3125,10 @@ MW.Defense = (() => {
       if (len > .1) self.step += dt * 9;
     }
     // 카메라 (부드럽게 추적)
-    const fx = self.pos.x * .40, fz = self.pos.z * .40;
-    const camTarget = new THREE.Vector3(fx, 19.5, fz + 14.5);
+    const fx = self.pos.x * .16, fz = self.pos.z * .16;
+    const camTarget = new THREE.Vector3(fx, 17.5, fz + 19.5);
     camera.position.lerp(camTarget, Math.min(1, dt * 3.2));
-    camera.lookAt(fx, 0.8, fz - 2.2);
+    camera.lookAt(fx, 1.0, fz - 1.0);
     if (shake > 0) {
       camera.position.x += rand(-shake, shake) * .5;
       camera.position.y += rand(-shake, shake) * .5;
