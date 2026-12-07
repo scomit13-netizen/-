@@ -935,7 +935,7 @@ MW.Daily = (() => {
   const WEAPONS = [
     { id: 'blade', name: '에너지 블레이드', icon: '⚔️', tip: '부채꼴 광역 베기 + 넉백' },
     { id: 'rifle', name: '래피드 라이플', icon: '🔫', tip: '빠른 연사 + 머즐 플래시' },
-    { id: 'shotgun', name: '플라즈마 샷건', icon: '💥', tip: '5발 산탄 근거리 폭딜' },
+    { id: 'shotgun', name: '플라즈마 샷건', icon: '💥', tip: '5발 부채꼴 산탄 근거리 폭딜' },
     { id: 'launcher', name: '헤비 런처', icon: '🚀', tip: '로켓 광역 충격파' },
     { id: 'tesla', name: '테슬라 레일건', icon: '⚡', tip: '관통 레이저 + 연쇄 번개' },
   ];
@@ -3548,8 +3548,8 @@ MW.Defense = (() => {
       knock: 7, color: 0x6FE7FF, tip: '부채꼴 광역 베기 + 넉백 + 검기 파동' },
     rifle: { name: '래피드 라이플', icon: '🔫', kind: 'hitscan', dmg: 8.5, cd: .095, range: 24, spread: .03,
       color: 0xBFE9FF, tip: '초당 10발 연사 + 머즐 플래시 + 반동' },
-    shotgun: { name: '플라즈마 샷건', icon: '💥', kind: 'pellets', pellets: 6, dmg: 8.5, cd: .74, range: 10,
-      spread: .36, color: 0xFFB86B, tip: '5~6발 산탄, 근거리 폭딜' },
+    shotgun: { name: '플라즈마 샷건', icon: '💥', kind: 'pellets', pellets: 5, dmg: 10, cd: .74, range: 10,
+      spread: .38, color: 0xFFB86B, tip: '5발 부채꼴 산탄, 근거리 폭딜' },
     launcher: { name: '헤비 런처', icon: '🚀', kind: 'rocket', dmg: 58, splash: 3.6, splashDmg: 26, cd: 1.15,
       range: 26, speed: 21, color: 0xFF7A59, tip: '로켓 착탄 광역 폭발 + 충격파' },
     tesla: { name: '테슬라 레일건', icon: '⚡', kind: 'chain', dmg: 27, cd: .62, range: 17, chain: 4,
