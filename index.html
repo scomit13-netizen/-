@@ -3193,9 +3193,16 @@ window.__GAMES__ = [
       return;
     }
     if (!FR.friends.length && !FR.requests.length) { FR.loading = true; frRender(true); }
-    var q = sb.from('friendships')
-      .select('id,requester_id,addressee_id,status,created_at')
-      .or('requester_id.eq.' + me + ',addressee_id.eq.' + me);
+    var q;
+    try {
+      q = sb.from('friendships')
+        .select('id,requester_id,addressee_id,status,created_at')
+        .or('requester_id.eq.' + me + ',addressee_id.eq.' + me);
+    } catch (e) {
+      FR.loading = false; FR.err = 'load'; frRender(true);
+      if (typeof done === 'function') done(false);
+      return;
+    }
     Promise.resolve(q).then(function (res) {
       if (!res || res.error) throw (res && res.error) || new Error('load');
       var rows = res.data || [];
@@ -3209,7 +3216,9 @@ window.__GAMES__ = [
       var jobs = [];
       if (accIds.length) jobs.push(sb.from('players_public').select('id,nickname,avatar,last_seen,current_room').in('id', accIds));
       if (incIds.length) jobs.push(sb.from('players_public').select('id,nickname,avatar,last_seen,current_room').in('id', incIds));
-      return Promise.all(jobs.map(function (j) { return Promise.resolve(j); })).then(function (list) {
+      return Promise.all(jobs.map(function (j) {
+        return Promise.resolve(j).then(function (r) { return r; }, function () { return { data: [] }; });
+      })).then(function (list) {
         var byId = {};
         list.forEach(function (r2) { ((r2 && r2.data) || []).forEach(function (p) { if (p && p.id) byId[p.id] = p; }); });
         var mk = function (id) {
