@@ -267,6 +267,10 @@ a{color:inherit}
 .daily-meta .tdot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px 1px var(--brand-glow)}
 .daily-meta b{color:#fff;font-weight:900}
 .daily-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+/* 오른쪽 칼럼이 좁은 중간 폭(1001~1240px)에서는 두 픽을 세로로 쌓아 글자 잘림을 막는다 */
+@media (min-width:1001px) and (max-width:1240px){
+  .daily-row{grid-template-columns:1fr;gap:11px}
+}
 .daily-card{--acc:#7B6BFF;--acc-tint:rgba(123,107,255,.18);--acc-ink:#C9C2FF;
   position:relative;display:flex;align-items:stretch;min-height:116px;border-radius:20px;overflow:hidden;
   cursor:pointer;text-align:left;border:1px solid rgba(255,255,255,.11);
