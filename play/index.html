@@ -1258,7 +1258,7 @@ MW.Net = (() => {
       sent: data.filter((f) => f.status === 'pending' && f.requester_id === me)
     };
   }
-  const ONLINE_MS = 150000;   // 하트비트 25초 x 여유 6배
+  const ONLINE_MS = 90000;    // 하트비트 25초 x 여유(3~4회 놓침)
   function onlineOf(r, peer) {
     if (peer) return true;
     if (!r || !r.last_seen) return false;
@@ -1711,6 +1711,12 @@ MW.Net = (() => {
       $('#day-name').textContent = MW.Daily.today().theme.name;
       renderRec();
     }, 60000);
+    /* 친구 온라인/오프라인 상태를 주기적으로 다시 판정 (탭을 닫은 친구 반영) */
+    if (MW._friendTimer) clearInterval(MW._friendTimer);
+    MW._friendTimer = setInterval(() => {
+      if (document.hidden || !S.me || S.screen !== 'home') return;
+      MW.Net.loadFriends();
+    }, 30000);
     await MW.Net.loadFriends();
     renderHome();
     refreshRooms();
