@@ -464,6 +464,13 @@ input{font-family:inherit}
   .def-hud{bottom:calc(4px + var(--safe-b))}
   #hud-top{padding-top:calc(4px + var(--safe-t))}
 }
+
+/* ── 점프스케어 ── */
+#jumpscare{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,rgba(255,0,32,.42),rgba(10,0,4,.9) 70%);animation:jsFlash .82s ease-out forwards}
+#jumpscare .js-face{font-size:min(64vw,300px);line-height:1;filter:drop-shadow(0 0 40px #FF0033) contrast(1.15);animation:jsFace .82s cubic-bezier(.2,.9,.3,1.1) forwards}
+@keyframes jsFlash{0%{opacity:0}8%{opacity:1}70%{opacity:.95}100%{opacity:0}}
+@keyframes jsFace{0%{transform:scale(.35) rotate(-8deg)}16%{transform:scale(1.25) rotate(3deg)}40%{transform:scale(1.05)}100%{transform:scale(1.5)}}
 </style>
 </head>
 <body>
@@ -874,6 +881,21 @@ const Audio1 = (MW.audio = {
 
 /* ── 진동 (모바일) ── */
 MW.haptic = (ms = 12) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+
+/* ── 점프스케어 (괴물에게 당했을 때) ── */
+MW.jumpscare = (face) => {
+  try {
+    const old = document.getElementById('jumpscare');
+    if (old) old.remove();
+    const d = document.createElement('div');
+    d.id = 'jumpscare';
+    d.innerHTML = `<div class="js-face">${face || '👹'}</div>`;
+    document.body.appendChild(d);
+    MW.audio.growl();
+    MW.haptic([40, 30, 80]);
+    setTimeout(() => { try { d.remove(); } catch (e) {} }, 820);
+  } catch (e) {}
+};
 
 /* ── 시간 포맷 ── */
 MW.ago = (iso) => {
@@ -3275,7 +3297,11 @@ MW.Horror = (() => {
           }
           if (victim) {
             hs.down[victim] = 1;
-            if (victim === MW.state.me.id) { self.hp = 0; setSelfDown(true); }
+            if (victim === MW.state.me.id) {
+              self.hp = 0; setSelfDown(true);
+              MW.jumpscare('👹');
+              const js = document.getElementById('hg-heart'); if (js) js.style.opacity = '1';
+            }
             const e = players.get(victim); if (e) { e.down = true; e.hp = 0; }
             MW.audio.growl();
             MW.Net.send('game', { t: 'fx', kind: 'hit', id: victim });
@@ -3530,7 +3556,7 @@ MW.Defense = (() => {
     runner: { hp: 16, spd: 4.35, dmg: 5, size: .58, color: 0xB45A1C, score: 6, name: '러너' },
     tank: { hp: 115, spd: 1.5, dmg: 16, size: .95, color: 0x5C2547, score: 19, name: '탱커' },
     brute: { hp: 240, spd: 1.95, dmg: 26, size: 1.12, color: 0x7E2418, score: 42, name: '브루트' },
-    boss: { hp: 1250, spd: 1.4, dmg: 36, size: 1.4, color: 0xA81B33, score: 240, name: '보스' }
+    boss: { hp: 1250, spd: 1.4, dmg: 36, size: 1.4, color: 0x6E1020, score: 240, name: '보스' }
   };
   const ETYPES = Object.keys(ENEMY);
 
@@ -3745,7 +3771,7 @@ MW.Defense = (() => {
   function buildArena() {
     const floor = new THREE.Mesh(new THREE.CircleGeometry(R + 3, 96),
       new THREE.MeshStandardMaterial({ map: texFloor(), color: 0x28384E, roughness: .94, metalness: .14 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.userData.floor = true; scene.add(floor);
 
     // 위험 표식 링
     const hz = new THREE.Mesh(new THREE.RingGeometry(R - .1, R + 1.0, 96),
@@ -3757,17 +3783,17 @@ MW.Defense = (() => {
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2 + Math.PI / 4;
       const lane = new THREE.Mesh(new THREE.PlaneGeometry(4.2, R - 2.2),
-        new THREE.MeshStandardMaterial({ color: 0x0C1A26, emissive: laneColors[i], emissiveIntensity: .85, roughness: .42, metalness: .4 }));
+        new THREE.MeshStandardMaterial({ color: 0x0A1420, emissive: laneColors[i], emissiveIntensity: .05, roughness: .55, metalness: .35 }));
       lane.rotation.x = -Math.PI / 2; lane.rotation.z = -a;
       lane.position.set(Math.sin(a) * (R / 2), .02, Math.cos(a) * (R / 2));
-      lane.receiveShadow = true; scene.add(lane);
+      lane.receiveShadow = true; lane.userData.lane = true; /* lane plane off: edge lines only */
       // 레인 가장자리 라인
       for (const side of [-2.35, 2.35]) {
         const line = new THREE.Mesh(new THREE.PlaneGeometry(.09, R - 3.4),
-          new THREE.MeshBasicMaterial({ color: laneColors[i], transparent: true, opacity: .55 }));
+          new THREE.MeshBasicMaterial({ color: laneColors[i], transparent: true, opacity: .8 }));
         line.rotation.x = -Math.PI / 2; line.rotation.z = -a;
         line.position.set(Math.sin(a) * (R / 2) + Math.cos(a) * side, .03, Math.cos(a) * (R / 2) - Math.sin(a) * side);
-        scene.add(line);
+        line.userData.lane = true; scene.add(line);
       }
     }
 
@@ -3839,11 +3865,11 @@ MW.Defense = (() => {
       plate.position.set(Math.cos(a) * 3.0, 1.2, Math.sin(a) * 3.0);
       plate.rotation.y = -a; plate.castShadow = true; core.add(plate);
     }
-    const crystalMat = new THREE.MeshStandardMaterial({ color: 0x0FD0A2, emissive: 0x0AAE86, emissiveIntensity: .82, metalness: .55, roughness: .16 });
+    const crystalMat = new THREE.MeshStandardMaterial({ color: 0x0AB894, emissive: 0x089072, emissiveIntensity: .62, metalness: .55, roughness: .16 });
     const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.18, 0), crystalMat);
     crystal.position.y = 3.0; crystal.castShadow = true; core.add(crystal);
     const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(.75, 0),
-      new THREE.MeshBasicMaterial({ color: 0xBFFFF0, transparent: true, opacity: .16 }));
+      new THREE.MeshBasicMaterial({ color: 0xBFFFF0, transparent: true, opacity: .1 }));
     inner.position.y = 3.0; core.add(inner);
     const runes = new THREE.Mesh(new THREE.TorusGeometry(2.1, .045, 6, 48),
       new THREE.MeshBasicMaterial({ color: 0x5CFFD8, transparent: true, opacity: .8 }));
@@ -3933,7 +3959,7 @@ MW.Defense = (() => {
       parts.legs = legs; parts.arms = arms; parts.body = torso;
     } else if (type === 'boss') {
       const torso = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.9, 1.25), body); torso.position.y = 1.9;
-      const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(1.15, .85, .18),
+      const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(.8, .6, .16),
         new THREE.MeshStandardMaterial({ color: 0x2A1219, metalness: .8, roughness: .35 }));
       chestPlate.position.set(0, 2.0, .66); g.add(chestPlate);
       const head = new THREE.Mesh(new THREE.BoxGeometry(.92, .88, .9), dark); head.position.y = 3.35;
@@ -5316,6 +5342,8 @@ MW.Defense = (() => {
     debugBuild: (type) => { setBuild(type || 'mg'); placeGhost(); return true; },
     debugFire: (w) => { if (w) selectWeapon(w); weaponCd = 0; fire(); return stats.shots[weapon]; },
     debugAim: (x, z) => { aimYaw = Math.atan2(x - self.pos.x, z - self.pos.z); },
+    debugFloor: (v) => { let n = 0; scene.traverse((o) => { if (o.userData && o.userData.floor) { o.visible = v !== false; n++; } }); return n; },
+    debugLanes: (v) => { let n = 0; scene.traverse((o) => { if (o.userData && o.userData.lane) { o.visible = v !== false; n++; } }); return n; },
     debugStage: () => {
       if (!self) return false;
       self.pos.set(0, 0, 13); self.hp = 100; self.down = false; aimYaw = Math.PI;
