@@ -185,12 +185,13 @@ a{color:inherit}
 .wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 24px calc(72px + env(safe-area-inset-bottom))}
 
 .top{display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:44px;align-items:center;
-  grid-template-areas:"hero banner" "spot daily";
+  grid-template-areas:"hero banner" "spot daily" "spot friends";
   padding:46px 0 28px}
 .top>.hero{grid-area:hero}
 .top>.mw-banner{grid-area:banner}
 .top>.spot{grid-area:spot}
 .top>.daily{grid-area:daily;align-self:center;margin-top:0}
+.top>.friends{grid-area:friends;margin-top:0;align-self:stretch}
 .hero{padding:0;max-width:none}
 .eyebrow{margin:0 0 14px;font-size:10.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;
   color:var(--acc-ink);display:inline-flex;align-items:center;gap:9px;height:28px;padding:0 12px 0 10px;border-radius:999px;
@@ -699,8 +700,9 @@ body.home-behind{overflow:hidden}
 }
 @media (max-width:1000px){
   .top{grid-template-columns:1fr;grid-template-areas:none;gap:22px;padding:30px 0 24px}
-  .top>.hero,.top>.mw-banner,.top>.spot,.top>.daily{grid-area:auto}
+  .top>.hero,.top>.mw-banner,.top>.spot,.top>.daily,.top>.friends{grid-area:auto}
   .top>.daily{align-self:stretch;margin-top:2px}
+  .top>.friends{margin-top:0}
   .spot{height:clamp(240px,34vw,300px)}
   .hero{max-width:640px}
 }
@@ -822,6 +824,139 @@ body.is-scrolling .spot-art{transition:none}
 .mw-go{align-self:flex-start;margin-top:6px;font-size:11.5px;font-weight:900;color:#0A0618;
   background:linear-gradient(180deg,#C9B8FF,#8B6BFF);padding:7px 13px;border-radius:10px;box-shadow:0 6px 16px rgba(139,107,255,.45)}
 @media(min-width:720px){.mw-banner{min-height:150px}.mw-in b{font-size:22px}.mw-in{padding:20px 24px}}
+
+/* ============================================================ 홈 친구 패널
+   메인 홈에서 친구 목록과 실시간 온라인/오프라인·플레이 중 상태를 바로 보여 준다.
+   (Supabase players/friendships/rooms + Realtime Presence, play/ 와 같은 프로젝트) */
+.friends-head{align-items:center;gap:10px}
+.friends-head-right{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0}
+.fr-h-emoji{font-size:17px;line-height:1;filter:drop-shadow(0 2px 8px var(--brand-glow))}
+.friends-count{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;
+  font-size:10.8px;font-weight:800;color:var(--acc-ink);letter-spacing:-.01em;white-space:nowrap;
+  background:var(--acc-soft);border:1px solid var(--acc-line)}
+.friends-count[hidden]{display:none}
+.friends-count b{color:#fff;font-weight:900;font-variant-numeric:tabular-nums}
+.fr-live{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(55,224,166,.18);animation:pulse 2.4s ease-in-out infinite}
+.fr-addbtn{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04))}
+.fr-addbtn span{font-size:14px;font-weight:900;line-height:1}
+.fr-addbtn[hidden]{display:none}
+.fr-addbtn:hover{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));color:#fff}
+
+.friends-panel{position:relative;border-radius:var(--r-lg);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.062),rgba(255,255,255,.020));
+  box-shadow:var(--sh-1);padding:13px;overflow:hidden;isolation:isolate}
+.friends-panel::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(72% 140% at 0% 0%,var(--acc-soft),transparent 62%)}
+.friends-body{position:relative;z-index:1}
+
+/* ── 로그인 전 ── */
+.fr-guest{display:flex;align-items:center;gap:13px;padding:3px 2px;flex-wrap:wrap}
+.fr-guest-av{flex:0 0 auto;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;
+  background:var(--acc-soft);border:1px solid var(--acc-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.fr-guest-copy{flex:1 1 180px;min-width:0}
+.fr-guest-copy b{display:block;font-size:13.5px;font-weight:800;color:#fff;letter-spacing:-.02em;word-break:keep-all}
+.fr-guest-copy p{margin:3px 0 0;font-size:11.8px;color:var(--sub);font-weight:600;line-height:1.45;word-break:keep-all}
+.fr-login{flex:0 0 auto;height:38px;padding:0 15px;border-radius:12px;font-size:12.5px}
+
+/* ── 멀티월드 계정 연결 ── */
+.fr-link{display:flex;flex-direction:column;gap:9px;padding:2px}
+.fr-link>b{font-size:13.5px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.fr-link>p{margin:0;font-size:11.8px;color:var(--sub);font-weight:600;line-height:1.5;word-break:keep-all}
+.fr-link-form{display:flex;gap:8px;flex-wrap:wrap}
+.fr-link-form input{flex:1 1 118px;min-width:0;height:40px;padding:0 12px;border-radius:12px;font-size:13px;color:#fff;
+  background:rgba(0,0,0,.26);border:1px solid var(--line-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.fr-link-form input::placeholder{color:var(--muted)}
+.fr-link-form input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.fr-link-form button{flex:0 0 auto;height:40px;padding:0 16px;border-radius:12px;font-size:12.5px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,#8E7BFF,#6150F5);border:1px solid rgba(255,255,255,.24);cursor:pointer}
+.fr-link-form button:disabled{opacity:.6}
+.fr-err{margin:0;font-size:11.5px;font-weight:700;color:#FFB3BC;min-height:0}
+.fr-err:empty{display:none}
+
+/* ── 친구 목록 ── */
+.fr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:8px;
+  margin:0;padding:0;list-style:none;max-height:340px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.fr-row{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 9px;border-radius:14px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);transition:background .2s ease,border-color .2s ease}
+.fr-row.is-play{background:linear-gradient(180deg,rgba(123,107,255,.17),rgba(123,107,255,.05));border-color:var(--acc-line)}
+.fr-av{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+  font-size:17px;font-weight:900;color:#fff;background:rgba(255,255,255,.07);
+  border:1px solid var(--avc,rgba(255,255,255,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.fr-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.fr-main b{font-size:12.8px;font-weight:800;color:#fff;letter-spacing:-.02em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-main small{display:inline-flex;align-items:center;gap:5px;font-size:10.6px;font-weight:700;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.fr-row.is-on .fr-main small{color:#A9F3D6}
+.fr-row.is-on .fr-dot{background:var(--ok);box-shadow:0 0 8px rgba(55,224,166,.85)}
+.fr-row.is-play .fr-main small{color:var(--acc-ink)}
+.fr-row.is-play .fr-dot{background:var(--brand);box-shadow:0 0 8px var(--brand-glow)}
+.fr-join{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:31px;padding:0 12px;
+  border-radius:10px;font-size:11.2px;font-weight:900;letter-spacing:-.01em;color:#fff;text-decoration:none;
+  background:linear-gradient(180deg,#8E7BFF,#6150F5);border:1px solid rgba(255,255,255,.26);
+  box-shadow:0 8px 18px -9px rgba(120,95,255,.95)}
+.fr-join:active{transform:scale(.96)}
+
+/* ── 받은 친추 ── */
+.fr-reqs{display:flex;flex-direction:column;gap:6px;margin-bottom:9px;padding:8px;border-radius:14px;
+  background:rgba(255,196,77,.055);border:1px solid rgba(255,196,77,.22)}
+.fr-req{display:flex;align-items:center;gap:9px;min-width:0}
+.fr-req .fr-main small{color:#FFD98A}
+.fr-ok,.fr-no{flex:0 0 auto;height:30px;padding:0 11px;border-radius:9px;font-size:11px;font-weight:900;cursor:pointer;
+  color:#fff;background:rgba(255,255,255,.08);border:1px solid var(--line-2)}
+.fr-ok{background:linear-gradient(180deg,#37E0A6,#18A87A);border-color:rgba(255,255,255,.3);color:#04241A}
+.fr-ok:active,.fr-no:active{transform:scale(.95)}
+
+/* ── 빈 상태·안내 ── */
+.fr-empty{display:flex;align-items:center;gap:12px;padding:9px 4px;color:var(--sub);font-size:12px;font-weight:600;line-height:1.5;word-break:keep-all}
+.fr-empty .fr-av{opacity:.55}
+.fr-empty b{display:block;color:#fff;font-size:13px;font-weight:800;letter-spacing:-.02em}
+.fr-hint{padding:8px 3px;font-size:11.8px;font-weight:600;color:var(--sub);line-height:1.5}
+.fr-skel{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:8px}
+.fr-skel i{display:block;height:52px;border-radius:14px;
+  background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.10),rgba(255,255,255,.04));
+  background-size:220% 100%;animation:frsh 1.3s linear infinite}
+@keyframes frsh{0%{background-position:0 0}100%{background-position:-220% 0}}
+
+/* ── 친구 찾기 ── */
+.fr-search{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.fr-search input{flex:1 1 auto;min-width:0;height:40px;padding:0 12px;border-radius:12px;font-size:13px;color:#fff;
+  background:rgba(0,0,0,.26);border:1px solid var(--line-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.fr-search input::placeholder{color:var(--muted)}
+.fr-search input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.fr-search .fr-go{flex:0 0 auto;height:40px;padding:0 14px;border-radius:12px;font-size:12px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,#8E7BFF,#6150F5);border:1px solid rgba(255,255,255,.22);cursor:pointer}
+.fr-search .fr-x{flex:0 0 auto;width:36px;height:40px;border-radius:12px;color:var(--sub);background:transparent;border:1px solid var(--line);cursor:pointer;font-size:16px;line-height:1}
+.fr-results{display:flex;flex-direction:column;gap:6px}
+.fr-res{display:flex;align-items:center;gap:10px;min-width:0;padding:7px 8px;border-radius:12px;background:rgba(255,255,255,.035)}
+.fr-res .fr-main small{color:var(--muted)}
+.fr-res .fr-add{flex:0 0 auto;height:30px;padding:0 12px;border-radius:9px;font-size:11px;font-weight:900;cursor:pointer;
+  color:#04241A;background:linear-gradient(180deg,#37E0A6,#18A87A);border:1px solid rgba(255,255,255,.3)}
+.fr-res .fr-add:disabled{opacity:.55;color:#fff;background:rgba(255,255,255,.1);border-color:var(--line)}
+.fr-res .fr-tag{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--muted);padding:0 4px}
+
+/* ── 아래쪽 상태 줄 ── */
+.fr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:0 3px;
+  font-size:10.8px;font-weight:700;color:var(--muted)}
+.fr-foot b{color:var(--ink-2);font-weight:900;font-variant-numeric:tabular-nums}
+.fr-refresh{padding:3px 2px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;cursor:pointer}
+.fr-refresh:hover{color:#fff}
+
+@media (min-width:1001px){
+  .friends-panel{padding:14px 15px}
+}
+@media (max-width:640px){
+  .friends-panel{padding:11px;border-radius:18px}
+  .fr-list{grid-template-columns:1fr;max-height:min(46vh,330px)}
+  .fr-skel{grid-template-columns:1fr}
+  .fr-guest{gap:11px}
+  .fr-guest-av{width:42px;height:42px;border-radius:14px;font-size:20px}
+  .fr-login{width:100%;height:40px;margin-top:2px}
+  .fr-main b{font-size:12.6px}
+  .fr-main small{font-size:10.4px}
+}
 </style>
 </head>
 <body>
@@ -889,6 +1024,19 @@ body.is-scrolling .spot-art{transition:none}
       <span class="daily-meta" id="dailyMeta"><span class="tdot"></span><span id="dailyMetaTxt"></span></span>
     </div>
     <div class="daily-row" id="dailyRow"></div>
+  </section>
+
+  <section class="sec friends" id="friendsSec" aria-labelledby="friendsTitle">
+    <div class="sec-head friends-head">
+      <h2 id="friendsTitle"><span class="fr-h-emoji" aria-hidden="true">👥</span> 친구</h2>
+      <div class="friends-head-right">
+        <span class="friends-count" id="friendsCount" hidden><i class="fr-live"></i><b id="friendsCountTxt">0/0</b> 온라인</span>
+        <button class="btn btn-ghost btn-sm fr-addbtn" id="btnFriendAdd" type="button" hidden><span aria-hidden="true">＋</span> 친추</button>
+      </div>
+    </div>
+    <div class="friends-panel" id="friendsPanel" aria-live="polite">
+      <div class="friends-body" id="friendsBody"></div>
+    </div>
   </section>
 
   <section class="mw-banner" id="mwBanner" role="button" tabindex="0" aria-label="4인 멀티월드 열기">
@@ -2788,6 +2936,8 @@ window.__GAMES__ = [
             if (cd.sb) { u.sb = cd.sb; saveAccounts(); }
             if (cd.nickTaken) toast('멀티월드에 같은 닉네임이 이미 있어. 다른 닉네임을 쓰면 함께 연결돼', 'warn');
             cloudPush(u.id, preSnap);
+            /* 연결된 players 행이 생겼으면 홈 친구 패널을 바로 켠다 */
+            if (u.sb) { try { renderAccountUI(); } catch (e) { } }
           } else if (cd && cd.error && cd.error !== 'ID_TAKEN') {
             toast('클라우드 계정은 나중에 다시 연결할게', 'warn');
           }
@@ -2795,6 +2945,513 @@ window.__GAMES__ = [
       } catch (e) { }
     });
     return { ok: true, user: u, pending: true };
+  }
+
+  /* ============================================================ 친구 (홈)
+     메인 홈에서 친구 목록과 실시간 온라인/오프라인·플레이 중 상태를 보여 준다.
+        · 계정: 4인 멀티월드와 같은 Supabase 프로젝트의 players(friendships)
+        · 온라인: Realtime Presence(mw:online) + players.last_seen 90초
+        · 플레이 중: Presence 의 room → 없으면 players.current_room
+        · 참가: play/?room=CODE (멀티월드가 그 방으로 바로 들어간다)
+     포털 로그인(portal_accounts)은 그대로 두고, 연결된 players 행만 사용한다. */
+  var FR = {
+    on: false, uid: null, me: null, loading: false, err: '',
+    friends: [], requests: [], sent: [], peers: {},
+    channel: null, personal: null, hbTimer: 0, pollTimer: 0
+  };
+  var FR_TTL = 90000;                 /* 하트비트 25초 × 3~4회 놓침까지 온라인 */
+  FR.search = { open: false, q: '', results: null, seq: 0, timer: 0 };
+
+  function frEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function frColor(v) {
+    v = String(v || '');
+    return /^#[0-9a-f]{3,8}$/i.test(v) ? v : '#41D1FF';
+  }
+  function frAvHTML(a, nick) {
+    a = a || {};
+    var em = String(a.emoji || '').slice(0, 4);
+    if (!em) em = String(nick || '?').slice(0, 1).toUpperCase();
+    return '<span class="fr-av" style="--avc:' + frColor(a.color) + '" aria-hidden="true">' + frEsc(em) + '</span>';
+  }
+  function frMeNick() { return account ? nickOf(account) : '게스트'; }
+  function frAgo(iso) {
+    var t = new Date(iso).getTime();
+    if (!isFinite(t)) return '';
+    var d = Math.max(0, Date.now() - t);
+    if (d < 60000) return '방금 전';
+    var m = Math.floor(d / 60000);
+    if (m < 60) return m + '분 전';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + '시간 전';
+    var dd = Math.floor(h / 24);
+    if (dd < 7) return dd + '일 전';
+    var dt = new Date(t);
+    return (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일';
+  }
+  function frStatus(f) {
+    if (f.playing && f.room) return { cls: 'play', txt: '🎮 플레이 중 · ' + f.room };
+    if (f.online) return { cls: 'on', txt: '🟢 온라인' };
+    return { cls: 'off', txt: '⚪ 오프라인' + (f.last_seen ? ' · ' + frAgo(f.last_seen) : '') };
+  }
+  function frJoinHref(code) {
+    code = String(code || '');
+    if (!/^[A-Za-z0-9]{4}$/.test(code)) return '';
+    return 'play/?room=' + encodeURIComponent(code);
+  }
+  function frRelOf(id) {
+    var i;
+    for (i = 0; i < FR.friends.length; i++) if (FR.friends[i].id === id) return 'friend';
+    for (i = 0; i < FR.requests.length; i++) if (FR.requests[i].id === id) return 'in';
+    for (i = 0; i < FR.sent.length; i++) if (FR.sent[i].addressee_id === id) return 'sent';
+    return '';
+  }
+
+  /* ---- 그리기 ---- */
+  function frGuestHTML() {
+    return '<div class="fr-guest">' +
+      '<span class="fr-guest-av" aria-hidden="true">👥</span>' +
+      '<div class="fr-guest-copy"><b>로그인하면 친구 온라인 상태가 보여요</b>' +
+      '<p>지금 접속한 친구, 같이 플레이 중인 방까지 메인 홈에서 바로 확인해.</p></div>' +
+      '<button class="btn btn-primary fr-login" type="button" data-fr="login">로그인 / 회원가입</button>' +
+      '</div>';
+  }
+  function frLinkHTML() {
+    return '<div class="fr-link">' +
+      '<b>멀티월드 계정과 연결하면 친구가 보여요</b>' +
+      '<p>4인 멀티월드에서 쓰던 닉네임과 4자리 PIN을 넣으면 친구 목록·온라인 상태를 그대로 가져와.</p>' +
+      '<div class="fr-link-form">' +
+      '<input id="frLinkNick" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="멀티월드 닉네임" value="' + frEsc(account && account.nick || '') + '">' +
+      '<input id="frLinkPin" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 PIN">' +
+      '<button type="button" data-fr="link">연결</button>' +
+      '</div><p class="fr-err" id="frLinkErr" role="alert"></p></div>';
+  }
+  function frOfflineHTML() {
+    return '<div class="fr-empty"><span class="fr-av" style="--avc:rgba(255,255,255,.2)">📡</span>' +
+      '<div><b>지금은 오프라인이야</b>인터넷에 연결되면 친구 상태가 다시 보여.</div></div>';
+  }
+  function frErrorHTML() {
+    return '<div class="fr-empty"><span class="fr-av" style="--avc:rgba(255,255,255,.2)">😵</span>' +
+      '<div><b>친구 목록을 불러오지 못했어</b>잠시 뒤 새로고침해 줘.</div></div>' +
+      '<div class="fr-foot"><span></span><button class="fr-refresh" type="button" data-fr="retry">새로고침</button></div>';
+  }
+  function frSkelHTML() {
+    return '<div class="fr-skel" aria-label="친구 목록 불러오는 중"><i></i><i></i><i></i></div>';
+  }
+  function frRowHTML(f) {
+    var st = frStatus(f);
+    var href = st.cls === 'play' ? frJoinHref(f.room) : '';
+    return '<li class="fr-row is-' + st.cls + '" data-id="' + frEsc(f.id) + '">' +
+      frAvHTML(f.avatar, f.nickname) +
+      '<div class="fr-main"><b>' + frEsc(f.nickname) + '</b>' +
+      '<small><i class="fr-dot"></i>' + frEsc(st.txt) + '</small></div>' +
+      (href ? '<a class="fr-join" href="' + href + '" data-join="' + frEsc(f.room) + '">참가</a>' : '') +
+      '</li>';
+  }
+  function frReqHTML(f) {
+    return '<div class="fr-req" data-id="' + frEsc(f.id) + '">' + frAvHTML(f.avatar, f.nickname) +
+      '<div class="fr-main"><b>' + frEsc(f.nickname) + '</b><small>친구 요청을 보냈어</small></div>' +
+      '<button class="fr-ok" type="button" data-fr="accept" data-id="' + frEsc(f.id) + '">수락</button>' +
+      '<button class="fr-no" type="button" data-fr="reject" data-id="' + frEsc(f.id) + '">거절</button></div>';
+  }
+  function frEmptyHTML() {
+    return '<div class="fr-empty"><span class="fr-av" style="--avc:rgba(255,255,255,.2)">👥</span>' +
+      '<div><b>아직 친구가 없어</b>＋ 친추로 닉네임을 검색해 함께 플레이해!</div></div>';
+  }
+  function frPanelHTML() {
+    var reqs = FR.requests.length ? '<div class="fr-reqs">' + FR.requests.map(frReqHTML).join('') + '</div>' : '';
+    var list = FR.friends.length ? '<ul class="fr-list">' + FR.friends.map(frRowHTML).join('') + '</ul>' : frEmptyHTML();
+    return reqs + list +
+      '<div class="fr-foot"><span>친구 <b>' + FR.friends.length + '</b>명</span>' +
+      '<button class="fr-refresh" type="button" data-fr="retry">새로고침</button></div>';
+  }
+  function frSearchHTML() {
+    return '<div class="fr-search">' +
+      '<input id="frSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="닉네임으로 친구 찾기" aria-label="친구 닉네임 검색">' +
+      '<button class="fr-go" type="button" data-fr="search">검색</button>' +
+      '<button class="fr-x" type="button" data-fr="closeSearch" aria-label="검색 닫기">✕</button></div>' +
+      '<div class="fr-results" id="frResults"></div>';
+  }
+  function frResultsHTML(list) {
+    if (!list || !list.length) return '<div class="fr-hint">그 닉네임을 가진 사람을 못 찾았어. /play/에서 쓰는 닉네임 그대로 적어 봐.</div>';
+    return list.map(function (p) {
+      var rel = frRelOf(p.id), act, sub;
+      if (rel === 'friend') { act = '<span class="fr-tag">친구</span>'; sub = '이미 친구야'; }
+      else if (rel === 'in') { act = '<button class="fr-add" type="button" data-fr="accept" data-id="' + frEsc(p.id) + '">수락</button>'; sub = '나에게 친추를 보냈어'; }
+      else if (rel === 'sent') { act = '<span class="fr-tag">보냄</span>'; sub = '친추를 보냈어'; }
+      else { act = '<button class="fr-add" type="button" data-fr="add" data-id="' + frEsc(p.id) + '">친추</button>'; sub = '친구가 아니야'; }
+      return '<div class="fr-res" data-id="' + frEsc(p.id) + '">' + frAvHTML(p.avatar, p.nickname) +
+        '<div class="fr-main"><b>' + frEsc(p.nickname) + '</b><small>' + sub + '</small></div>' + act + '</div>';
+    }).join('');
+  }
+
+  function frRender(force) {
+    var body = $('#friendsBody');
+    if (!body) return;
+    var logged = !!account, linked = !!(account && account.sb);
+    var cnt = $('#friendsCount'), cntTxt = $('#friendsCountTxt'), add = $('#btnFriendAdd');
+    var on = 0;
+    FR.friends.forEach(function (f) { if (f.online) on++; });
+    if (cntTxt) cntTxt.textContent = on + '/' + FR.friends.length;
+    if (cnt) cnt.hidden = !(linked && FR.on && !FR.loading && !FR.err);
+    if (add) {
+      add.hidden = !(linked && FR.on);
+      add.setAttribute('aria-expanded', FR.search.open ? 'true' : 'false');
+    }
+    var ae = document.activeElement;
+    if (force !== true && FR.search.open && ae && ae.id === 'frSearchInput') return;
+    if (!logged) { body.innerHTML = frGuestHTML(); return; }
+    if (!linked) { body.innerHTML = frLinkHTML(); return; }
+    if (FR.loading) { body.innerHTML = frSkelHTML(); return; }
+    if (FR.err === 'offline' && !FR.friends.length) { body.innerHTML = frOfflineHTML(); return; }
+    if (FR.err === 'load' && !FR.friends.length) { body.innerHTML = frErrorHTML(); return; }
+    body.innerHTML = FR.search.open ? frSearchHTML() : frPanelHTML();
+    var si = $('#frSearchInput');
+    if (si) {
+      si.value = FR.search.q || '';
+      si.addEventListener('input', function () {
+        FR.search.q = si.value;
+        clearTimeout(FR.search.timer);
+        FR.search.timer = setTimeout(frSearchRun, 320);
+      });
+      si.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); clearTimeout(FR.search.timer); frSearchRun(); }
+      });
+      var res = $('#frResults');
+      if (res) {
+        if (FR.search.results) res.innerHTML = frResultsHTML(FR.search.results);
+        else if (FR.search.err) res.innerHTML = '<div class="fr-hint">' + frEsc(FR.search.err) + '</div>';
+        else res.innerHTML = '<div class="fr-hint">닉네임을 적으면 찾아 줄게. (예: 은찬)</div>';
+      }
+    }
+  }
+
+  /* ---- 상태 계산 ---- */
+  function frMyRoom() {
+    try {
+      var st = FR.channel && FR.channel.presenceState ? FR.channel.presenceState() : null;
+      var arr = st && FR.me ? st[FR.me] : null;
+      if (arr) {
+        for (var i = 0; i < arr.length; i++) {
+          var r = arr[i] && arr[i].room;
+          if (r && /^[A-Za-z0-9]{4}$/.test(r)) return r;
+        }
+      }
+    } catch (e) { }
+    return null;
+  }
+  function frApplyPeers() {
+    var st = null;
+    try { st = FR.channel && FR.channel.presenceState ? FR.channel.presenceState() : null; } catch (e) { st = null; }
+    var peers = {};
+    if (st) {
+      Object.keys(st).forEach(function (k) {
+        var arr = st[k];
+        if (!arr || !arr.length) return;
+        var room = null;
+        for (var i = 0; i < arr.length; i++) { if (arr[i] && arr[i].room) room = arr[i].room; }
+        peers[k] = { room: room };
+      });
+    }
+    FR.peers = peers;
+    var now = Date.now();
+    FR.friends.forEach(function (f) {
+      var p = peers[f.id];
+      var seen = f.last_seen ? new Date(f.last_seen).getTime() : 0;
+      f.online = !!p || !!(seen && (now - seen) < FR_TTL);
+      var room = (p && p.room) || (f.online ? f.db_room : null);
+      if (room && !/^[A-Za-z0-9]{4}$/.test(room)) room = null;
+      f.room = room || null;
+      f.playing = !!(f.online && f.room);
+      if (p) f.last_seen = new Date().toISOString();
+    });
+    FR.friends.sort(function (a, b) {
+      var ra = a.playing ? 2 : a.online ? 1 : 0, rb = b.playing ? 2 : b.online ? 1 : 0;
+      if (ra !== rb) return rb - ra;
+      return String(a.nickname).localeCompare(String(b.nickname));
+    });
+  }
+  function frPresenceSync() {
+    if (!FR.on) return;
+    frApplyPeers();
+    frRender();
+  }
+  function frTrack(room) {
+    if (!FR.channel || !FR.on || !account) return;
+    try { FR.channel.track({ nickname: frMeNick(), room: room === undefined ? frMyRoom() : room, avatar: {} }); } catch (e) { }
+  }
+
+  /* ---- 불러오기 ---- */
+  function frLoad(done) {
+    var sb = cloudClient(), me = FR.me;
+    if (!sb || !cloudOnline() || !me) {
+      FR.loading = false; FR.err = 'offline'; frRender(true);
+      if (typeof done === 'function') done(false);
+      return;
+    }
+    if (!FR.friends.length && !FR.requests.length) { FR.loading = true; frRender(true); }
+    var q = sb.from('friendships')
+      .select('id,requester_id,addressee_id,status,created_at')
+      .or('requester_id.eq.' + me + ',addressee_id.eq.' + me);
+    Promise.resolve(q).then(function (res) {
+      if (!res || res.error) throw (res && res.error) || new Error('load');
+      var rows = res.data || [];
+      var accIds = [], incIds = [], sent = [];
+      rows.forEach(function (r) {
+        var other = r.requester_id === me ? r.addressee_id : r.requester_id;
+        if (r.status === 'accepted') { if (accIds.indexOf(other) < 0) accIds.push(other); }
+        else if (r.status === 'pending' && r.addressee_id === me) incIds.push(other);
+        else if (r.status === 'pending' && r.requester_id === me) sent.push({ id: r.id, addressee_id: r.addressee_id });
+      });
+      var jobs = [];
+      if (accIds.length) jobs.push(sb.from('players_public').select('id,nickname,avatar,last_seen,current_room').in('id', accIds));
+      if (incIds.length) jobs.push(sb.from('players_public').select('id,nickname,avatar,last_seen,current_room').in('id', incIds));
+      return Promise.all(jobs.map(function (j) { return Promise.resolve(j); })).then(function (list) {
+        var byId = {};
+        list.forEach(function (r2) { ((r2 && r2.data) || []).forEach(function (p) { if (p && p.id) byId[p.id] = p; }); });
+        var mk = function (id) {
+          var p = byId[id] || { id: id, nickname: '친구' };
+          return {
+            id: id, nickname: p.nickname || '친구', avatar: p.avatar || {},
+            last_seen: p.last_seen || null, db_room: p.current_room || null,
+            online: false, playing: false, room: null
+          };
+        };
+        FR.friends = accIds.map(mk);
+        FR.requests = incIds.map(mk);
+        FR.sent = sent;
+        FR.loading = false; FR.err = '';
+        frApplyPeers();
+        frRender(true);
+        if (typeof done === 'function') done(true);
+      });
+    }).catch(function () {
+      FR.loading = false; FR.err = 'load';
+      frRender(true);
+      if (typeof done === 'function') done(false);
+    });
+  }
+
+  /* ---- 하트비트·presence ---- */
+  function frHeartbeat() {
+    var sb = cloudClient();
+    if (!FR.on || !FR.me || !sb || !cloudOnline()) return;
+    var room = frMyRoom();
+    try {
+      var p = sb.rpc('rpc_player_update', { p_id: FR.me, p_avatar: null, p_room: room });
+      if (p && p.then) p.then(function () { }, function () { });
+    } catch (e) { }
+    frTrack(room);
+  }
+  function frOnVisible() {
+    if (document.hidden || !FR.on) return;
+    frHeartbeat();
+    frLoad();
+  }
+  function frRememberProfile() {
+    /* /play/ 와 같은 오리진 — 비어 있을 때만 멀티 프로필을 채워 두어
+       참가 링크로 넘어갔을 때 같은 계정으로 바로 들어가게 한다(덮어쓰지 않음). */
+    try {
+      var cur = null;
+      try { cur = JSON.parse(localStorage.getItem('mw.profile.v1') || 'null'); } catch (e2) { cur = null; }
+      if (cur && cur.id) return;
+      localStorage.setItem('mw.profile.v1', JSON.stringify({ id: FR.me, nickname: frMeNick() }));
+    } catch (e) { }
+  }
+  function frConnect(sb) {
+    try {
+      FR.channel = sb.channel('mw:online', { config: { presence: { key: FR.me } } });
+      FR.channel.on('presence', { event: 'sync' }, frPresenceSync);
+      FR.channel.on('presence', { event: 'join' }, frPresenceSync);
+      FR.channel.on('presence', { event: 'leave' }, frPresenceSync);
+      FR.channel.subscribe(function (status) {
+        if (status === 'SUBSCRIBED') { frTrack(); frPresenceSync(); }
+      });
+    } catch (e) { FR.channel = null; }
+    try {
+      FR.personal = sb.channel('pg:friends:' + FR.me, { config: { broadcast: { self: false } } });
+      FR.personal.on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, function (p) {
+        var n = (p && p.new) || {}, o = (p && p.old) || {};
+        if (n.addressee_id === FR.me || n.requester_id === FR.me || o.addressee_id === FR.me || o.requester_id === FR.me) frLoad();
+      });
+      FR.personal.subscribe();
+    } catch (e) { FR.personal = null; }
+  }
+  function frStop() {
+    var sb = FR.channel || FR.personal ? cloudClient() : null;
+    try { if (FR.channel) { FR.channel.unsubscribe(); if (sb && sb.removeChannel) sb.removeChannel(FR.channel); } } catch (e) { }
+    try { if (FR.personal) { FR.personal.unsubscribe(); if (sb && sb.removeChannel) sb.removeChannel(FR.personal); } } catch (e) { }
+    FR.channel = null; FR.personal = null;
+    clearInterval(FR.hbTimer); FR.hbTimer = 0;
+    clearInterval(FR.pollTimer); FR.pollTimer = 0;
+    try { document.removeEventListener('visibilitychange', frOnVisible); } catch (e) { }
+    FR.on = false; FR.uid = null; FR.me = null; FR.loading = false; FR.err = '';
+    FR.friends = []; FR.requests = []; FR.sent = []; FR.peers = {};
+    FR.search.open = false; FR.search.q = ''; FR.search.results = null;
+  }
+  function frStart() {
+    if (!account || !account.sb) { frStop(); frRender(true); return; }
+    var uid = account.id + ':' + account.sb;
+    if (FR.on && FR.uid === uid) { frLoad(); return; }
+    frStop();
+    FR.uid = uid; FR.me = account.sb; FR.on = true;
+    frRender(true);
+    var sb = cloudClient();
+    if (!sb || !cloudOnline()) { FR.err = 'offline'; frRender(true); return; }
+    frConnect(sb);
+    frLoad();
+    clearInterval(FR.hbTimer); FR.hbTimer = setInterval(frHeartbeat, 25000);
+    clearInterval(FR.pollTimer); FR.pollTimer = setInterval(function () { if (!document.hidden) frLoad(); }, 30000);
+    try { document.removeEventListener('visibilitychange', frOnVisible); document.addEventListener('visibilitychange', frOnVisible); } catch (e) { }
+    frHeartbeat();
+    frRememberProfile();
+  }
+  function frSyncAccount() {
+    var uid = (account && account.sb) ? (account.id + ':' + account.sb) : null;
+    if (!uid) { if (FR.on) frStop(); frRender(true); return; }
+    if (!FR.on || FR.uid !== uid) { frStart(); return; }
+    frRender(true);
+  }
+
+  /* ---- 동작 ---- */
+  function frAdd(id, btn) {
+    var sb = cloudClient();
+    if (!sb || !cloudOnline() || !FR.me) { toast('인터넷에 연결되면 친추를 보낼 수 있어', 'warn'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '보냄…'; }
+    sb.from('friendships').insert({ requester_id: FR.me, addressee_id: id, status: 'pending' }).then(function (r) {
+      if (r && r.error && !/duplicate|23505/i.test(r.error.message || '')) {
+        toast('친추를 보내지 못했어', 'warn');
+        if (btn) { btn.disabled = false; btn.textContent = '친추'; }
+        return;
+      }
+      FR.sent.push({ addressee_id: id });
+      toast('친추를 보냈어! 상대가 수락하면 친구가 돼', 'ok');
+      if (FR.search.open) frSearchRun(); else frRender(true);
+    }, function () {
+      toast('친추를 보내지 못했어', 'warn');
+      if (btn) { btn.disabled = false; btn.textContent = '친추'; }
+    });
+  }
+  function frAccept(id) {
+    var sb = cloudClient();
+    if (!sb || !cloudOnline() || !FR.me) { toast('인터넷에 연결되면 수락할 수 있어', 'warn'); return; }
+    sb.from('friendships')
+      .update({ status: 'accepted', updated_at: new Date().toISOString() })
+      .eq('addressee_id', FR.me).eq('requester_id', id)
+      .then(function (r) {
+        if (r && r.error) { toast('수락하지 못했어', 'warn'); return; }
+        toast('친구가 됐어! 🎉', 'ok');
+        frLoad(function () { if (FR.search.open) frSearchRun(); });
+      }, function () { toast('수락하지 못했어', 'warn'); });
+  }
+  function frReject(id) {
+    var sb = cloudClient();
+    if (!sb || !cloudOnline() || !FR.me) return;
+    sb.from('friendships').delete().eq('addressee_id', FR.me).eq('requester_id', id).then(function (r) {
+      if (r && r.error) { toast('거절하지 못했어', 'warn'); return; }
+      FR.requests = FR.requests.filter(function (x) { return x.id !== id; });
+      frRender(true);
+      toast('친구 요청을 거절했어', 'ok');
+    }, function () { toast('거절하지 못했어', 'warn'); });
+  }
+  function frLinkMsg(code) {
+    if (code === 'BAD_PIN') return '그 닉네임은 이미 다른 PIN으로 쓰고 있어. /play/에서 쓰던 4자리 PIN을 넣어 줘.';
+    if (code === 'NICK_TAKEN') return '이미 누가 쓰는 닉네임이야. /play/에서 쓰는 내 닉네임과 PIN을 넣어 봐.';
+    if (code === 'NICK_LENGTH') return '닉네임은 2~12자로 정해 줘.';
+    if (code === 'PIN_FORMAT') return 'PIN은 4자리 숫자야.';
+    return '연결하지 못했어. 인터넷을 확인하고 잠시 뒤 다시 해 봐.';
+  }
+  function frLink() {
+    var nickEl = $('#frLinkNick'), pinEl = $('#frLinkPin'), errEl = $('#frLinkErr');
+    var btn = $('[data-fr="link"]');
+    var nick = String(nickEl ? nickEl.value : '').trim();
+    var pin = String(pinEl ? pinEl.value : '').trim();
+    var fail = function (msg) {
+      if (errEl) errEl.textContent = msg;
+      if (btn) { btn.disabled = false; btn.textContent = '연결'; }
+    };
+    if (!account) return;
+    if (nick.length < 2 || nick.length > 12) { fail('닉네임을 2~12자로 적어 줘.'); return; }
+    if (!/^\d{4}$/.test(pin)) { fail('PIN은 4자리 숫자야.'); return; }
+    var sb = cloudClient();
+    if (!sb || !cloudOnline()) { fail('인터넷에 연결되면 연결할 수 있어.'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '연결 중…'; }
+    if (errEl) errEl.textContent = '';
+    sb.rpc('rpc_player_login', { p_nickname: nick, p_pin: pin }).then(function (r) {
+      var d = (r && r.data) || {};
+      if (d.ok && d.player && d.player.id) return d.player;
+      if (d.error === 'NO_PLAYER') {
+        return sb.rpc('rpc_player_signup', { p_nickname: nick, p_pin: pin }).then(function (r2) {
+          var d2 = (r2 && r2.data) || {};
+          if (d2.ok && d2.player && d2.player.id) return d2.player;
+          throw new Error(d2.error || 'FAIL');
+        });
+      }
+      throw new Error(d.error || 'FAIL');
+    }).then(function (p) {
+      return sb.rpc('rpc_portal_signup', {
+        p_id: account.id, p_nick: account.nick, p_hash: account.hash, p_sb: p.id, p_salt: account.salt
+      }).then(function (r3) {
+        var d3 = (r3 && r3.data) || {};
+        if (d3.error) throw new Error(d3.error);
+        return p;
+      });
+    }).then(function (p) {
+      account.sb = p.id; saveAccounts();
+      if (btn) { btn.disabled = false; btn.textContent = '연결'; }
+      toast('멀티월드 계정과 연결했어! 이제 친구가 보여', 'ok');
+      frStart();
+      renderAccountUI();
+    }).catch(function (e) {
+      fail(frLinkMsg(e && e.message));
+    });
+  }
+  function frToggleSearch(open) {
+    FR.search.open = !!open;
+    if (!open) { FR.search.q = ''; FR.search.results = null; FR.search.err = ''; }
+    frRender(true);
+    if (open) setTimeout(function () { var i = $('#frSearchInput'); if (i) { try { i.focus({ preventScroll: true }); } catch (e) { } } }, 40);
+  }
+  function frSearchRun() {
+    var host = $('#frResults');
+    if (!host) return;
+    var input = $('#frSearchInput');
+    var q = String((input && input.value) || FR.search.q || '').trim();
+    FR.search.q = q;
+    if (!q) { host.innerHTML = '<div class="fr-hint">닉네임을 적으면 찾아 줄게. (예: 은찬)</div>'; return; }
+    var sb = cloudClient();
+    if (!sb || !cloudOnline() || !FR.me) { host.innerHTML = '<div class="fr-hint">인터넷에 연결되면 친구를 찾을 수 있어.</div>'; return; }
+    FR.search.seq += 1;
+    var seq = FR.search.seq;
+    host.innerHTML = '<div class="fr-hint">찾는 중…</div>';
+    var safe = q.replace(/[%_\\]/g, '');
+    sb.from('players_public').select('id,nickname,avatar,last_seen').ilike('nickname', '%' + safe + '%').limit(8).then(function (r) {
+      if (seq !== FR.search.seq) return;
+      var list = ((r && r.data) || []).filter(function (p) { return p && p.id && p.id !== FR.me; });
+      FR.search.results = list; FR.search.err = '';
+      host.innerHTML = frResultsHTML(list);
+    }, function () {
+      if (seq !== FR.search.seq) return;
+      FR.search.results = null; FR.search.err = '검색하지 못했어. 잠시 뒤 다시 해 봐.';
+      host.innerHTML = '<div class="fr-hint">' + FR.search.err + '</div>';
+    });
+  }
+  function frOnClick(e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-fr]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-fr');
+    var id = t.getAttribute('data-id');
+    if (act === 'login') { authOpen('login'); return; }
+    if (act === 'retry') { FR.err = ''; FR.loading = true; frRender(true); frLoad(); return; }
+    if (act === 'add') { frAdd(id, t); return; }
+    if (act === 'accept') { frAccept(id); return; }
+    if (act === 'reject') { frReject(id); return; }
+    if (act === 'search') { frSearchRun(); return; }
+    if (act === 'closeSearch') { frToggleSearch(false); return; }
+    if (act === 'link') { frLink(); return; }
   }
 
   /* ---- account UI ---- */
@@ -2848,6 +3505,7 @@ window.__GAMES__ = [
   }
 
   function renderAccountUI() {
+    try { frSyncAccount(); } catch (e) { }
     var btn = $('#btnAccount'), label = $('#accountLabel');
     if (!btn || !label) return;
     var on = !!account;
@@ -4317,6 +4975,11 @@ window.__GAMES__ = [
 
     /* ---- account modal ---- */
     $('#btnAccount').addEventListener('click', function () { authOpen(account ? 'account' : 'login'); });
+    /* ---- 홈 친구 패널 ---- */
+    var frBody = $('#friendsBody');
+    if (frBody) frBody.addEventListener('click', frOnClick);
+    var frAddBtn = $('#btnFriendAdd');
+    if (frAddBtn) frAddBtn.addEventListener('click', function () { frToggleSearch(!FR.search.open); });
     $('#authClose').addEventListener('click', authClose);
     $('#authDone').addEventListener('click', authClose);
     $('#authBd').addEventListener('mousedown', function (e) { if (e.target === $('#authBd')) authClose(); });
@@ -4509,6 +5172,38 @@ window.__GAMES__ = [
     cloudPush: cloudPush,
     authOpen: authOpen,
     authClose: authClose,
+    /* 홈 친구 패널 (테스트·디버그용) */
+    friends: function () {
+      return {
+        on: FR.on, me: FR.me, uid: FR.uid, loading: FR.loading, err: FR.err,
+        searchOpen: FR.search.open,
+        friends: FR.friends.map(function (f) {
+          var st = frStatus(f);
+          return { id: f.id, nickname: f.nickname, online: f.online, playing: f.playing, room: f.room, status: st.txt, cls: st.cls, last_seen: f.last_seen };
+        }),
+        requests: FR.requests.map(function (f) { return { id: f.id, nickname: f.nickname }; }),
+        sent: FR.sent.map(function (f) { return { addressee_id: f.addressee_id }; })
+      };
+    },
+    friendsStart: frStart,
+    friendsLoad: frLoad,
+    friendsAdd: frAdd,
+    friendsAccept: frAccept,
+    friendsReject: frReject,
+    friendsToggleSearch: frToggleSearch,
+    friendsSearch: frSearchRun,
+    friendsLink: frLink,
+    friendsRender: function () { frRender(true); },
+    friendsSimulatePresence: function (id, room) {
+      var f = null;
+      FR.friends.forEach(function (x) { if (x.id === id) f = x; });
+      if (!f) return false;
+      f.online = true; f.room = room || null;
+      f.playing = !!(room && /^[A-Za-z0-9]{4}$/.test(room));
+      f.last_seen = new Date().toISOString();
+      frRender(true);
+      return true;
+    },
     /* 매일 테마·오늘의 추천 (테스트·디버그용) */
     day: dayInfo,
     setDay: setDay,
