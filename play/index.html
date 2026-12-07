@@ -564,11 +564,14 @@ input{font-family:inherit}
 }
 
 /* ── 세로일 때 가로 회전 안내 (막지 않고 살짝만 권한다) ── */
-.rotate-hint{position:absolute;left:50%;bottom:calc(196px + var(--safe-b));transform:translateX(-50%);z-index:9;
+.rotate-hint{position:absolute;left:50%;top:38%;bottom:auto;transform:translateX(-50%);z-index:9;
   display:flex;align-items:center;gap:9px;padding:8px 9px 8px 12px;border-radius:15px;
   background:linear-gradient(180deg,rgba(20,28,46,.96),rgba(10,15,25,.94));border:1px solid #3DE1FF55;
   box-shadow:0 12px 30px #000a,0 0 0 1px #3DE1FF22 inset;backdrop-filter:blur(12px);
-  width:max-content;max-width:calc(100vw - 24px);animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+  width:max-content;max-width:calc(100vw - 24px);pointer-events:none;animation:rotIn .28s cubic-bezier(.2,.9,.3,1.2)}
+.rotate-hint button{pointer-events:auto}
+@keyframes rotIn{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.97)}
+  to{opacity:1;transform:translateX(-50%)}}
 .rotate-hint .rh-ico{font-size:19px;line-height:1;animation:rotHint 2.2s ease-in-out infinite}
 @keyframes rotHint{0%,60%,100%{transform:rotate(0)}30%{transform:rotate(-78deg)}}
 .rotate-hint .rh-txt{min-width:0;flex:1 1 auto}
