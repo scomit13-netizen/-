@@ -3108,7 +3108,8 @@ window.__GAMES__ = [
     p = normProfile(p);
     if (p.av === 'photo') return '<img class="pf-img" alt="" src="' + p.photo + '">';
     if (p.av === 'initial') {
-      var ch = String(nick == null ? '' : nick).replace(/^@/, '').slice(0, 1).toUpperCase() || '?';          return '<span class="pf-initial">' + frEsc(ch) + '</span>';
+      var ch = String(nick == null ? '' : nick).replace(/^@/, '').slice(0, 1).toUpperCase() || '?';
+      return '<span class="pf-initial">' + frEsc(ch) + '</span>';
     }
     return '<svg class="pf-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#av-' + p.av + '"/></svg>';
   }
@@ -3131,7 +3132,6 @@ window.__GAMES__ = [
     var a = aliasesOf(account), v = a[id];
     return typeof v === 'string' ? v : '';
   }
-  function frNameOf(f) { return aliasOf(f && f.id) || (f && f.nickname) || '친구'; }
 
   function applyMeFromSnap(u, snap) {
     if (!u || !snap || !snap.me) return false;
