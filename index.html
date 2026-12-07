@@ -957,6 +957,178 @@ body.is-scrolling .spot-art{transition:none}
   .fr-main b{font-size:12.6px}
   .fr-main small{font-size:10.4px}
 }
+
+/* ============================================================ 내 프로필 꾸미기
+   아바타(일러스트 16종 + 내 사진)·테두리 프레임·배너 컬러·상태 메시지.
+   프로필은 계정별로 저장되고 스냅샷(cloud_saves)에도 함께 담긴다. */
+.pf-av{--sz:44px;position:relative;flex:0 0 auto;display:inline-grid;place-items:center;
+  width:var(--sz);height:var(--sz);border-radius:32%;padding:2.5px;
+  background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.pf-av.xs{--sz:32px}
+.pf-av.sm{--sz:24px;padding:1.6px}
+.pf-av.md{--sz:36px}
+.pf-av.lg{--sz:52px}
+.pf-av.xl{--sz:96px;padding:3px}
+.pf-av>.pf-art,.pf-av>.pf-img{width:100%;height:100%;border-radius:30%;display:block;object-fit:cover;background:#0B1020}
+.pf-av>.pf-initial{width:100%;height:100%;border-radius:30%;display:grid;place-items:center;
+  font-size:calc(var(--sz) * .42);font-weight:900;color:#fff;letter-spacing:-.02em;
+  background:linear-gradient(150deg,#8E7BFF,#5A48E8);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.pf-av::after{content:"";position:absolute;inset:1.6px;border-radius:30%;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(6,8,16,.55)}
+
+/* ── 테두리 프레임 8종 ── */
+.pf-fr-none{background:rgba(255,255,255,.16)}
+.pf-fr-neon{background:conic-gradient(from 0deg,#5EF3FF,#7A5CFF,#FF5ED2,#5EF3FF);
+  box-shadow:0 0 0 1px rgba(94,243,255,.5),0 0 14px 1px rgba(94,243,255,.45)}
+.pf-fr-gold{background:linear-gradient(140deg,#FFF7D6,#FFD86B 34%,#B8862B 62%,#FFE9A8);
+  box-shadow:0 0 12px rgba(255,216,107,.5),0 0 0 1px rgba(255,231,168,.55)}
+.pf-fr-rainbow{background:conic-gradient(from 0deg,#FF5E7A,#FFC46B,#7CF77B,#5EF3FF,#8E7BFF,#FF5ED2,#FF5E7A);
+  box-shadow:0 0 14px rgba(255,120,220,.45);animation:pfHue 7s linear infinite}
+.pf-fr-ice{background:linear-gradient(150deg,#F4FEFF,#9FE6FF 42%,#5FA8FF);
+  box-shadow:0 0 16px rgba(140,220,255,.65),0 0 0 1px rgba(220,248,255,.7)}
+.pf-fr-fire{background:linear-gradient(150deg,#FFE9A8,#FF7A2F 46%,#C21E1A);
+  box-shadow:0 0 16px rgba(255,110,60,.65);animation:pfEmber 2.6s ease-in-out infinite}
+.pf-fr-emerald{background:linear-gradient(150deg,#D6FFEA,#37E0A6 46%,#0E8C5F);
+  box-shadow:0 0 14px rgba(55,224,166,.5)}
+.pf-fr-galaxy{background:conic-gradient(from 210deg,#6C4DFF,#FF5ED2,#3FD8FF,#6C4DFF);
+  box-shadow:0 0 15px rgba(140,110,255,.55)}
+@keyframes pfHue{to{filter:hue-rotate(360deg)}}
+@keyframes pfEmber{0%,100%{box-shadow:0 0 12px rgba(255,110,60,.5)}50%{box-shadow:0 0 20px rgba(255,150,60,.85)}}
+
+/* ── 헤더 아바타 ── */
+.hdr-av{flex:0 0 auto;display:inline-grid;place-items:center;width:24px;height:24px;margin-right:-1px;font-style:normal}
+.hdr-av[hidden]{display:none}
+.hdr .btn-account .hdr-av .pf-av{--sz:24px;padding:1.5px}
+
+/* ── 계정 카드(프로필) ── */
+.acct-card{position:relative;overflow:hidden;cursor:pointer;
+  background:
+    linear-gradient(135deg,rgba(8,10,20,.72),rgba(8,10,22,.86)),
+    linear-gradient(135deg,var(--bc1,#7A5CFF),var(--bc2,#3FD8FF));
+  border-color:rgba(156,139,255,.34)}
+.acct-card::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 140% at 0% 0%,rgba(255,255,255,.16),transparent 58%)}
+.acct-card>*{position:relative;z-index:1}
+.acct-avatar{width:52px;height:52px;padding:0;background:none!important;box-shadow:none!important;border-radius:0}
+.acct-status{margin:2px 0 0;font-size:11px;font-weight:700;color:#E8E5FF;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-status[hidden]{display:none}
+.acct-go{flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;color:#D9D4FF;opacity:.85}
+.acct-go .ic{width:14px;height:14px}
+.btn-pf{width:100%;height:42px;margin-top:9px;border-radius:13px;font-size:12.5px;
+  background:linear-gradient(135deg,rgba(123,107,255,.92),rgba(84,66,230,.94));
+  border-color:rgba(190,180,255,.48);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 12px 24px -15px rgba(110,90,255,.95)}
+.btn-pf:hover{background:linear-gradient(135deg,#9A8AFF,#6C58FF);color:#fff}
+.btn-pf .ic{width:15px;height:15px}
+
+/* ── 프로필 시트 ── */
+.pf-sheet{max-width:474px}
+.pf-ico{background:linear-gradient(150deg,rgba(255,94,210,.45),rgba(62,220,255,.28))!important;
+  border-color:rgba(255,140,225,.45)!important}
+.al-ico{background:linear-gradient(150deg,rgba(55,224,166,.42),rgba(62,180,255,.26))!important;
+  border-color:rgba(110,231,190,.42)!important}
+.pf-preview{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.14);
+  background:#0A0D18;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);margin:2px 0 4px}
+.pf-banner{height:78px;position:relative;background:linear-gradient(120deg,var(--bc1,#7A5CFF),var(--bc2,#3FD8FF))}
+.pf-banner::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(58% 120% at 18% 0%,rgba(255,255,255,.4),transparent 62%),
+             linear-gradient(180deg,transparent 42%,rgba(6,8,16,.6))}
+.pf-banner-tag{position:absolute;top:10px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+  padding:4px 8px;border-radius:999px;font-size:8.5px;font-weight:900;letter-spacing:.12em;color:#fff;
+  background:rgba(6,8,16,.35);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px)}
+.pf-banner-tag .ic{width:10px;height:10px}
+.pf-pv-main{position:relative;display:flex;align-items:flex-end;gap:12px;padding:0 14px 13px;margin-top:-34px}
+.pf-pv-av{flex:0 0 auto;filter:drop-shadow(0 10px 20px rgba(0,0,0,.55))}
+.pf-pv-meta{flex:1 1 auto;min-width:0;padding-bottom:2px}
+.pf-pv-meta b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.02em;color:#fff;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-pv-meta span{display:block;font-size:10.5px;font-weight:700;color:#C4BEEF}
+.pf-pv-meta p{margin:4px 0 0;font-size:11.5px;font-weight:600;line-height:1.4;color:#F1EFFF;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:16px}
+.pf-pv-meta p.empty{color:rgba(190,185,235,.48);font-style:italic}
+
+.pf-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px 0 8px}
+.pf-sec h3{margin:0;font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pf-sec span{font-size:10.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.pf-avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px}
+.pf-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px 6px;border-radius:13px;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);cursor:pointer;
+  transition:border-color .18s,background .18s,transform .18s var(--spring)}
+.pf-opt:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.2)}
+.pf-opt:active{transform:scale(.95)}
+.pf-opt .pf-av{--sz:38px}
+.pf-opt>i{font-style:normal;font-size:9.2px;font-weight:800;color:var(--muted);width:100%;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-opt.on{border-color:rgba(123,107,255,.85);background:rgba(123,107,255,.16);
+  box-shadow:inset 0 0 0 1px rgba(150,135,255,.4),0 8px 18px -14px rgba(110,90,255,.9)}
+.pf-opt.on>i{color:#fff}
+.pf-row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.pf-row2 .btn{height:36px;font-size:12px;border-radius:11px}
+.pf-row2 .btn .ic{width:15px;height:15px}
+.pf-frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+.pf-fopt{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);
+  transition:border-color .18s,background .18s}
+.pf-fopt:hover{background:rgba(255,255,255,.075)}
+.pf-fopt .pf-av{--sz:28px}
+.pf-fopt>span:last-child{font-size:10.4px;font-weight:800;color:var(--sub);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-fopt.on{border-color:rgba(123,107,255,.8);background:rgba(123,107,255,.15)}
+.pf-fopt.on>span:last-child{color:#fff}
+.pf-banners{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px}
+.pf-bopt{position:relative;height:36px;border-radius:11px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);background:linear-gradient(120deg,var(--bc1),var(--bc2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28);transition:transform .18s var(--spring),box-shadow .18s}
+.pf-bopt:hover{transform:translateY(-1px)}
+.pf-bopt.on{box-shadow:inset 0 0 0 2px #fff,0 0 14px rgba(255,255,255,.35)}
+.pf-bopt.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+.pf-input{width:100%;height:44px;border-radius:13px;border:1px solid rgba(255,255,255,.11);
+  background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  padding:0 13px;color:var(--ink);font-size:14px;font-weight:600;outline:none;-webkit-appearance:none;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+.pf-input::placeholder{color:rgba(150,158,188,.62);font-weight:600;font-size:12.5px}
+.pf-input:focus{background:rgba(255,255,255,.085);border-color:rgba(123,107,255,.72);
+  box-shadow:0 0 0 4px rgba(123,107,255,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+.pf-note{display:flex;gap:7px;align-items:flex-start;margin:10px 0 2px;font-size:10.8px;font-weight:600;
+  line-height:1.5;color:var(--muted);word-break:keep-all}
+.pf-note .ic{flex:0 0 auto;width:13px;height:13px;margin-top:1px;color:#8FE0C4}
+#pfPhotoDel:disabled{opacity:.42;cursor:default}
+
+/* ── 친구 별명 ── */
+.al-sheet{max-width:424px}
+.al-target{display:flex;align-items:center;gap:11px;padding:11px;border-radius:14px;margin-bottom:13px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.al-target .fr-av{width:40px;height:40px;border-radius:13px;font-size:19px}
+.al-meta{min-width:0}
+.al-meta b{display:block;font-size:14px;font-weight:800;color:#fff;letter-spacing:-.02em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-meta small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-edit{flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:9px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.055);color:#D8D3FF;cursor:pointer;
+  transition:background .18s,color .18s,transform .18s}
+.fr-edit .ic{width:13px;height:13px}
+.fr-edit:hover{background:rgba(123,107,255,.3);border-color:rgba(150,135,255,.6);color:#fff}
+.fr-edit:active{transform:scale(.92)}
+.fr-nick{font-weight:900}
+.fr-real{font-style:normal;font-weight:700;font-size:9.8px;color:var(--muted);margin-left:4px;letter-spacing:0}
+.fr-main b.has-al .fr-nick{color:#F4F2FF}
+@media (max-width:640px){
+  .pf-sheet{max-height:93vh}
+  .pf-banner{height:66px}
+  .pf-pv-av .pf-av{--sz:82px}
+  .pf-avgrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+  .pf-opt .pf-av{--sz:34px}
+  .pf-opt>i{font-size:8.6px}
+  .pf-frames{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .fr-row{gap:7px}
+  .fr-edit{width:26px;height:26px}
+}
+.pf-ph{width:100%;height:100%;border-radius:30%;display:grid;place-items:center;
+  background:rgba(255,255,255,.07);color:#B9B3E8}
+.pf-ph .ic{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -982,6 +1154,213 @@ body.is-scrolling .spot-art{transition:none}
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.4l1.9 5.3 5.3 1.9-5.3 1.9L12 17.8l-1.9-5.3L4.8 10.6l5.3-1.9z"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.6 20.2c.5-3.9 3.6-6.4 7.4-6.4s6.9 2.5 7.4 6.4"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14.4 4.6h4a1.6 1.6 0 0 1 1.6 1.6v11.6a1.6 1.6 0 0 1-1.6 1.6h-4"/><path d="M10 8.6 5.4 12l4.6 3.4"/><path d="M5.6 12h8.2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.4 19.6h3.2l10.2-10.2-3.2-3.2L4.4 16.4z"/><path d="M15.4 5.4l2.2-2.2a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3l-2.2 2.2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.6 8.4h3l1.6-2.6h7.6l1.6 2.6h3v10.2H3.6z"/><circle cx="12" cy="13.2" r="3.4"/></symbol>
+
+  <!-- ============ 프로필 아바타 16종 · 고퀄 SVG 일러스트 ============ -->
+  <linearGradient id="gNeonBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A0F2E"/><stop offset="1" stop-color="#2B0B3C"/></linearGradient>
+  <linearGradient id="gNeonHelm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EF3FF"/><stop offset=".55" stop-color="#7A5CFF"/><stop offset="1" stop-color="#FF5ED2"/></linearGradient>
+  <linearGradient id="gDragonBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E2A1E"/><stop offset="1" stop-color="#1B1108"/></linearGradient>
+  <linearGradient id="gDragonBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE0A0"/><stop offset="1" stop-color="#1E7A4D"/></linearGradient>
+  <linearGradient id="gCatBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A1C12"/><stop offset="1" stop-color="#180A06"/></linearGradient>
+  <linearGradient id="gCatFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFBE6E"/><stop offset="1" stop-color="#D77A2E"/></linearGradient>
+  <linearGradient id="gAstroBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071127"/><stop offset="1" stop-color="#0B1B3A"/></linearGradient>
+  <linearGradient id="gHelm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F9FF"/><stop offset="1" stop-color="#B9C6E0"/></linearGradient>
+  <linearGradient id="gVisor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#122A4E"/><stop offset="1" stop-color="#06101F"/></linearGradient>
+  <linearGradient id="gNinjaBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1C1024"/><stop offset="1" stop-color="#0A0610"/></linearGradient>
+  <linearGradient id="gHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#48356B"/><stop offset="1" stop-color="#1E142E"/></linearGradient>
+  <linearGradient id="gRobotBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E1A22"/><stop offset="1" stop-color="#05090D"/></linearGradient>
+  <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE8F2"/><stop offset=".5" stop-color="#9FB4C6"/><stop offset="1" stop-color="#6B8398"/></linearGradient>
+  <linearGradient id="gCrownBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A0F3A"/><stop offset="1" stop-color="#12051E"/></linearGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#FFD86B"/><stop offset="1" stop-color="#C08A1E"/></linearGradient>
+  <linearGradient id="gFoxBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C1409"/><stop offset="1" stop-color="#120702"/></linearGradient>
+  <linearGradient id="gFox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA85E"/><stop offset="1" stop-color="#DE672A"/></linearGradient>
+  <linearGradient id="gSkullBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A0A12"/><stop offset="1" stop-color="#100308"/></linearGradient>
+  <linearGradient id="gBone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF3E2"/><stop offset="1" stop-color="#C6B294"/></linearGradient>
+  <linearGradient id="gWizardBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B1035"/><stop offset="1" stop-color="#08040F"/></linearGradient>
+  <linearGradient id="gHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C6BFF"/><stop offset="1" stop-color="#4622A8"/></linearGradient>
+  <linearGradient id="gPenguinBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2435"/><stop offset="1" stop-color="#03101A"/></linearGradient>
+  <linearGradient id="gGhostBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D1440"/><stop offset="1" stop-color="#090518"/></linearGradient>
+  <linearGradient id="gGhost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C3CEF2"/></linearGradient>
+  <linearGradient id="gLionBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A2408"/><stop offset="1" stop-color="#170D02"/></linearGradient>
+  <linearGradient id="gMane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC46B"/><stop offset="1" stop-color="#D9741A"/></linearGradient>
+  <linearGradient id="gPandaBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12261C"/><stop offset="1" stop-color="#06110C"/></linearGradient>
+  <linearGradient id="gAlienBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07251A"/><stop offset="1" stop-color="#02100A"/></linearGradient>
+  <linearGradient id="gAlien" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B6FF7A"/><stop offset="1" stop-color="#3DA82C"/></linearGradient>
+  <linearGradient id="gKnightBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#131A2A"/><stop offset="1" stop-color="#060A12"/></linearGradient>
+  <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6EEF8"/><stop offset=".5" stop-color="#A9BACD"/><stop offset="1" stop-color="#6E8199"/></linearGradient>
+
+  <symbol id="av-neon" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gNeonBg)"/>
+    <g opacity=".32" stroke="#5EF3FF" stroke-width=".7"><path d="M0 47h64M0 55h64M8 64V47M24 64V47M40 64V47M56 64V47"/></g>
+    <path d="M32 15v5" stroke="#FF5ED2" stroke-width="1.8"/><circle cx="32" cy="12.5" r="2.4" fill="#FF5ED2"/>
+    <path d="M18 33c0-9.6 6.3-16.4 14-16.4S46 23.4 46 33v3c0 10.4-6.3 17.2-14 17.2S18 46.4 18 36z" fill="url(#gNeonHelm)"/>
+    <path d="M19.8 34h24.4v3.4c0 9.4-5.6 15.8-12.2 15.8s-12.2-6.4-12.2-15.8z" fill="#080C22"/>
+    <path d="M23.4 38.4h17.2" stroke="#5EF3FF" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M24.6 43.6h4.8M34.6 43.6h4.8" stroke="#FF5ED2" stroke-width="1.9" stroke-linecap="round" opacity=".9"/>
+  </symbol>
+
+  <symbol id="av-dragon" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gDragonBg)"/>
+    <path d="M13 22 7 6l15 7z" fill="#E8D9A0"/><path d="M51 22 57 6 42 13z" fill="#E8D9A0"/>
+    <path d="M12 31c0-12.5 8.4-20.5 20-20.5S52 18.5 52 31c0 12.5-8.4 22.5-20 22.5S12 43.5 12 31z" fill="url(#gDragonBody)"/>
+    <path d="M20 35c2.6 10 6.6 15.5 12 15.5S41.4 45 44 35z" fill="#9BE8B6" opacity=".9"/>
+    <circle cx="24" cy="28" r="4.8" fill="#FFF7CE"/><circle cx="24.4" cy="28.4" r="2.2" fill="#0F2419"/>
+    <circle cx="40" cy="28" r="4.8" fill="#FFF7CE"/><circle cx="39.6" cy="28.4" r="2.2" fill="#0F2419"/>
+    <path d="M26.4 45h11.2L32 51z" fill="#F4FAEA"/>
+    <path d="M22.6 47.4 18 54M41.4 47.4 46 54" stroke="#F4FAEA" stroke-width="2" stroke-linecap="round"/>
+    <path d="M30.4 12.6 32 6l1.6 6.6z" fill="#FF9A4C"/>
+    <g fill="#FF9A4C"><path d="M43 15l2.4 4.4L40.6 19z"/><path d="M21 15l1.8 4.6-4.6-1z"/></g>
+  </symbol>
+
+  <symbol id="av-cat" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gCatBg)"/>
+    <path d="M14 19 11.6 5.4 25 14z" fill="url(#gCatFur)"/><path d="M50 19 52.4 5.4 39 14z" fill="url(#gCatFur)"/>
+    <path d="M12 33c0-11.4 9-20.4 20-20.4S52 21.6 52 33c0 11.4-9 22.4-20 22.4S12 44.4 12 33z" fill="url(#gCatFur)"/>
+    <ellipse cx="22.6" cy="31.4" rx="4.4" ry="5.3" fill="#22160E"/><circle cx="24" cy="29.6" r="1.5" fill="#fff"/>
+    <ellipse cx="41.4" cy="31.4" rx="4.4" ry="5.3" fill="#22160E"/><circle cx="42.8" cy="29.6" r="1.5" fill="#fff"/>
+    <path d="M32 38.4l3 3-3 3-3-3z" fill="#F27E8C"/>
+    <path d="M32 44.4v2.6M32 47c-2.2 3-6 3-7.8 0M32 47c2.2 3 6 3 7.8 0" stroke="#22160E" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    <g stroke="#FFE9C8" stroke-width="1.4" stroke-linecap="round" opacity=".85"><path d="M9.4 36.6h8M9.4 42h8M46.6 36.6h8M46.6 42h8"/></g>
+    <path d="M21 22.6c3.6-2.6 7.4-3.8 11-3.8s7.4 1.2 11 3.8" stroke="#FFE0B0" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  </symbol>
+
+  <symbol id="av-astro" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gAstroBg)"/>
+    <g fill="#EAF2FF"><circle cx="11" cy="13" r="1.5"/><circle cx="53" cy="10" r="1.1"/><circle cx="49" cy="53" r="1.6"/><circle cx="14" cy="51" r="1"/><circle cx="44" cy="7" r=".9"/></g>
+    <circle cx="32" cy="33" r="21" fill="url(#gHelm)"/>
+    <path d="M17.4 31c0-8 6.6-14.2 14.6-14.2S46.6 23 46.6 31v6.4c0 8-6.6 13.4-14.6 13.4S17.4 45.4 17.4 37.4z" fill="url(#gVisor)"/>
+    <path d="M21.6 28.4c1.8-4 4.6-6 8.4-6.6" stroke="#8FE7FF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+    <path d="M40 40.4c1.6-1 2.8-2.6 3.4-4.4" stroke="#8FE7FF" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+    <path d="M26 47.4h12" stroke="#9FB3CE" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="13.6" y="28" width="4.2" height="10" rx="2.1" fill="#C9D5E8"/><rect x="46.2" y="28" width="4.2" height="10" rx="2.1" fill="#C9D5E8"/>
+  </symbol>
+
+  <symbol id="av-ninja" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gNinjaBg)"/>
+    <path d="M8 27C14.4 12.6 22.4 6.6 32 6.6S49.6 12.6 56 27l-3.6 22.4c-6 6-13 9-20.4 9s-14.4-3-20.4-9z" fill="url(#gHood)"/>
+    <path d="M15.6 30.4h32.8v7.4c0 3.2-2.2 5.2-5.2 5.2H20.8c-3 0-5.2-2-5.2-5.2z" fill="#0A0710"/>
+    <path d="M22 32.6c1.6-1.4 3.4-1.4 5 0M37 32.6c1.6-1.4 3.4-1.4 5 0" stroke="#F5F7FF" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <path d="M9.4 22.4h45.2" stroke="#FF3B5C" stroke-width="5" stroke-linecap="round"/>
+    <path d="M51 22.4 59 28l-8.6 2.4z" fill="#FF3B5C"/>
+    <path d="M26 46.4h12" stroke="#2A1B3E" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="av-robot" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gRobotBg)"/>
+    <path d="M32 12.6V9" stroke="#8FA6B8" stroke-width="2.4"/><circle cx="32" cy="7.4" r="3.2" fill="#FF5ED2"/>
+    <path d="M20 18.6v-3.4h24v3.4" fill="#A9BECF"/>
+    <rect x="11.6" y="18.6" width="40.8" height="32.4" rx="10" fill="url(#gMetal)"/>
+    <rect x="17" y="25.4" width="30" height="13.4" rx="6.4" fill="#07141C"/>
+    <circle cx="24.8" cy="32" r="3.6" fill="#5EF3FF"/><circle cx="39.2" cy="32" r="3.6" fill="#5EF3FF"/>
+    <circle cx="24.8" cy="32" r="1.3" fill="#fff"/><circle cx="39.2" cy="32" r="1.3" fill="#fff"/>
+    <path d="M23 43h18" stroke="#4C6478" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="6" y="27.4" width="5" height="12" rx="2.5" fill="#9FB4C6"/><rect x="53" y="27.4" width="5" height="12" rx="2.5" fill="#9FB4C6"/>
+  </symbol>
+
+  <symbol id="av-crown" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gCrownBg)"/>
+    <g fill="#FFD86B" opacity=".55"><circle cx="10" cy="12" r="1.7"/><circle cx="54" cy="16" r="1.2"/><circle cx="48" cy="8" r="1"/><circle cx="16" cy="50" r="1.2"/><circle cx="50" cy="50" r="1.5"/></g>
+    <path d="M10 43.4 14 21.4l10.4 10.4L32 15.4l7.6 16.4L50 21.4l4 22z" fill="url(#gGold)"/>
+    <rect x="10" y="43.4" width="44" height="8.4" rx="3.4" fill="#B8801A"/>
+    <path d="M12.6 47.6h38.8" stroke="#FFE9A8" stroke-width="1.6" opacity=".7"/>
+    <circle cx="32" cy="35.6" r="4.2" fill="#FF4D6D"/><circle cx="32" cy="35.6" r="1.6" fill="#FFF0F4"/>
+    <circle cx="19" cy="38" r="2.4" fill="#5EF3FF"/><circle cx="45" cy="38" r="2.4" fill="#5EF3FF"/>
+  </symbol>
+
+  <symbol id="av-fox" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gFoxBg)"/>
+    <path d="M13 20 10 5.4 24 15z" fill="url(#gFox)"/><path d="M51 20 54 5.4 40 15z" fill="url(#gFox)"/>
+    <path d="M12 32.6c0-11.4 9-19.4 20-19.4s20 8 20 19.4c0 12.4-9 22.4-20 22.4S12 45 12 32.6z" fill="url(#gFox)"/>
+    <path d="M20 35c0 9.4 5 16.4 12 16.4S44 44.4 44 35c0-2-1-3-3-3H23c-2 0-3 1-3 3z" fill="#FFF3E6"/>
+    <path d="M22.4 30c1.6-2 4-2 5.6 0M36 30c1.6-2 4-2 5.6 0" stroke="#2A1206" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <path d="M32 37.4l2.8 2.6-2.8 2.6-2.8-2.6z" fill="#2A1206"/>
+    <path d="M30 46.6c1.4-1.2 2.6-1.2 4 0" stroke="#2A1206" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".6"/>
+  </symbol>
+
+  <symbol id="av-skull" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gSkullBg)"/>
+    <path d="M32 4c4.4 6.4 1.6 10.4-1.6 13.6 6.6-.6 10.4 2 11.6 6.2-6.6-.4-10.4 1.6-12.6 5z" fill="#FF7A2F" opacity=".9"/>
+    <path d="M32 5.4c5 6.6 2 10.4-1.4 13.4 7 0 11.4 3.4 12.4 7.4-7-1-11.4 1-14.4 4.4z" fill="#FFC24A" opacity=".7"/>
+    <path d="M14 30.4c0-11.4 8-18.6 18-18.6s18 7.2 18 18.6c0 7-3 12-8 15.2v5.4H22v-5.4c-5-3.2-8-8.2-8-15.2z" fill="url(#gBone)"/>
+    <ellipse cx="24" cy="30" rx="5.4" ry="6" fill="#22070D"/><ellipse cx="40" cy="30" rx="5.4" ry="6" fill="#22070D"/>
+    <circle cx="24" cy="29" r="1.9" fill="#FF4D6D" opacity=".9"/><circle cx="40" cy="29" r="1.9" fill="#FF4D6D" opacity=".9"/>
+    <path d="M32 36.4l-3 5h6z" fill="#22070D"/>
+    <path d="M26 45.4v4.4M32 45.4v4.4M38 45.4v4.4" stroke="#9C8468" stroke-width="1.8"/>
+  </symbol>
+
+  <symbol id="av-wizard" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gWizardBg)"/>
+    <g fill="#FFE9A8"><circle cx="12" cy="52" r="1.4"/><circle cx="52" cy="48" r="1.7"/><circle cx="50" cy="13" r="1.2"/><circle cx="15" cy="33" r="1"/></g>
+    <path d="M32 4 43.4 23.4c-7.4 4-15.4 4-22.8 0z" fill="url(#gHat)"/>
+    <path d="M13.6 23.4h36.8c-4 5.4-10.4 7.6-18.4 7.6s-14.4-2.2-18.4-7.6z" fill="#4A28B0"/>
+    <circle cx="32" cy="41.4" r="13" fill="#F6D3AC"/>
+    <circle cx="27" cy="40" r="1.8" fill="#2A1A12"/><circle cx="37" cy="40" r="1.8" fill="#2A1A12"/>
+    <path d="M29 45c2 1.4 4 1.4 6 0" stroke="#C08457" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    <path d="M21.6 46.4c3 9.6 17.8 9.6 20.8 0-2 12.4-6.4 15-10.4 15s-8.4-2.6-10.4-15z" fill="#F2F5FF"/>
+    <path d="M32 13.6l1.7 3.7 3.7 1.7-3.7 1.7L32 24.4l-1.7-3.7-3.7-1.7 3.7-1.7z" fill="#FFE9A8"/>
+  </symbol>
+
+  <symbol id="av-penguin" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gPenguinBg)"/>
+    <g fill="#CFF2FF" opacity=".65"><circle cx="12" cy="12" r="1.4"/><circle cx="52" cy="16" r="1.1"/><circle cx="47" cy="8" r="1.6"/><circle cx="16" cy="55" r="1.2"/></g>
+    <ellipse cx="32" cy="36" rx="19" ry="21.4" fill="#1B3A52"/>
+    <ellipse cx="32" cy="40.4" rx="13" ry="14.6" fill="#F2F8FF"/>
+    <circle cx="25" cy="29.4" r="2.5" fill="#07141C"/><circle cx="39" cy="29.4" r="2.5" fill="#07141C"/>
+    <path d="M32 33.4l4.2 3-4.2 2.2-4.2-2.2z" fill="#FFB43A"/>
+    <path d="M7.6 39.4c6.4-2 10.6 0 12.8 3.4-4.4 3.4-9.8 2-12.8-3.4z" fill="#14303F"/>
+    <path d="M56.4 39.4c-6.4-2-10.6 0-12.8 3.4 4.4 3.4 9.8 2 12.8-3.4z" fill="#14303F"/>
+  </symbol>
+
+  <symbol id="av-ghost" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gGhostBg)"/>
+    <path d="M32 7.4c-10.4 0-17.4 8.6-17.4 19.6V55l6.2-4.4 5.4 4.4 5.8-4.4 5.8 4.4 5.4-4.4 6.2 4.4V27c0-11-7-19.6-17.4-19.6z" fill="url(#gGhost)"/>
+    <ellipse cx="25" cy="27.4" rx="3.2" ry="4.2" fill="#221A45"/><ellipse cx="39" cy="27.4" rx="3.2" ry="4.2" fill="#221A45"/>
+    <circle cx="25" cy="26.4" r="1.1" fill="#fff" opacity=".75"/><circle cx="39" cy="26.4" r="1.1" fill="#fff" opacity=".75"/>
+    <path d="M28.6 37.4c2.2 2.2 4.6 2.2 6.8 0" stroke="#221A45" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  </symbol>
+
+  <symbol id="av-lion" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gLionBg)"/>
+    <path d="M32 5.4l5.4 5.6 7.6-1.4 1.6 7.4 6.8 3.6-3 7 3 7-6.8 3.6-1.6 7.4-7.6-1.4L32 50.6l-5.4-5.4-7.6 1.4-1.6-7.4-6.8-3.6 3-7-3-7 6.8-3.6 1.6-7.4 7.6 1.4z" fill="url(#gMane)" transform="translate(0 4) scale(1 .9) translate(0 4)"/>
+    <circle cx="32" cy="34" r="15.4" fill="#F2C07A"/>
+    <circle cx="25.6" cy="30.6" r="2.2" fill="#2A1A0A"/><circle cx="38.4" cy="30.6" r="2.2" fill="#2A1A0A"/>
+    <ellipse cx="32" cy="39.4" rx="7.4" ry="6" fill="#FFF1DA"/>
+    <path d="M32 37.4l2.6 2.6-2.6 2-2.6-2z" fill="#7A3A12"/>
+    <path d="M32 42v2.4M32 44.4c-1.8 2.4-4.6 2.4-6 0M32 44.4c1.8 2.4 4.6 2.4 6 0" stroke="#7A3A12" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  </symbol>
+
+  <symbol id="av-panda" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gPandaBg)"/>
+    <circle cx="17" cy="18" r="8.4" fill="#15191F"/><circle cx="47" cy="18" r="8.4" fill="#15191F"/>
+    <circle cx="32" cy="34" r="20.4" fill="#F5F7FA"/>
+    <ellipse cx="24" cy="31" rx="6.2" ry="7.6" fill="#15191F" transform="rotate(-14 24 31)"/>
+    <ellipse cx="40" cy="31" rx="6.2" ry="7.6" fill="#15191F" transform="rotate(14 40 31)"/>
+    <circle cx="24.6" cy="29.6" r="2.1" fill="#fff"/><circle cx="39.4" cy="29.6" r="2.1" fill="#fff"/>
+    <ellipse cx="32" cy="41" rx="3.2" ry="2.6" fill="#15191F"/>
+    <path d="M32 43.6v2.6M32 46.2c-1.8 2.2-3.4 2.2-5 0M32 46.2c1.8 2.2 3.4 2.2 5 0" stroke="#15191F" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  </symbol>
+
+  <symbol id="av-alien" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gAlienBg)"/>
+    <path d="M22 14.6 17.4 6M42 14.6 46.6 6" stroke="#9CF06B" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="17" cy="4.8" r="2.6" fill="#C8FF56"/><circle cx="47" cy="4.8" r="2.6" fill="#C8FF56"/>
+    <path d="M32 11.4c-11.4 0-19.4 9.4-19.4 21.4 0 15.4 9.4 25.4 19.4 25.4s19.4-10 19.4-25.4c0-12-8-21.4-19.4-21.4z" fill="url(#gAlien)"/>
+    <ellipse cx="24" cy="32" rx="7.2" ry="9.2" fill="#08170D" transform="rotate(-12 24 32)"/>
+    <ellipse cx="40" cy="32" rx="7.2" ry="9.2" fill="#08170D" transform="rotate(12 40 32)"/>
+    <circle cx="21.6" cy="28.6" r="2" fill="#DFFFA8" opacity=".85"/><circle cx="37.6" cy="28.6" r="2" fill="#DFFFA8" opacity=".85"/>
+    <path d="M27.6 47.4c2.8 2.2 6 2.2 8.8 0" stroke="#1E3A22" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  </symbol>
+
+  <symbol id="av-knight" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="url(#gKnightBg)"/>
+    <path d="M32 3.4c3.4 6.4 2.4 10.6-2.4 13.8h5c4.4-3.2 5.4-7.4 3.4-13.8z" fill="#FF4D6D"/>
+    <path d="M15.6 33c0-11.6 7.4-20.6 16.4-20.6S48.4 21.4 48.4 33v5.6c0 9.4-7.4 16.4-16.4 16.4S15.6 48 15.6 38.6z" fill="url(#gSteel)"/>
+    <path d="M18 34.6h28v4.6c0 3.2-2.2 5.2-5.2 5.2H23.2c-3 0-5.2-2-5.2-5.2z" fill="#0B1220"/>
+    <path d="M22.4 36.6h7.4M34.2 36.6h7.4" stroke="#8FE7FF" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+    <path d="M32 24v30" stroke="#AEBFCF" stroke-width="1.6" opacity=".45"/>
+    <path d="M26 47.4h12" stroke="#7E93A3" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
 </defs></svg>
 
 <header class="hdr" id="hdr">
@@ -997,7 +1376,7 @@ body.is-scrolling .spot-art{transition:none}
       <button class="search-clear" id="searchClear" type="button" aria-label="검색 지우기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <button class="btn btn-account" id="btnAccount" type="button" aria-label="로그인 또는 회원가입">
-      <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span id="accountLabel">로그인</span>
+      <svg class="ic" id="acctIcon" aria-hidden="true"><use href="#i-user"/></svg><i class="hdr-av" id="acctAvMini" hidden></i><span id="accountLabel">로그인</span>
     </button>
     <button class="btn btn-backup" id="btnBackup" type="button" aria-label="전체 세이브 백업">
       <svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span>세이브 백업</span>
@@ -1197,12 +1576,14 @@ body.is-scrolling .spot-art{transition:none}
       </form>
 
       <div class="auth-account hide" id="accountPanel">
-        <div class="acct-card">
+        <div class="acct-card" id="acctCard" role="button" tabindex="0" aria-label="내 프로필 꾸미기">
           <div class="acct-avatar" id="acctAvatar">P</div>
-          <div class="acct-meta"><b id="acctNick">-</b><span id="acctId">@-</span></div>
+          <div class="acct-meta"><b id="acctNick">-</b><span id="acctId">@-</span><p class="acct-status" id="acctStatus" hidden></p></div>
           <span class="acct-badge" id="acctSaved">세이브 0종</span>
+          <span class="acct-go" aria-hidden="true"><svg class="ic"><use href="#i-chev"/></svg></span>
         </div>
-        <p class="acct-note"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>이 계정의 세이브는 이 기기에만 저장돼. 다른 계정과 섞이지 않아.</span></p>
+        <button class="btn btn-pf" id="btnEditProfile" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>내 프로필 꾸미기</button>
+        <p class="acct-note"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>내 프로필은 이 기기에 저장되고, 클라우드에도 함께 백업돼. 다른 계정과 섞이지 않아.</span></p>
         <div class="auth-sec"><h3>계정 전환</h3><button class="btn btn-ghost btn-sm" id="btnAddAccount" type="button">다른 계정 로그인</button></div>
         <ul class="acct-list" id="acctList"></ul>
         <button class="btn auth-logout" id="btnLogout" type="button"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>로그아웃</button>
@@ -1210,6 +1591,82 @@ body.is-scrolling .spot-art{transition:none}
     </div>
     <div class="sheet-foot">
       <button class="btn btn-ghost" id="authDone" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ 내 프로필 꾸미기 -->
+<div class="sheet-bd" id="pfBd">
+  <div class="sheet pf-sheet" id="pfSheet" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+    <div class="sheet-head">
+      <div class="sheet-ico pf-ico"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg></div>
+      <div class="t">
+        <h2 id="pfTitle">내 프로필 꾸미기</h2>
+        <p>아바타·테두리·배너·상태 메시지로 나만의 프로필을 만들어.</p>
+      </div>
+      <button class="sheet-x" id="pfClose" type="button" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="pf-preview" id="pfPreview">
+        <div class="pf-banner" id="pfBanner">
+          <span class="pf-banner-tag"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>MY PROFILE</span>
+        </div>
+        <div class="pf-pv-main">
+          <div class="pf-pv-av" id="pfPvAv"></div>
+          <div class="pf-pv-meta">
+            <b id="pfPvNick">-</b>
+            <span id="pfPvId">@-</span>
+            <p id="pfPvStatus"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pf-sec"><h3>아바타</h3><span id="pfAvCount"></span></div>
+      <div class="pf-avgrid" id="pfAvGrid"></div>
+      <div class="pf-row2">
+        <button class="btn btn-sm" id="pfPhotoBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>내 사진 올리기</button>
+        <button class="btn btn-ghost btn-sm" id="pfPhotoDel" type="button">사진 지우기</button>
+        <input type="file" id="pfPhotoInput" accept="image/*" class="sr" aria-hidden="true" tabindex="-1">
+      </div>
+
+      <div class="pf-sec"><h3>테두리 프레임</h3><span id="pfFrameName"></span></div>
+      <div class="pf-frames" id="pfFrames"></div>
+
+      <div class="pf-sec"><h3>배너 컬러</h3></div>
+      <div class="pf-banners" id="pfBanners"></div>
+
+      <div class="pf-sec"><h3>상태 메시지</h3><span id="pfStatusCount">0/40</span></div>
+      <input id="pfStatus" class="pf-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="예: 오늘 1등 노린다 🔥">
+      <p class="pf-note"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>저장하면 헤더와 프로필 카드에 바로 반영되고, 새로고침·재로그인·다른 기기에서도 그대로 남아.</span></p>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" id="pfReset" type="button">기본값</button>
+      <button class="btn btn-primary" id="pfSave" type="button"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ 친구 별명 -->
+<div class="sheet-bd" id="alBd">
+  <div class="sheet al-sheet" id="alSheet" role="dialog" aria-modal="true" aria-labelledby="alTitle">
+    <div class="sheet-head">
+      <div class="sheet-ico al-ico"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></div>
+      <div class="t">
+        <h2 id="alTitle">친구 별명</h2>
+        <p>내 친구 목록에서만 보이는 이름이야. 친구에게는 원래 닉네임이 그대로 보여.</p>
+      </div>
+      <button class="sheet-x" id="alClose" type="button" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="al-target" id="alTarget"></div>
+      <label class="af"><span>내가 부를 별명</span>
+        <input id="alInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="예: 은찬이 형">
+      </label>
+      <p class="pf-note"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><span>별명을 비우고 저장하면 원래 닉네임으로 돌아가. 설정한 별명은 이 계정에 저장돼.</span></p>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" id="alClear" type="button">원래대로</button>
+      <button class="btn btn-primary" id="alSave" type="button"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>저장</button>
     </div>
   </div>
 </div>
@@ -2552,6 +3009,7 @@ window.__GAMES__ = [
       try { writeSnapshot(u.id, cd.snap); applySnapshot(cd.snap); } catch (e) { }
     }
     account = u;
+    if (cd.snap && applyMeFromSnap(u, cd.snap)) saveAccounts();
     lsSet(AK.session, JSON.stringify({ uid: u.id, at: Date.now() }));
     renderAccountUI();
     return u;
@@ -2570,13 +3028,350 @@ window.__GAMES__ = [
     for (var i = 0; i < accounts.users.length; i++) if (accounts.users[i].id === id) return accounts.users[i];
     return null;
   }
-  function saveAccounts() { lsSet(AK.users, JSON.stringify(accounts)); }
+  function saveAccounts() { return lsSet(AK.users, JSON.stringify(accounts)); }
   function nickOf(u) { return u ? String(u.nick || u.id) : '게스트'; }
   var account = null;
   (function () {
     var s = readJSON(AK.session, null);
     if (s && s.uid) { var u = findUser(s.uid); if (u) account = u; }
   })();
+
+  /* ============================================================ 내 프로필
+     계정마다 아바타(일러스트 16종·내 사진)·테두리·배너·상태 메시지를 저장한다.
+       · pg.accounts.v1 (계정 목록) 에 남기고
+       · 계정 스냅샷(pg.snap.*)의 me 에도 넣어 cloud_saves 로 그대로 백업된다.
+     친구 별명(aliases)도 같은 곳에 있어 새로고침·재로그인·다른 기기에서 살아남는다. */
+  var AVATARS = ['initial', 'neon', 'dragon', 'cat', 'astro', 'ninja', 'robot', 'crown', 'fox',
+    'skull', 'wizard', 'penguin', 'ghost', 'lion', 'panda', 'alien', 'knight'];
+  var AVATAR_NAMES = {
+    initial: '내 글자', neon: '네온 사이버', dragon: '드래곤', cat: '고양이', astro: '우주인',
+    ninja: '닌자', robot: '로봇', crown: '왕관', fox: '여우', skull: '해골', wizard: '마법사',
+    penguin: '펭귄', ghost: '유령', lion: '사자', panda: '판다', alien: '외계인', knight: '기사'
+  };
+  var FRAMES = [
+    { id: 'none', name: '기본' },
+    { id: 'neon', name: '네온 글로우' },
+    { id: 'gold', name: '골드 링' },
+    { id: 'rainbow', name: '레인보우' },
+    { id: 'ice', name: '아이스' },
+    { id: 'fire', name: '파이어' },
+    { id: 'emerald', name: '에메랄드' },
+    { id: 'galaxy', name: '갤럭시' }
+  ];
+  var BANNERS = [
+    { id: 'violet', name: '바이올렛', c1: '#7A5CFF', c2: '#3FD8FF' },
+    { id: 'sunset', name: '선셋', c1: '#FF7A59', c2: '#FFC46B' },
+    { id: 'ocean', name: '오션', c1: '#1E6BFF', c2: '#37E0D0' },
+    { id: 'candy', name: '캔디', c1: '#FF5ED2', c2: '#8E7BFF' },
+    { id: 'forest', name: '포레스트', c1: '#12A66A', c2: '#9CFFD0' },
+    { id: 'night', name: '미드나잇', c1: '#12183A', c2: '#5A48E8' },
+    { id: 'gold', name: '골드', c1: '#B8862B', c2: '#FFE9A8' },
+    { id: 'rose', name: '로즈', c1: '#B3175A', c2: '#FF8FA8' },
+    { id: 'ice', name: '아이스', c1: '#4C8FD8', c2: '#D9F6FF' },
+    { id: 'ember', name: '엠버', c1: '#7A1F0E', c2: '#FF9A3C' }
+  ];
+  var STATUS_MAX = 40;
+
+  function pfIndex(list, id) {
+    for (var i = 0; i < list.length; i++) {
+      var v = (typeof list[i] === 'string') ? list[i] : list[i].id;
+      if (v === id) return i;
+    }
+    return -1;
+  }
+  function normProfile(p) {
+    p = (p && typeof p === 'object') ? p : {};
+    var photo = (typeof p.photo === 'string' && /^data:image\/(png|jpe?g|webp);base64,/.test(p.photo)
+      && p.photo.length < 420000) ? p.photo : '';
+    var av = String(p.av || '');
+    if (av === 'photo' && !photo) av = '';
+    if (av !== 'photo' && pfIndex(AVATARS, av) < 0) av = 'initial';
+    var frame = String(p.frame || 'none');
+    if (pfIndex(FRAMES, frame) < 0) frame = 'none';
+    var banner = String(p.banner || 'violet');
+    if (pfIndex(BANNERS, banner) < 0) banner = 'violet';
+    var status = String(p.status == null ? '' : p.status).replace(/\s+/g, ' ').trim().slice(0, STATUS_MAX);
+    return { av: av, photo: photo, frame: frame, banner: banner, status: status };
+  }
+  function profOf(u) { return normProfile(u && u.profile); }
+  function bannerOf(id) {
+    var i = pfIndex(BANNERS, String(id || ''));
+    return BANNERS[i < 0 ? 0 : i];
+  }
+  function pfArtHTML(p, nick) {
+    p = normProfile(p);
+    if (p.av === 'photo') return '<img class="pf-img" alt="" src="' + p.photo + '">';
+    if (p.av === 'initial') {
+      var ch = String(nick == null ? '' : nick).replace(/^@/, '').slice(0, 1).toUpperCase() || '?';          return '<span class="pf-initial">' + frEsc(ch) + '</span>';
+    }
+    return '<svg class="pf-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#av-' + p.av + '"/></svg>';
+  }
+  function pfAvHTML(p, size, nick, extra) {
+    p = normProfile(p);
+    return '<span class="pf-av pf-fr-' + p.frame + (size ? ' ' + size : '') + (extra ? ' ' + extra : '') + '"' +
+      ' data-frame="' + p.frame + '">' + pfArtHTML(p, nick) + '</span>';
+  }
+  function pfSet(node, p, size, nick) {
+    if (!node) return;
+    node.innerHTML = pfAvHTML(p, size, nick);
+  }
+
+  function aliasesOf(u) {
+    var a = u && u.aliases;
+    return (a && typeof a === 'object' && !(a instanceof Array)) ? a : {};
+  }
+  function aliasOf(id) {
+    if (!account || !id) return '';
+    var a = aliasesOf(account), v = a[id];
+    return typeof v === 'string' ? v : '';
+  }
+  function frNameOf(f) { return aliasOf(f && f.id) || (f && f.nickname) || '친구'; }
+
+  function applyMeFromSnap(u, snap) {
+    if (!u || !snap || !snap.me) return false;
+    var m = snap.me;
+    if (m.profile) u.profile = normProfile(m.profile);
+    if (m.aliases && typeof m.aliases === 'object' && !(m.aliases instanceof Array)) u.aliases = cloneObj(m.aliases);
+    return true;
+  }
+
+  /* ---- 프로필 저장 ---- */
+  function pushProfile() {
+    if (!account) return;
+    try {
+      var snap = readSnapshot(account.id);
+      if (!snap) { try { snap = captureSnapshot(); } catch (e) { snap = null; } }
+      if (snap) {
+        snap.me = { profile: profOf(account), aliases: cloneObj(aliasesOf(account)) };
+        snap.at = Date.now();
+        writeSnapshot(account.id, snap);
+      }
+    } catch (e) { }
+    try { cloudPush(account.id, captureSnapshot()); } catch (e) { }
+  }
+  function saveProfile(p) {
+    if (!account) return false;
+    account.profile = normProfile(p);
+    if (!saveAccounts()) { toast('저장 공간이 부족해 프로필을 저장하지 못했어', 'warn'); return false; }
+    pushProfile();
+    renderAccountUI();
+    try { frRender(true); } catch (e) { }
+    return true;
+  }
+  function setAlias(fid, name) {
+    if (!account || !fid) return false;
+    var a = cloneObj(aliasesOf(account));
+    var v = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (v) a[fid] = v; else delete a[fid];
+    account.aliases = a;
+    saveAccounts();
+    pushProfile();
+    try { frRender(true); } catch (e) { }
+    return true;
+  }
+
+  /* ---- 프로필 꾸미기 시트 ---- */
+  var PF = { draft: null, open: false, built: false };
+  var AL = { id: null, name: '', orig: '', open: false };
+
+  function pfBuild() {
+    if (PF.built) return;
+    var grid = $('#pfAvGrid');
+    if (!grid) return;
+    var html = '';
+    AVATARS.forEach(function (id) {
+      html += '<button class="pf-opt" type="button" data-av="' + id + '" aria-pressed="false" title="' + frEsc(AVATAR_NAMES[id] || id) + '">' +
+        '<span class="pf-av pf-fr-none">' + pfArtHTML({ av: id }, 'P') + '</span>' +
+        '<i>' + frEsc(AVATAR_NAMES[id] || id) + '</i></button>';
+    });
+    grid.innerHTML = html +
+      '<button class="pf-opt" type="button" data-av="photo" aria-pressed="false" title="내 사진">' +
+      '<span class="pf-av pf-fr-none" id="pfAvPhotoArt"></span><i>내 사진</i></button>';
+    var fr = $('#pfFrames');
+    if (fr) {
+      var extra = { neon: '✦', gold: '★', rainbow: '✿', ice: '❄', fire: '🔥', emerald: '●', galaxy: '✧', none: '○' };
+      fr.innerHTML = FRAMES.map(function (f) {
+        return '<button class="pf-fopt" type="button" data-frame="' + f.id + '" aria-pressed="false">' +
+          '<span class="pf-av pf-fr-' + f.id + '"><span class="pf-initial" style="background:rgba(255,255,255,.08)">' + (extra[f.id] || '') + '</span></span>' +
+          '<span>' + frEsc(f.name) + '</span></button>';
+      }).join('');
+    }
+    var bn = $('#pfBanners');
+    if (bn) {
+      bn.innerHTML = BANNERS.map(function (b) {
+        return '<button class="pf-bopt" type="button" data-banner="' + b.id + '" aria-pressed="false" title="' + frEsc(b.name) + '"' +
+          ' style="--bc1:' + b.c1 + ';--bc2:' + b.c2 + '"></button>';
+      }).join('');
+    }
+    PF.built = true;
+  }
+
+  function pfPaint() {
+    var p = normProfile(PF.draft);
+    PF.draft = p;
+    var nick = account ? nickOf(account) : '게스트';
+    pfSet($('#pfPvAv'), p, 'xl', nick);
+    var b = bannerOf(p.banner), pre = $('#pfPreview');
+    if (pre) { pre.setAttribute('data-banner', b.id); pre.style.setProperty('--bc1', b.c1); pre.style.setProperty('--bc2', b.c2); }
+    var pvNick = $('#pfPvNick'); if (pvNick) pvNick.textContent = nick;
+    var pvId = $('#pfPvId'); if (pvId) pvId.textContent = account ? '@' + account.id : '';
+    var st = $('#pfPvStatus');
+    if (st) { st.textContent = p.status || '상태 메시지를 적어 봐'; st.classList.toggle('empty', !p.status); }
+    var cnt = $('#pfAvCount'); if (cnt) cnt.textContent = (AVATARS.length - 1) + '종 + 내 사진';
+    var fn = $('#pfFrameName'); if (fn) { var fi = pfIndex(FRAMES, p.frame); fn.textContent = fi < 0 ? '' : FRAMES[fi].name; }
+    $$('#pfAvGrid [data-av]').forEach(function (b2) {
+      var on = b2.getAttribute('data-av') === p.av;
+      b2.classList.toggle('on', on); b2.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var pa = $('#pfAvPhotoArt');
+    if (pa) {
+      pa.innerHTML = p.photo
+        ? '<img class="pf-img" alt="" src="' + p.photo + '">'
+        : '<span class="pf-ph">' + icon('camera') + '</span>';
+    }
+    $$('#pfFrames [data-frame]').forEach(function (b3) {
+      var on = b3.getAttribute('data-frame') === p.frame;
+      b3.classList.toggle('on', on); b3.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#pfBanners [data-banner]').forEach(function (b4) {
+      var on = b4.getAttribute('data-banner') === p.banner;
+      b4.classList.toggle('on', on); b4.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var si = $('#pfStatus');
+    if (si && si.value !== p.status) si.value = p.status;
+    var sc = $('#pfStatusCount'); if (sc) sc.textContent = p.status.length + '/' + STATUS_MAX;
+    var del = $('#pfPhotoDel'); if (del) del.disabled = !p.photo;
+  }
+
+  function pfOpen() {
+    if (!account) { authOpen('login'); return; }
+    pfBuild();
+    PF.draft = profOf(account);
+    PF.open = true;
+    pfPaint();
+    var bd = $('#pfBd');
+    if (!bd) return;
+    bd.classList.remove('closing'); bd.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () {
+      var body = $('#pfSheet .sheet-body');
+      if (body) { try { body.scrollTop = 0; } catch (e) { } }
+    }, 60);
+  }
+  function pfClose() {
+    PF.open = false;
+    PF.draft = null;
+    var bd = $('#pfBd');
+    if (!bd) return;
+    bd.classList.remove('show');
+    if (!authOpenState() && !sheetOpen() && !current) document.body.style.overflow = '';
+  }
+  function pfSetAv(av) {
+    if (!PF.draft) PF.draft = profOf(account);
+    if (av === 'photo') {
+      if (!PF.draft.photo) {
+        var inp = $('#pfPhotoInput');
+        if (inp) inp.click();
+        else toast('먼저 내 사진을 올려 줘', 'warn');
+        return;
+      }
+      PF.draft.av = 'photo';
+    } else {
+      PF.draft.av = pfIndex(AVATARS, av) < 0 ? 'initial' : av;
+    }
+    pfPaint();
+  }
+  function pfSetFrame(id) {
+    if (!PF.draft) PF.draft = profOf(account);
+    PF.draft.frame = pfIndex(FRAMES, id) < 0 ? 'none' : id;
+    pfPaint();
+  }
+  function pfSetBanner(id) {
+    if (!PF.draft) PF.draft = profOf(account);
+    PF.draft.banner = pfIndex(BANNERS, id) < 0 ? 'violet' : id;
+    pfPaint();
+  }
+  function pfStatusInput() {
+    var i = $('#pfStatus');
+    if (!i || !PF.draft) return;
+    PF.draft.status = String(i.value || '').replace(/\s+/g, ' ').slice(0, STATUS_MAX);
+    var st = $('#pfPvStatus');
+    if (st) { st.textContent = PF.draft.status || '상태 메시지를 적어 봐'; st.classList.toggle('empty', !PF.draft.status); }
+    var c = $('#pfStatusCount'); if (c) c.textContent = PF.draft.status.length + '/' + STATUS_MAX;
+  }
+  function pfPhotoRead(file) {
+    if (!file) return;
+    if (!/^image\//.test(String(file.type || ''))) { toast('사진 파일(png·jpg)만 올릴 수 있어', 'warn'); return; }
+    var fr = null;
+    try { fr = new FileReader(); } catch (e) { fr = null; }
+    if (!fr) { toast('이 브라우저에서는 사진을 읽을 수 없어', 'warn'); return; }
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var out = '';
+        try {
+          var S = 192, cv = document.createElement('canvas');
+          cv.width = S; cv.height = S;
+          var cx = cv.getContext('2d');
+          var side = Math.min(img.width || S, img.height || S);
+          cx.drawImage(img, ((img.width || S) - side) / 2, ((img.height || S) - side) / 2, side, side, 0, 0, S, S);
+          out = cv.toDataURL('image/jpeg', 0.82);
+        } catch (e) { out = ''; }
+        if (!out || out.indexOf('data:image/jpeg') !== 0) { toast('사진을 처리하지 못했어. 다른 사진으로 해 봐', 'warn'); return; }
+        if (!PF.draft) PF.draft = profOf(account);
+        PF.draft.photo = out;
+        PF.draft.av = 'photo';
+        pfPaint();
+        toast('사진을 아바타로 넣었어 · 저장을 눌러 줘', 'ok');
+      };
+      img.onerror = function () { toast('사진을 열지 못했어. 다른 사진으로 해 봐', 'warn'); };
+      try { img.src = String(fr.result || ''); } catch (e) { toast('사진을 열지 못했어', 'warn'); }
+    };
+    fr.onerror = function () { toast('사진을 읽지 못했어', 'warn'); };
+    try { fr.readAsDataURL(file); } catch (e) { toast('사진을 읽지 못했어', 'warn'); }
+  }
+
+  /* ---- 친구 별명 시트 ---- */
+  function alFriend(id) {
+    var i;
+    for (i = 0; i < FR.friends.length; i++) if (FR.friends[i].id === id) return FR.friends[i];
+    for (i = 0; i < FR.requests.length; i++) if (FR.requests[i].id === id) return FR.requests[i];
+    return null;
+  }
+  function alOpen(id) {
+    if (!account) { authOpen('login'); return; }
+    var f = alFriend(id);
+    if (!f) return;
+    AL.id = id; AL.orig = f.nickname || '친구'; AL.open = true;
+    var t = $('#alTarget');
+    if (t) {
+      t.innerHTML = frAvHTML(f.avatar, f.nickname) +
+        '<div class="al-meta"><b>' + frEsc(aliasOf(id) || f.nickname) + '</b><small>원래 닉네임 ' + frEsc(f.nickname) + '</small></div>';
+    }
+    var i = $('#alInput');
+    if (i) i.value = aliasOf(id);
+    var bd = $('#alBd');
+    if (!bd) return;
+    bd.classList.remove('closing'); bd.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { var el2 = $('#alInput'); if (el2) { try { el2.focus({ preventScroll: true }); el2.select && el2.select(); } catch (e) { } } }, 70);
+  }
+  function alClose() {
+    AL.open = false; AL.id = null;
+    var bd = $('#alBd');
+    if (!bd) return;
+    bd.classList.remove('show');
+    if (!authOpenState() && !sheetOpen() && !PF.open && !current) document.body.style.overflow = '';
+  }
+  function alSave(clear) {
+    if (!AL.id) { alClose(); return; }
+    var v = clear ? '' : String(($('#alInput') || {}).value || '').trim().slice(0, 16);
+    var nickname = AL.orig;
+    setAlias(AL.id, v);
+    alClose();
+    if (v) toast(nickname + ' → ' + v + ' 별명을 저장했어', 'ok');
+    else toast(nickname + ' 원래 닉네임으로 돌아갔어', 'ok');
+  }
 
   /* ---- per-account snapshots ---- */
   function cloneObj(o) { try { return JSON.parse(JSON.stringify(o || {})); } catch (e) { return {}; } }
@@ -2594,10 +3389,11 @@ window.__GAMES__ = [
     return {
       v: 1, at: Date.now(),
       fav: favList.slice(), recent: recList,
-      stats: cloneObj(stMap), games: cloneObj(registry.games)
+      stats: cloneObj(stMap), games: cloneObj(registry.games),
+      me: account ? { profile: profOf(account), aliases: cloneObj(aliasesOf(account)) } : null
     };
   }
-  function emptySnapshot() { return { v: 1, at: Date.now(), fav: [], recent: [], stats: {}, games: {} }; }
+  function emptySnapshot() { return { v: 1, at: Date.now(), fav: [], recent: [], stats: {}, games: {}, me: null }; }
   function snapKey(uid) { return uid ? 'pg.snap.' + uid + '.v1' : AK.guest; }
   function readSnapshot(uid) { return readJSON(snapKey(uid), null); }
   function writeSnapshot(uid, snap) {
@@ -2835,6 +3631,10 @@ window.__GAMES__ = [
       applySnapshot(snap);
       /* 3) 세션 */
       account = target;
+      if (target) {
+        var tsnap = readSnapshot(target.id);
+        if (tsnap && applyMeFromSnap(target, tsnap)) saveAccounts();
+      }
       lsSet(AK.session, JSON.stringify({ uid: target ? target.id : null, at: Date.now() }));
       renderAccountUI();
       if (!opts.quiet) {
@@ -2884,6 +3684,7 @@ window.__GAMES__ = [
         if (cloudAt > mineAt + 1500) {
           writeSnapshot(u.id, row.snap);
           applySnapshot(row.snap);
+          if (applyMeFromSnap(u, row.snap)) saveAccounts();
           toast('클라우드 세이브로 최신 상태를 불러왔어', 'ok');
         }
       }, function () { });
@@ -3044,16 +3845,26 @@ window.__GAMES__ = [
   function frRowHTML(f) {
     var st = frStatus(f);
     var href = st.cls === 'play' ? frJoinHref(f.room) : '';
+    var al = aliasOf(f.id);
+    var name = al
+      ? '<span class="fr-nick">' + frEsc(al) + '</span><i class="fr-real">@' + frEsc(f.nickname) + '</i>'
+      : frEsc(f.nickname);
     return '<li class="fr-row is-' + st.cls + '" data-id="' + frEsc(f.id) + '">' +
       frAvHTML(f.avatar, f.nickname) +
-      '<div class="fr-main"><b>' + frEsc(f.nickname) + '</b>' +
+      '<div class="fr-main"><b' + (al ? ' class="has-al"' : '') + '>' + name + '</b>' +
       '<small><i class="fr-dot"></i>' + frEsc(st.txt) + '</small></div>' +
+      '<button class="fr-edit" type="button" data-fr="alias" data-id="' + frEsc(f.id) + '"' +
+      ' aria-label="' + frEsc(f.nickname) + ' 별명 정하기" title="별명 정하기">' + icon('edit') + '</button>' +
       (href ? '<a class="fr-join" href="' + href + '" data-join="' + frEsc(f.room) + '">참가</a>' : '') +
       '</li>';
   }
   function frReqHTML(f) {
+    var al = aliasOf(f.id);
+    var name = al
+      ? '<span class="fr-nick">' + frEsc(al) + '</span><i class="fr-real">@' + frEsc(f.nickname) + '</i>'
+      : frEsc(f.nickname);
     return '<div class="fr-req" data-id="' + frEsc(f.id) + '">' + frAvHTML(f.avatar, f.nickname) +
-      '<div class="fr-main"><b>' + frEsc(f.nickname) + '</b><small>친구 요청을 보냈어</small></div>' +
+      '<div class="fr-main"><b>' + name + '</b><small>친구 요청을 보냈어</small></div>' +
       '<button class="fr-ok" type="button" data-fr="accept" data-id="' + frEsc(f.id) + '">수락</button>' +
       '<button class="fr-no" type="button" data-fr="reject" data-id="' + frEsc(f.id) + '">거절</button></div>';
   }
@@ -3461,6 +4272,7 @@ window.__GAMES__ = [
     if (act === 'search') { frSearchRun(); return; }
     if (act === 'closeSearch') { frToggleSearch(false); return; }
     if (act === 'link') { frLink(); return; }
+    if (act === 'alias') { alOpen(id); return; }
   }
 
   /* ---- account UI ---- */
@@ -3491,7 +4303,8 @@ window.__GAMES__ = [
     ul.innerHTML = '';
     accounts.users.forEach(function (u) {
       var li = el('li', account && u.id === account.id ? 'cur' : '');
-      var av = el('span', 'acct-av', nickOf(u).slice(0, 1).toUpperCase());
+      var av = el('span', 'acct-av');
+      av.innerHTML = pfAvHTML(profOf(u), 'xs', nickOf(u));
       var nm = el('span', 'acct-nm');
       nm.appendChild(el('b', null, nickOf(u)));
       nm.appendChild(el('span', null, '@' + u.id));
@@ -3521,10 +4334,28 @@ window.__GAMES__ = [
     btn.classList.toggle('on', on);
     label.textContent = on ? nickOf(account) : '로그인';
     btn.setAttribute('aria-label', on ? nickOf(account) + ' 계정 관리' : '로그인 또는 회원가입');
+    var prof = on ? profOf(account) : normProfile(null);
+    var mini = $('#acctAvMini');
+    if (mini) {
+      if (on) { mini.innerHTML = pfAvHTML(prof, 'sm', nickOf(account)); mini.hidden = false; }
+      else { mini.innerHTML = ''; mini.hidden = true; }
+    }
+    var ico = $('#acctIcon');
+    if (ico) ico.style.display = on ? 'none' : '';
     if (!on) return;
+    var b = bannerOf(prof.banner);
+    var card = $('#acctCard');
+    if (card) {
+      card.setAttribute('data-banner', b.id);
+      card.style.setProperty('--bc1', b.c1);
+      card.style.setProperty('--bc2', b.c2);
+    }
+    pfSet($('#acctAvatar'), prof, 'lg', nickOf(account));
     $('#acctNick').textContent = nickOf(account);
     $('#acctId').textContent = '@' + account.id;
-    $('#acctAvatar').textContent = nickOf(account).slice(0, 1).toUpperCase();
+    var st = $('#acctStatus');
+    if (st) { st.textContent = prof.status || ''; st.hidden = !prof.status; }
+    try { btn.title = prof.status ? nickOf(account) + ' · ' + prof.status : nickOf(account) + ' 계정 관리'; } catch (e) { }
     var n = 0;
     GAMES.forEach(function (g) { var e = registry.games[g.id]; if (e && e.keys && Object.keys(e.keys).length) n++; });
     $('#acctSaved').textContent = '세이브 ' + n + '종';
@@ -3550,9 +4381,8 @@ window.__GAMES__ = [
     var bd = $('#authBd');
     if (!bd) return;
     bd.classList.remove('show');
-    if (!sheetOpen() && !current) document.body.style.overflow = '';
-    ['loginPw', 'suPw', 'suPw2'].forEach(function (k) { var el2 = $('#' + k); if (el2) el2.value = ''; });
-    $('#loginErr').textContent = '';
+    if (!sheetOpen() && !current && !PF.open) document.body.style.overflow = '';
+    ['loginPw', 'suPw', 'suPw2'].forEach(function (k) { var el2 = $('#' + k); if (el2) el2.value = ''; });    $('#loginErr').textContent = '';
     $('#signupErr').textContent = '';
   }
   function authOpenState() { var bd = $('#authBd'); return !!(bd && bd.classList.contains('show')); }
@@ -4963,6 +5793,8 @@ window.__GAMES__ = [
         e.preventDefault(); input.focus();
       }
       if (e.key === 'Escape') {
+        if (PF.open) { pfClose(); return; }
+        if (AL.open) { alClose(); return; }
         if (authOpenState()) { authClose(); return; }
         if (sheetOpen()) { closeSheet(); return; }
         if (current) { closeGame(); return; }
@@ -4984,6 +5816,59 @@ window.__GAMES__ = [
 
     /* ---- account modal ---- */
     $('#btnAccount').addEventListener('click', function () { authOpen(account ? 'account' : 'login'); });
+    /* ---- 내 프로필 꾸미기 ---- */
+    var editPf = $('#btnEditProfile'), acctCard = $('#acctCard');
+    if (editPf) editPf.addEventListener('click', pfOpen);
+    if (acctCard) {
+      acctCard.addEventListener('click', pfOpen);
+      acctCard.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pfOpen(); }
+      });
+    }
+    if ($('#pfClose')) $('#pfClose').addEventListener('click', pfClose);
+    if ($('#pfBd')) $('#pfBd').addEventListener('mousedown', function (e) { if (e.target === $('#pfBd')) pfClose(); });
+    if ($('#pfSave')) $('#pfSave').addEventListener('click', function () {
+      if (!account) { pfClose(); return; }
+      var ok = saveProfile(PF.draft);
+      pfClose();
+      if (ok) toast('프로필을 저장했어 · 헤더에도 바로 반영됐어', 'ok');
+    });
+    if ($('#pfReset')) $('#pfReset').addEventListener('click', function () {
+      var keepPhoto = PF.draft ? PF.draft.photo : '';
+      PF.draft = normProfile({ photo: keepPhoto });
+      pfPaint();
+    });
+    if ($('#pfAvGrid')) $('#pfAvGrid').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-av]') : null;
+      if (b) pfSetAv(b.getAttribute('data-av'));
+    });
+    if ($('#pfFrames')) $('#pfFrames').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-frame]') : null;
+      if (b) pfSetFrame(b.getAttribute('data-frame'));
+    });
+    if ($('#pfBanners')) $('#pfBanners').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-banner]') : null;
+      if (b) pfSetBanner(b.getAttribute('data-banner'));
+    });
+    if ($('#pfStatus')) $('#pfStatus').addEventListener('input', pfStatusInput);
+    if ($('#pfPhotoBtn')) $('#pfPhotoBtn').addEventListener('click', function () { var i = $('#pfPhotoInput'); if (i) i.click(); });
+    if ($('#pfPhotoInput')) $('#pfPhotoInput').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (f) pfPhotoRead(f);
+      this.value = '';
+    });
+    if ($('#pfPhotoDel')) $('#pfPhotoDel').addEventListener('click', function () {
+      if (!PF.draft) return;
+      PF.draft.photo = '';
+      if (PF.draft.av === 'photo') PF.draft.av = 'initial';
+      pfPaint();
+    });
+    /* ---- 친구 별명 ---- */
+    if ($('#alClose')) $('#alClose').addEventListener('click', alClose);
+    if ($('#alBd')) $('#alBd').addEventListener('mousedown', function (e) { if (e.target === $('#alBd')) alClose(); });
+    if ($('#alSave')) $('#alSave').addEventListener('click', function () { alSave(false); });
+    if ($('#alClear')) $('#alClear').addEventListener('click', function () { alSave(true); });
+    if ($('#alInput')) $('#alInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); alSave(false); } });
     /* ---- 홈 친구 패널 ---- */
     var frBody = $('#friendsBody');
     if (frBody) frBody.addEventListener('click', frOnClick);
@@ -5179,6 +6064,21 @@ window.__GAMES__ = [
     cloud: function () { return { ready: !!cloudClient(), online: cloudOnline(), url: CLOUD.url }; },
     cloudLogin: cloudLogin,
     cloudPush: cloudPush,
+    /* 내 프로필·친구 별명 (테스트·디버그용) */
+    profile: function () { return account ? profOf(account) : null; },
+    setProfile: saveProfile,
+    profileDraft: function () { return PF.draft ? normProfile(PF.draft) : null; },
+    profileOpen: pfOpen,
+    profileClose: pfClose,
+    profileSave: function () { var ok = saveProfile(PF.draft); pfClose(); return ok; },
+    avatars: AVATARS.slice(),
+    frames: FRAMES.map(function (f) { return { id: f.id, name: f.name }; }),
+    banners: BANNERS.map(function (b) { return { id: b.id, name: b.name, c1: b.c1, c2: b.c2 }; }),
+    aliases: function () { return cloneObj(aliasesOf(account)); },
+    aliasOf: aliasOf,
+    setAlias: setAlias,
+    aliasOpen: alOpen,
+    aliasClose: alClose,
     authOpen: authOpen,
     authClose: authClose,
     /* 홈 친구 패널 (테스트·디버그용) */
