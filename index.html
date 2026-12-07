@@ -49,10 +49,33 @@
   --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Samsung One",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
   --maxw:1240px;
   --card-min:246px;
+  /* 매일 바뀌는 테마 — app.js 가 날짜(YYYY-MM-DD)에 따라 아래 값을 덮어쓴다 */
+  --hdr-1:rgba(7,9,17,.92);
+  --hdr-2:rgba(7,9,17,.66);
+  --hdr-solid:rgba(6,8,15,.94);
+  --hdr-m1:rgba(7,9,17,.97);
+  --hdr-m2:rgba(7,9,17,.86);
+  --aur-1:rgba(123,107,255,.34);
+  --aur-2:rgba(62,220,255,.17);
+  --aur-3:rgba(255,77,157,.13);
+  --aur-4:rgba(176,107,255,.10);
+  --base-grad:linear-gradient(180deg,#070910 0%,#06070D 42%,#05060C 100%);
+  --acc-soft:rgba(123,107,255,.13);
+  --acc-line:rgba(123,107,255,.28);
+  --acc-ink:#CFCBFF;
+  --brand-glow:rgba(123,107,255,.9);
+  --pulse-glow:rgba(156,139,255,.16);
+  --pulse-glow-2:rgba(156,139,255,.05);
+  --spot-glow:rgba(123,107,255,.26);
+  --hero-glow:rgba(84,70,220,.28);
+  --chip-1:#8F7BFF;
+  --chip-2:#6150F5;
+  --chip-3:#4E3BE0;
+  --chip-shadow:rgba(97,80,245,.95);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
-  background:#06070D;color-scheme:dark;overscroll-behavior:none}
+  background:var(--bg,#06070D);color-scheme:dark;overscroll-behavior:none}
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:var(--font);font-size:15px;line-height:1.45;
@@ -69,11 +92,12 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
-    radial-gradient(900px 620px at 8% -8%,rgba(123,107,255,.34),transparent 62%),
-    radial-gradient(760px 520px at 92% 2%,rgba(62,220,255,.17),transparent 64%),
-    radial-gradient(900px 700px at 50% 118%,rgba(255,77,157,.13),transparent 66%),
-    radial-gradient(600px 420px at 78% 62%,rgba(176,107,255,.10),transparent 70%),
-    linear-gradient(180deg,#070910 0%,#06070D 42%,#05060C 100%);
+    radial-gradient(900px 620px at 8% -8%,var(--aur-1),transparent 62%),
+    radial-gradient(760px 520px at 92% 2%,var(--aur-2),transparent 64%),
+    radial-gradient(900px 700px at 50% 118%,var(--aur-3),transparent 66%),
+    radial-gradient(600px 420px at 78% 62%,var(--aur-4),transparent 70%),
+    var(--base-grad);
+  transition:background .5s ease;
 }
 /* film grain */
 body::after{
@@ -92,12 +116,12 @@ a{color:inherit}
 
 /* ---------------------------------------------------------------- header */
 .hdr{position:sticky;top:0;z-index:60;padding-top:env(safe-area-inset-top);
-  background:linear-gradient(180deg,rgba(7,9,17,.92),rgba(7,9,17,.66));
+  background:linear-gradient(180deg,var(--hdr-1),var(--hdr-2));
   -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
   border-bottom:1px solid rgba(255,255,255,.065);
   transition:background .3s,box-shadow .3s,border-color .3s,transform .38s var(--slide),backdrop-filter .2s}
 /* 스크롤 중에는 블러 합성을 끊어 프레임 비용을 줄인다 */
-.hdr.scrolled{background:rgba(6,8,15,.94);box-shadow:0 18px 40px -30px #000;border-bottom-color:rgba(255,255,255,.09);
+.hdr.scrolled{background:var(--hdr-solid);box-shadow:0 18px 40px -30px #000;border-bottom-color:rgba(255,255,255,.09);
   -webkit-backdrop-filter:none;backdrop-filter:none}
 .hdr-in{max-width:var(--maxw);margin:0 auto;height:72px;padding:0 24px;display:flex;align-items:center;gap:16px}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto;min-width:0;border-radius:14px;padding:4px;margin:-4px}
@@ -161,17 +185,23 @@ a{color:inherit}
 .wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 24px calc(72px + env(safe-area-inset-bottom))}
 
 .top{display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:44px;align-items:center;
+  grid-template-areas:"hero banner" "spot daily";
   padding:46px 0 28px}
+.top>.hero{grid-area:hero}
+.top>.mw-banner{grid-area:banner}
+.top>.spot{grid-area:spot}
+.top>.daily{grid-area:daily;align-self:center;margin-top:0}
+.daily-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hero{padding:0;max-width:none}
 .eyebrow{margin:0 0 14px;font-size:10.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;
-  color:#CFCBFF;display:inline-flex;align-items:center;gap:9px;height:28px;padding:0 12px 0 10px;border-radius:999px;
-  background:rgba(123,107,255,.13);border:1px solid rgba(123,107,255,.28);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
-.eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:#9C8BFF;box-shadow:0 0 0 4px rgba(156,139,255,.18);
+  color:var(--acc-ink);display:inline-flex;align-items:center;gap:9px;height:28px;padding:0 12px 0 10px;border-radius:999px;
+  background:var(--acc-soft);border:1px solid var(--acc-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13);transition:background .4s,border-color .4s,color .4s}
+.eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--pulse-glow);
   animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 4px rgba(156,139,255,.16)}50%{opacity:.55;box-shadow:0 0 0 7px rgba(156,139,255,.05)}}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 4px var(--pulse-glow)}50%{opacity:.55;box-shadow:0 0 0 7px var(--pulse-glow-2)}}
 .hero h1{margin:0;font-size:clamp(30px,4.6vw,50px);line-height:1.1;letter-spacing:-.05em;font-weight:800;
-  color:#F6F7FF;filter:drop-shadow(0 16px 34px rgba(84,70,220,.28))}
+  color:#F6F7FF;filter:drop-shadow(0 16px 34px var(--hero-glow))}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .hero h1{background-image:linear-gradient(178deg,#FFFFFF 12%,#CFD4F4 58%,#A6ABD6 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -183,7 +213,7 @@ a{color:inherit}
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
   border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
   font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em}
-.stat .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px 1px rgba(123,107,255,.9)}
+.stat .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px 1px var(--brand-glow)}
 .stat.s2 .dot{background:var(--pink);box-shadow:0 0 10px 1px rgba(255,77,157,.85)}
 .stat.s3 .dot{background:var(--ok);box-shadow:0 0 10px 1px rgba(55,224,166,.85)}
 .stat b{font-weight:900;font-variant-numeric:tabular-nums;color:#fff}
@@ -195,7 +225,7 @@ a{color:inherit}
   background:#0A0E1A}
 .spot[hidden]{display:none}
 .spot::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(80% 130% at 6% 50%,rgba(123,107,255,.26),rgba(123,107,255,0) 58%)}
+  background:radial-gradient(80% 130% at 6% 50%,var(--spot-glow),transparent 58%)}
 .spot::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(95deg,rgba(5,7,14,.95) 0%,rgba(5,7,14,.88) 26%,rgba(5,7,14,.44) 52%,rgba(5,7,14,0) 74%)}
 .spot-slide{position:absolute;inset:0;opacity:0;pointer-events:none;
@@ -211,8 +241,8 @@ a{color:inherit}
   gap:9px;padding:26px 30px;max-width:560px}
 .spot-tag{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;height:26px;padding:0 11px;border-radius:999px;
   font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
-  color:#fff;background:linear-gradient(120deg,rgba(123,107,255,.9),rgba(255,77,157,.8));
-  box-shadow:0 8px 20px -10px rgba(123,107,255,.9),inset 0 1px 0 rgba(255,255,255,.35)}
+  color:#fff;background:linear-gradient(120deg,var(--chip-1),var(--chip-2) 58%,var(--chip-3));
+  box-shadow:0 8px 20px -10px var(--chip-shadow),inset 0 1px 0 rgba(255,255,255,.35)}
 .spot-tag .ic{width:12px;height:12px}
 .spot-copy h3{margin:0;font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.045em;color:#fff;
   text-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -228,14 +258,55 @@ a{color:inherit}
 .spot-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;cursor:pointer;
   background:rgba(255,255,255,.32);transition:width .35s var(--spring),background .25s}
 .spot-dot:hover{background:rgba(255,255,255,.6)}
-.spot-dot[aria-selected="true"]{width:26px;background:linear-gradient(90deg,#9C8BFF,#FF7BC0);box-shadow:0 0 14px rgba(156,139,255,.8)}
+.spot-dot[aria-selected="true"]{width:26px;background:linear-gradient(90deg,var(--chip-1),var(--brand-3));box-shadow:0 0 14px var(--brand-glow)}
+
+/* ------------------------------------------------------- 오늘의 추천 (매일 바뀜) */
+.daily-head{align-items:center}
+.daily-meta{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:var(--sub);
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.daily-meta .tdot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px 1px var(--brand-glow)}
+.daily-meta b{color:#fff;font-weight:900}
+.daily-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.daily-card{--acc:#7B6BFF;--acc-tint:rgba(123,107,255,.18);--acc-ink:#C9C2FF;
+  position:relative;display:flex;align-items:stretch;min-height:116px;border-radius:20px;overflow:hidden;
+  cursor:pointer;text-align:left;border:1px solid rgba(255,255,255,.11);
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 26px 54px -36px #000;
+  transition:transform .4s var(--spring),box-shadow .4s var(--ease),border-color .3s;
+  animation:cardIn .5s var(--slide) both}
+.daily-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:radial-gradient(130% 120% at 0% 0%,var(--acc-tint),transparent 66%)}
+.daily-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 36px 70px -34px rgba(0,0,0,1),0 18px 40px -26px var(--acc-tint)}
+.daily-card:active{transform:translateY(-1px) scale(.99)}
+.daily-card:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.daily-art{position:relative;flex:0 0 auto;width:126px;background-size:cover;background-position:center;z-index:0}
+.daily-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 40%,rgba(9,11,20,.55) 100%)}
+.daily-rank{position:absolute;left:9px;top:9px;z-index:2;height:21px;padding:0 8px;border-radius:7px;
+  display:inline-flex;align-items:center;font-size:9.5px;font-weight:900;letter-spacing:.02em;color:#fff;
+  background:rgba(8,10,18,.6);border:1px solid rgba(255,255,255,.26);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.daily-copy{position:relative;z-index:2;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;
+  gap:4px;padding:14px 14px 14px 16px}
+.daily-genre{font-size:9.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-ink)}
+.daily-copy h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.035em;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daily-why{margin:0;font-size:12px;font-weight:600;line-height:1.4;color:var(--sub);letter-spacing:-.015em;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.daily-go{position:relative;z-index:2;flex:0 0 auto;align-self:center;width:40px;height:40px;margin:0 13px 0 0;
+  border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(120% 120% at 30% 20%,var(--acc-tint),rgba(255,255,255,.10));
+  border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px -14px var(--acc-tint)}
+.daily-go .ic{width:16px;height:16px;stroke-width:2.6}
+.daily-card.live .daily-go{background:linear-gradient(180deg,var(--acc),var(--acc-tint))}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* --------------------------------------------------------------- section */
 .sec{margin-top:38px}
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}
 .sec-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.035em;color:#fff;display:inline-flex;align-items:center;gap:10px}
 .sec-head h2::before{content:"";width:3px;height:17px;border-radius:3px;
-  background:linear-gradient(180deg,#9C8BFF,#FF6BB5);box-shadow:0 0 14px rgba(156,139,255,.85)}
+  background:linear-gradient(180deg,var(--brand),var(--brand-3));box-shadow:0 0 14px var(--brand-glow)}
 .sec-head .count{font-size:12.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
 .sec-head .count b{color:#fff}
 
@@ -263,8 +334,8 @@ a{color:inherit}
 .chip .n{font-size:11px;font-weight:800;color:rgba(160,168,200,.9);font-variant-numeric:tabular-nums;
   padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.07)}
 .chip[aria-selected="true"]{color:#fff;border-color:rgba(255,255,255,.34);
-  background:linear-gradient(180deg,#8F7BFF,#5A46F0 62%,#4E3BE0);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 28px -12px rgba(97,80,245,.95)}
+  background:linear-gradient(180deg,var(--chip-1),var(--chip-2) 62%,var(--chip-3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 28px -12px var(--chip-shadow)}
 .chip[aria-selected="true"] .n{color:#fff;background:rgba(255,255,255,.22)}
 .chip .heart-mini{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
 .chip[aria-selected="true"] .heart-mini{fill:#FFB3D2;stroke:#FFB3D2}
@@ -624,7 +695,9 @@ body.home-behind{overflow:hidden}
   .spot-copy{padding:24px 24px;max-width:480px}
 }
 @media (max-width:1000px){
-  .top{grid-template-columns:1fr;gap:24px;padding:34px 0 24px}
+  .top{grid-template-columns:1fr;grid-template-areas:none;gap:22px;padding:30px 0 24px}
+  .top>.hero,.top>.mw-banner,.top>.spot,.top>.daily{grid-area:auto}
+  .top>.daily{align-self:stretch;margin-top:2px}
   .spot{height:clamp(240px,34vw,300px)}
   .hero{max-width:640px}
 }
@@ -682,6 +755,14 @@ body.home-behind{overflow:hidden}
   .spot-actions{margin-top:5px;gap:10px}
   .spot-dots{left:auto;right:12px;top:12px;bottom:auto;padding:4px 8px}
   .sec{margin-top:30px}
+  .daily-row{grid-template-columns:1fr;gap:11px}
+  .daily-card{min-height:104px;border-radius:18px}
+  .daily-art{width:104px}
+  .daily-copy{padding:12px 10px 12px 13px;gap:3px}
+  .daily-copy h3{font-size:15.5px}
+  .daily-why{font-size:11.5px}
+  .daily-go{width:36px;height:36px;margin-right:10px}
+  .daily-meta{font-size:10.5px;gap:5px}
   .sec-head h2{font-size:17.5px}
   .grid{gap:17px}
   .card-body{padding:12px 13px 13px}
@@ -710,7 +791,7 @@ body.home-behind{overflow:hidden}
 @media (max-width:640px){
   /* 모바일에서는 고정 블러 배경을 단순화 */
   .hdr{-webkit-backdrop-filter:none;backdrop-filter:none;
-    background:linear-gradient(180deg,rgba(7,9,17,.97),rgba(7,9,17,.86))}
+    background:linear-gradient(180deg,var(--hdr-m1),var(--hdr-m2))}
 }
 /* 스크롤 중에는 카드 그림자·글로우를 잠시 줄여 페인트 부담을 낮춘다 */
 body.is-scrolling .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 24px -22px #000}
@@ -797,6 +878,14 @@ body.is-scrolling .spot-art{transition:none}
       <li class="stat s2"><span class="dot"></span>즐겨찾기 <b id="statFav">0</b></li>
       <li class="stat s3"><span class="dot"></span>플레이 <b id="statTime">0분</b></li>
     </ul>
+  </section>
+
+  <section class="sec daily" id="dailySec" aria-labelledby="dailyTitle">
+    <div class="sec-head daily-head">
+      <h2 id="dailyTitle">✨ 오늘의 추천</h2>
+      <span class="daily-meta" id="dailyMeta"><span class="tdot"></span><span id="dailyMetaTxt"></span></span>
+    </div>
+    <div class="daily-row" id="dailyRow"></div>
   </section>
 
   <section class="mw-banner" id="mwBanner" role="button" tabindex="0" aria-label="4인 멀티월드 열기">
@@ -3354,6 +3443,8 @@ window.__GAMES__ = [
       if (n) n.textContent = counts[c.dataset.cat] || 0;
     });
     var empty = $('#empty');
+    var dailySec = $('#dailySec');
+    if (dailySec) dailySec.hidden = !!state.q;   /* 검색 중에는 추천 배너를 잠시 접는다 */
     var isFavEmpty = state.cat === 'fav' && state.fav.length === 0 && !state.q;
     var noResult = shown === 0 && !isFavEmpty;
     empty.classList.toggle('show', shown === 0);
@@ -3446,6 +3537,196 @@ window.__GAMES__ = [
     $('#statTime').textContent = fmtMin(totalMin()) || '0분';
   }
 
+
+  /* ------------------------------------------------- 매일 바뀌는 홈 테마
+     날짜(YYYY-MM-DD)를 그대로 인덱스로 써서 하루마다 배경 그라데이션·포인트
+     컬러가 자동으로 바뀐다. 9종 모두 아주 어두운 베이스 + 밝은 액센트만 쓰므로
+     흰 글자(#F3F5FF) 대비는 어느 날이든 12:1 이상으로 유지된다. */
+  var THEMES = [
+    { id: 'aurora', name: '오로라', bg: '#06070D', brand: '#7B6BFF', brand2: '#3EDCFF', brand3: '#B06BFF',
+      ink: '#D2CEFF', glow: [['#7B6BFF', .34], ['#3EDCFF', .17], ['#FF4D9D', .13], ['#B06BFF', .10]] },
+    { id: 'mint', name: '민트 라군', bg: '#04100E', brand: '#2EE6B0', brand2: '#45D6F5', brand3: '#14B8A6',
+      ink: '#B9F7E2', glow: [['#22D3A8', .30], ['#38BDF8', .16], ['#10B981', .14], ['#2DD4BF', .10]] },
+    { id: 'sunset', name: '선셋 코럴', bg: '#100705', brand: '#FF8A5C', brand2: '#FFB054', brand3: '#FF4D6D',
+      ink: '#FFD2BE', glow: [['#FF7848', .28], ['#FF4D6D', .16], ['#FFB054', .13], ['#FF6384', .10]] },
+    { id: 'lime', name: '레몬 라임', bg: '#0B0F04', brand: '#B4E84A', brand2: '#FACC15', brand3: '#4ADE80',
+      ink: '#E2FFBE', glow: [['#A3E635', .26], ['#FACC15', .14], ['#22C55E', .12], ['#84CC16', .10]] },
+    { id: 'berry', name: '베리 소다', bg: '#0D0610', brand: '#F472B6', brand2: '#C084FC', brand3: '#A855F7',
+      ink: '#FFD1E8', glow: [['#EC4899', .30], ['#A855F7', .20], ['#F472B6', .12], ['#8B5CF6', .10]] },
+    { id: 'sky', name: '스카이 블루', bg: '#050A14', brand: '#5B93FF', brand2: '#38BDF8', brand3: '#6366F1',
+      ink: '#CFE0FF', glow: [['#3B82F6', .30], ['#38BDF8', .18], ['#6366F1', .14], ['#0EA5E9', .10]] },
+    { id: 'golden', name: '골든 아워', bg: '#0E0A03', brand: '#F5B02A', brand2: '#FBBF24', brand3: '#EA580C',
+      ink: '#FFE6B0', glow: [['#F59E0B', .26], ['#FBBF24', .16], ['#EA580C', .12], ['#FDE047', .09]] },
+    { id: 'forest', name: '딥 포레스트', bg: '#050E09', brand: '#3FD996', brand2: '#2DD4BF', brand3: '#65A30D',
+      ink: '#C4F8DC', glow: [['#22C55E', .26], ['#14B8A6', .16], ['#65A30D', .12], ['#10B981', .10]] },
+    { id: 'lavender', name: '아이스 라벤더', bg: '#090A14', brand: '#A5B4FC', brand2: '#C4B5FD', brand3: '#818CF8',
+      ink: '#DDE2FF', glow: [['#94A3FF', .30], ['#C4B5FD', .16], ['#60A5FA', .13], ['#818CF8', .10]] }
+  ];
+  var DAY = { key: '', index: 0, theme: THEMES[0], picks: [] };
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function dayKeyOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function dayNumber(key) {
+    var p = key.split('-');
+    return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
+  }
+  function themeForDay(key) {
+    var n = dayNumber(key);
+    var i = ((n % THEMES.length) + THEMES.length) % THEMES.length;
+    return { index: i, theme: THEMES[i] };
+  }
+  function hexRGB(h) {
+    h = h.replace('#', '');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function hexOf(c) { return '#' + c.map(function (v) { return pad2(clamp255(v).toString(16)); }).join(''); }
+  function clamp255(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+  function rgbaOf(h, a) { var c = hexRGB(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function mixHex(a, b, t) {
+    var x = hexRGB(a), y = hexRGB(b);
+    return hexOf([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]);
+  }
+  /* 선택 칩·태그처럼 흰 글자를 얹는 면은 액센트를 어둡게 섞어 대비를 확보한다 */
+  function chipColors(t) {
+    return [mixHex(t.brand, '#0B0E1A', .62), mixHex(t.brand, '#0B0E1A', .72), mixHex(t.brand, '#0B0E1A', .80)];
+  }
+  function themeVars(t) {
+    var chips = chipColors(t);
+    return {
+      '--bg': t.bg,
+      '--hdr-1': rgbaOf(t.bg, .92), '--hdr-2': rgbaOf(t.bg, .66), '--hdr-solid': rgbaOf(t.bg, .96),
+      '--hdr-m1': rgbaOf(t.bg, .98), '--hdr-m2': rgbaOf(t.bg, .88),
+      '--base-grad': 'linear-gradient(180deg,' + mixHex(t.bg, '#FFFFFF', .06) + ' 0%,' + t.bg + ' 44%,' + mixHex(t.bg, '#000000', .45) + ' 100%)',
+      '--aur-1': rgbaOf(t.glow[0][0], t.glow[0][1]), '--aur-2': rgbaOf(t.glow[1][0], t.glow[1][1]),
+      '--aur-3': rgbaOf(t.glow[2][0], t.glow[2][1]), '--aur-4': rgbaOf(t.glow[3][0], t.glow[3][1]),
+      '--brand': t.brand, '--brand-2': t.brand2, '--brand-3': t.brand3,
+      '--acc-soft': rgbaOf(t.brand, .13), '--acc-line': rgbaOf(t.brand, .30), '--acc-ink': t.ink,
+      '--brand-glow': rgbaOf(t.brand, .9), '--pulse-glow': rgbaOf(t.brand, .18), '--pulse-glow-2': rgbaOf(t.brand, .05),
+      '--spot-glow': rgbaOf(t.brand, .26), '--hero-glow': rgbaOf(t.brand, .28),
+      '--chip-1': chips[0], '--chip-2': chips[1], '--chip-3': chips[2], '--chip-shadow': rgbaOf(chips[1], .95)
+    };
+  }
+  function applyTheme(t) {
+    var vars = themeVars(t), root = document.documentElement.style;
+    Object.keys(vars).forEach(function (k) { root.setProperty(k, vars[k]); });
+    try { document.documentElement.setAttribute('data-theme', t.id); } catch (e) { }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t.bg);
+  }
+
+  /* ---- 오늘의 추천: 날짜가 바뀌면 픽과 이유도 같이 바뀐다 ---- */
+  var WHY = {
+    '아케이드': ['손맛 한 번이면 스트레스가 풀리는 날이야', '3분만 해도 기분이 전환되는 한 판', '가볍게 손가락 풀기 딱 좋은 날'],
+    '퍼즐·전략': ['머리 한 번 굴리면 개운해지는 날', '차분하게 한 판 두기 좋은 날이야', '짧게 집중해서 판 하나 깨면 기분 좋아'],
+    '방치·경영': ['켜 두기만 해도 조금씩 커지는 재미', '바쁜 날엔 틈틈이 눌러 주기 좋아', '오늘은 내 가게 키우기 한 판'],
+    '리듬': ['비트 타고 손가락 풀기 좋은 날', '노래 들으면서 한 판 어때', '박자 맞추면 기분 좋아지는 날이야'],
+    '스포츠·3D': ['가로로 돌려 몸 좀 풀어 볼까', '오늘은 한 골 넣는 재미로', '경기 한 판이면 기분이 풀려'],
+    '3D 공포·탈출': ['등골 서늘한 한 판이 땡기는 날', '어둠 속에서 한 번 빠져나와 볼까'],
+    '액션·디펜스': ['시원하게 쏟아지는 액션으로 기분 전환', '한 판 뚫고 나가는 쾌감 어때']
+  };
+  var WHY_DEFAULT = ['오늘 한 판 가볍게 어때', '지금 눌러서 바로 시작해 봐'];
+
+  function hash32(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul ? Math.imul(h, 16777619) : (h * 16777619); }
+    return (h >>> 0);
+  }
+  function reasonsFor(g, key) {
+    var out = [], played = state.stats[g.id];
+    if (played && fmtMin(played)) out.push('지난번 ' + fmtMin(played) + ' 플레이 · 이어서 한 판 어때?');
+    var pool = WHY[g.genre] || WHY_DEFAULT;
+    var h = hash32(key + '|' + g.id);
+    for (var i = 0; i < pool.length; i++) out.push(pool[(h + i) % pool.length]);
+    return out;
+  }
+  function whyFor(g, key) { return reasonsFor(g, key)[0]; }
+  function dailyPicksFor(key) {
+    var pool = [];
+    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id !== 'multi-world') pool.push(GAMES[i]);
+    if (!pool.length) return [];
+    var n = dayNumber(key), len = pool.length;
+    var a = ((n * 7) % len + len) % len;
+    var first = pool[a], b = (a + 5) % len;
+    /* 둘째 픽은 가능하면 다른 장르에서 — 매일 두 칸이 함께 굴러가므로 조합도 매일 바뀐다 */
+    for (var step = 5; step < len * 5; step += 5) {
+      var idx = (a + step) % len;
+      if (pool[idx].genre !== first.genre) { b = idx; break; }
+    }
+    if (b === a) b = (a + 1) % len;
+    return [first, pool[b]];
+  }
+  function dailyDateLabel(key) {
+    var p = key.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return (+p[1]) + '월 ' + (+p[2]) + '일 ' + wd + '요일';
+  }
+  function renderDaily() {
+    var host = $('#dailyRow');
+    if (!host) return;
+    host.innerHTML = '';
+    var metaTxt = $('#dailyMetaTxt');
+    if (metaTxt) metaTxt.textContent = dailyDateLabel(DAY.key) + ' · 테마 ' + DAY.theme.name;
+    var used = {};
+    DAY.reasons = [];
+    DAY.picks.forEach(function (g, i) {
+      var list = reasonsFor(g, DAY.key), why = list[0];
+      for (var k = 0; k < list.length; k++) { if (!used[list[k]]) { why = list[k]; break; } }
+      used[why] = 1;
+      DAY.reasons[i] = why;
+      var card = el('article', 'daily-card');
+      card.dataset.id = g.id;
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-label', g.name + ' · 오늘의 추천 ' + (i + 1) + ' · 바로 플레이');
+      card.style.setProperty('--acc', g.accent);
+      card.style.setProperty('--acc-tint', g.tint || rgbaOf(g.accent, .18));
+      card.style.setProperty('--acc-ink', g.tintInk || g.accent);
+      var art = el('div', 'daily-art');
+      art.style.backgroundImage = 'url("' + g.thumb + '")';
+      var rank = el('span', 'daily-rank');
+      rank.textContent = i === 0 ? '오늘의 1픽' : '오늘의 2픽';
+      art.appendChild(rank);
+      card.appendChild(art);
+      var copy = el('div', 'daily-copy');
+      var genre = el('span', 'daily-genre');
+      genre.textContent = g.genre;
+      copy.appendChild(genre);
+      var h3 = el('h3');
+      h3.textContent = g.name;
+      copy.appendChild(h3);
+      var why = el('p', 'daily-why');
+      why.textContent = DAY.reasons[i];
+      copy.appendChild(why);
+      card.appendChild(copy);
+      var go = el('span', 'daily-go', icon('play', 'ic-f'));
+      card.appendChild(go);
+      var launch = function (e) { if (current) return; if (e) e.stopPropagation(); playGame(g.id); };
+      card.addEventListener('click', launch);
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); launch(e); }
+      });
+      card.addEventListener('pointerdown', function () { card.classList.add('live'); }, { passive: true });
+      card.addEventListener('pointerup', function () { card.classList.remove('live'); }, { passive: true });
+      card.addEventListener('pointerleave', function () { card.classList.remove('live'); }, { passive: true });
+      host.appendChild(card);
+    });
+  }
+  function dayInfo() {
+    return {
+      key: DAY.key, index: DAY.index, theme: DAY.theme.name, themeId: DAY.theme.id,
+      picks: DAY.picks.map(function (g, i) { return { id: g.id, name: g.name, why: DAY.reasons[i] || whyFor(g, DAY.key) }; })
+    };
+  }
+  function setDay(key) {
+    var info = themeForDay(key);
+    DAY.key = key;
+    DAY.index = info.index;
+    DAY.theme = info.theme;
+    applyTheme(info.theme);
+    DAY.picks = dailyPicksFor(key);
+    renderDaily();
+    return dayInfo();
+  }
 
   /* ----------------------------------------------------------- spotlight */
   var SPOT_ORDER = ['fc-soccer', 'geometry-dash', 'stickman-arena'];
@@ -3958,6 +4239,14 @@ window.__GAMES__ = [
     document.getElementById('logoImg').src = window.__ICON__ || '';
     document.getElementById('footIcon').src = window.__ICON__ || '';
 
+    /* 오늘 날짜의 테마·추천을 먼저 칠하고 그리드로 넘어간다 (첫 페인트 깜박임 방지) */
+    try { setDay(dayKeyOf(new Date())); } catch (e) { }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      var k = dayKeyOf(new Date());
+      if (k !== DAY.key) setDay(k);      /* 자정을 넘겨 다시 열면 새 테마로 */
+    });
+
     buildChips();
     buildGrid();
     bindBanner();
@@ -4216,7 +4505,18 @@ window.__GAMES__ = [
     cloudLogin: cloudLogin,
     cloudPush: cloudPush,
     authOpen: authOpen,
-    authClose: authClose
+    authClose: authClose,
+    /* 매일 테마·오늘의 추천 (테스트·디버그용) */
+    day: dayInfo,
+    setDay: setDay,
+    today: function () { return dayKeyOf(new Date()); },
+    themes: function () {
+      return THEMES.map(function (t) {
+        var v = themeVars(t), chips = chipColors(t);
+        return { id: t.id, name: t.name, bg: t.bg, aur: [v['--aur-1'], v['--aur-2'], v['--aur-3'], v['--aur-4']],
+          brand: t.brand, accInk: t.ink, chips: chips };
+      });
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
