@@ -18,6 +18,8 @@
   --sh:0 18px 48px rgba(0,0,0,.55);
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-t:env(safe-area-inset-top,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
@@ -27,6 +29,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 input{font-family:inherit}
 .hidden{display:none!important}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;opacity:1;transition:opacity .22s ease,transform .22s ease}
+.screen.game{width:100vw;height:100vh;height:100dvh}
 .screen.leave{opacity:0;transform:scale(.985);pointer-events:none}
 
 /* ── boot ── */
@@ -342,15 +345,23 @@ input{font-family:inherit}
 .def-build button.poor{opacity:.45}
 
 /* ── 채팅 ── */
-.chat-panel{position:absolute;left:10px;top:calc(104px + var(--safe-t));bottom:auto;z-index:7;width:min(300px,62vw);display:flex;flex-direction:column;gap:6px;transition:.2s}
+.chat-panel{position:absolute;left:10px;top:calc(104px + var(--safe-t));bottom:auto;z-index:7;width:min(300px,62vw);display:flex;flex-direction:column;gap:6px;transition:.2s;
+  pointer-events:none}
 .room-chat{position:static;width:auto;margin:0 14px calc(12px + var(--safe-b));}
 .chat-toggle{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:7px 11px;border-radius:11px;background:#080D17cc;
-  border:1px solid var(--line2);font-size:11.5px;font-weight:800;backdrop-filter:blur(8px)}
+  border:1px solid var(--line2);font-size:11.5px;font-weight:800;backdrop-filter:blur(8px);pointer-events:auto}
 .chat-toggle .new{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink)}
-.chat-log{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto;padding:2px;scrollbar-width:none}
+.chat-log{display:flex;flex-direction:column;gap:4px;max-height:132px;overflow-y:auto;padding:2px;scrollbar-width:none;
+  pointer-events:none}
+.chat-log:empty{display:none}
 .chat-log::-webkit-scrollbar{display:none}
-.chat-line{font-size:11.5px;line-height:1.4;background:#060B13b8;border-radius:9px;padding:4px 8px;backdrop-filter:blur(6px);word-break:break-word}
+.chat-line{font-size:11.5px;line-height:1.4;background:#060B13b8;border-radius:9px;padding:4px 8px;backdrop-filter:blur(6px);word-break:break-word;
+  align-self:flex-start;max-width:100%;animation:chatIn .16s ease-out}
+@keyframes chatIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .chat-line b{color:var(--neon);font-weight:800;margin-right:4px}
+.chat-line.mine{border:1px solid #57E38944;background:#0C2419c4}
+.chat-line.mine b{color:var(--lime)}
+.chat-body{pointer-events:auto}
 .chat-line.dm b{color:var(--pink)}
 .chat-line.sys{color:var(--dim);font-style:italic}
 .chat-form{display:flex;gap:6px}
@@ -406,7 +417,6 @@ input{font-family:inherit}
 #screen-game.def .touch-right{bottom:calc(150px + var(--safe-b))}
 #screen-game.def .hp-wrap{left:14px;bottom:auto;top:calc(48px + var(--safe-t));z-index:6;width:126px;height:20px}
 #screen-game.def .joystick{bottom:calc(112px + var(--safe-b))}
-
 .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;
   background:#04060Acc;backdrop-filter:blur(6px);animation:fade .18s}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -452,18 +462,122 @@ input{font-family:inherit}
   .slots{grid-template-columns:1fr 1fr;flex:1}
   .room-side{width:300px;flex:0 0 300px}
 }
-#screen-game.def .hp-wrap{bottom:calc(92px + var(--safe-b));width:110px;height:22px}
-#screen-game.def .joystick{bottom:calc(96px + var(--safe-b))}
-#screen-game.def .touch-right{bottom:calc(96px + var(--safe-b))}
-/* 가로 모드 인게임 최적화 */
-@media (orientation:landscape) and (max-height:520px){
-  .joystick{width:104px;height:104px;left:14px;bottom:calc(26px + var(--safe-b))}
-  .act-btn{width:66px;height:66px;bottom:0}
-  .hp-wrap{bottom:calc(8px + var(--safe-b));left:auto;right:calc(50% - 66px)}
-  .chat-panel{top:calc(78px + var(--safe-t));width:min(260px,42vw)}
-  .def-hud{bottom:calc(4px + var(--safe-b))}
-  #hud-top{padding-top:calc(4px + var(--safe-t))}
+/* ── 디펜스(세로) 하단 배치 — 조이스틱·발사 / 그 위 무기 5종 / 맨 아래 포탑·웨이브 바.
+   세 덩어리가 겹치지 않게 위로 쌓는다. ── */
+#screen-game.def #hud-objective{display:none}
+#screen-game.def .joystick{bottom:calc(126px + var(--safe-b))}
+#screen-game.def .touch-right{bottom:calc(126px + var(--safe-b))}
+#screen-game.def .hp-wrap{left:calc(14px + var(--safe-l));right:auto;top:auto;transform:none;
+  bottom:calc(254px + var(--safe-b));width:116px;height:22px;z-index:6}
+#screen-game.def .weapon-bar{bottom:calc(204px + var(--safe-b))}
+/* ══════════ 가로 모드 인게임 최적화 (폰 가로 844×390 · 720×360 · 태블릿 가로) ══════════
+   왼손 엄지 = 이동 조이스틱 / 오른손 엄지 = 시점·공격·무기·포탑.
+   모든 HUD 는 safe-area 를 존중하고 서로 겹치지 않게 자리를 나눠 가진다. */
+@media (orientation:landscape) and (max-height:560px){
+  /* ── 공통 상단 ── */
+  #hud-top{padding:calc(6px + var(--safe-t)) calc(10px + var(--safe-r)) 0 calc(10px + var(--safe-l));align-items:flex-start}
+  .hud-left{gap:4px;max-width:44vw}
+  .hud-pill{font-size:10.5px;padding:5px 10px;border-radius:9px}
+  .hud-players{flex-direction:row;flex-wrap:wrap;gap:4px;max-width:40vw}
+  .hud-pl{font-size:10px;padding:3px 7px 3px 5px;border-radius:8px;max-width:104px}
+  .hud-right{gap:5px}
+  .hud-round{width:30px;height:30px;font-size:12px}
+  .hud-center .big{font-size:22px}
+  .hud-center .sub{font-size:12px}
+  .toast{top:16%;font-size:11.5px;padding:7px 12px}
+  /* 채팅은 플레이어 목록 아래 왼쪽에 — 플로팅 조이스틱과 겹치지 않게 */
+  .chat-panel{top:calc(96px + var(--safe-t));width:min(240px,30vw)}
+  .chat-log{max-height:88px}
+  .chat-toggle{padding:6px 10px;font-size:10.5px}
+  .chat-line{font-size:10.5px}
+
+  /* ── 방 로비(가로): 슬롯은 가로로, 시작 버튼·채팅이 한 화면에 ── */
+  .room-body{flex-direction:row;align-items:flex-start;gap:10px;padding:10px 12px;overflow-y:auto}
+  .slots{grid-template-columns:repeat(4,1fr);gap:8px;flex:1;min-width:0}
+  .slot{min-height:96px;padding:8px;border-radius:14px}
+  .slot .slot-av{height:44px}
+  .slot .slot-av .r6-avatar{transform:scale(.54);transform-origin:bottom center}
+  .slot b{font-size:12px}
+  .slot .st{font-size:9.5px;padding:2px 6px}
+  .room-side{width:min(300px,32vw);flex:0 0 auto;gap:6px}
+  .room-tip{font-size:10.5px;line-height:1.35}
+  .room-invite{max-height:84px;overflow-y:auto;padding:8px}
+  .ri-title{font-size:10.5px;margin-bottom:5px}
+  .ri-row{font-size:11px}
+  .mode-switch button{padding:8px 0;font-size:11.5px}
+  #screen-room .btn-primary,#screen-room .btn-accent{padding:11px;font-size:13px}
+  .room-chat{margin:0 12px calc(6px + var(--safe-b))}
+  .room-chat .chat-log{max-height:48px}
+  .chat-toggle{padding:5px 9px;font-size:10.5px}
+  .chat-quick button{padding:4px 8px;font-size:10px}
+  .chat-form input{padding:7px 10px;font-size:11.5px}
+
+  /* ── 👻 3D 공포 탈출: 왼손 조이스틱 · 오른손 E · 가운데 HP ── */
+  .joystick{width:112px;height:112px;left:calc(14px + var(--safe-l));bottom:calc(12px + var(--safe-b));opacity:.6}
+  .joystick.on{opacity:.95}
+  .js-knob{width:50px;height:50px}
+  .touch-right{right:calc(18px + var(--safe-r));bottom:calc(16px + var(--safe-b));gap:10px}
+  .act-btn{width:86px;height:86px;font-size:26px}
+  .act-btn.fire{width:78px;height:78px;font-size:24px}
+  #screen-game:not(.def) .hp-wrap{left:50%;right:auto;transform:translateX(-50%);
+    bottom:calc(16px + var(--safe-b));width:154px;height:24px}
+  #jumpscare .js-face{font-size:min(46vw,250px)}
+
+  /* ── 🛡️ 기지 디펜스: 상단 중앙 상태 · 하단 중앙 포탑 · 오른손 무기+발사 ── */
+  #screen-game.def #hud-objective{display:none}
+  #screen-game.def #hud-top{justify-content:flex-end}
+  #screen-game.def .hud-right{margin-left:auto}
+  #screen-game.def .hud-left{position:absolute;left:calc(10px + var(--safe-l));top:calc(34px + var(--safe-t));gap:4px}
+  #screen-game.def .hud-players{max-width:34vw}
+  #screen-game.def .chat-panel{top:calc(112px + var(--safe-t))}
+  .def-hud{top:0;bottom:0;justify-content:flex-start}
+  .def-top{position:absolute;left:50%;top:calc(4px + var(--safe-t));transform:translateX(-50%);
+    width:min(440px,52vw);padding:0;gap:6px}
+  .def-wave,.def-coins{font-size:10.5px;padding:4px 9px;border-radius:9px}
+  .def-core-bar{max-width:180px;height:20px}
+  .def-core-bar span{font-size:9.5px}
+  .def-build{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(6px + var(--safe-b));
+    max-width:min(420px,54vw);gap:6px;padding:0 2px}
+  .def-build button{min-width:58px;padding:5px 8px;font-size:9.5px;border-radius:10px;gap:1px}
+  .def-build button b{font-size:14px}
+  #screen-game.def .joystick{bottom:calc(10px + var(--safe-b));left:calc(12px + var(--safe-l))}
+  #screen-game.def .touch-right{right:calc(14px + var(--safe-r));bottom:calc(14px + var(--safe-b))}
+  #screen-game.def .hp-wrap{left:calc(14px + var(--safe-l));right:auto;transform:none;top:auto;
+    bottom:calc(130px + var(--safe-b));width:116px;height:20px;z-index:6}
+  .weapon-bar{right:calc(12px + var(--safe-r));bottom:calc(106px + var(--safe-b));
+    flex-direction:row;gap:6px;z-index:7}
+  .weapon-bar .wp{width:46px;height:42px;border-radius:11px}
+  .weapon-bar .wp b{font-size:17px}
+  .weapon-bar .wp small{left:3px;top:2px;font-size:8px}
+  .boss-bar{top:calc(40px + var(--safe-t));width:min(300px,42vw)}
+  #screen-game.def .toast{top:26%}
 }
+
+/* 아주 낮은 가로 화면(≤340px 높이)은 한 단계 더 조인다 */
+@media (orientation:landscape) and (max-height:340px){
+  .joystick{width:98px;height:98px}
+  .act-btn{width:76px;height:76px;font-size:23px}
+  .act-btn.fire{width:70px;height:70px}
+  .weapon-bar .wp{width:42px;height:38px}
+  .def-build button{min-width:52px}
+  .def-top{width:min(400px,56vw)}
+}
+
+/* ── 세로일 때 가로 회전 안내 (막지 않고 살짝만 권한다) ── */
+.rotate-hint{position:absolute;left:50%;bottom:calc(196px + var(--safe-b));transform:translateX(-50%);z-index:9;
+  display:flex;align-items:center;gap:9px;padding:8px 9px 8px 12px;border-radius:15px;
+  background:linear-gradient(180deg,rgba(20,28,46,.96),rgba(10,15,25,.94));border:1px solid #3DE1FF55;
+  box-shadow:0 12px 30px #000a,0 0 0 1px #3DE1FF22 inset;backdrop-filter:blur(12px);
+  width:max-content;max-width:calc(100vw - 24px);animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+.rotate-hint .rh-ico{font-size:19px;line-height:1;animation:rotHint 2.2s ease-in-out infinite}
+@keyframes rotHint{0%,60%,100%{transform:rotate(0)}30%{transform:rotate(-78deg)}}
+.rotate-hint .rh-txt{min-width:0;flex:1 1 auto}
+.rotate-hint .rh-txt b{display:block;font-size:12.5px;letter-spacing:-.2px;white-space:nowrap}
+.rotate-hint .rh-txt small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;white-space:nowrap}
+.rotate-hint .rh-btn{flex:0 0 auto;padding:8px 11px;border-radius:10px;font-size:11.5px;font-weight:900;color:#04121A;
+  background:linear-gradient(180deg,#8BF1FF,#3DE1FF);box-shadow:0 6px 14px #3DE1FF33}
+.rotate-hint .rh-x{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#ffffff10;font-size:11px;color:var(--muted)}
+.rotate-hint:active{transform:translateX(-50%) scale(.99)}
 
 /* ── 점프스케어 ── */
 #jumpscare{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;pointer-events:none;
@@ -644,6 +758,12 @@ input{font-family:inherit}
   </div>
 
   <div id="hud-center" class="hud-center hidden"></div>
+  <div id="rotate-hint" class="rotate-hint hidden">
+    <span class="rh-ico">📱</span>
+    <div class="rh-txt"><b>가로로 돌리면 훨씬 넓게 보여</b><small>양손으로 조작하기도 편해져</small></div>
+    <button id="rotate-go" class="rh-btn">가로 모드</button>
+    <button id="rotate-x" class="rh-x">✕</button>
+  </div>
   <div id="boss-bar" class="boss-bar hidden"><b id="boss-name">BOSS</b><div class="bb-track"><i id="boss-fill"></i></div></div>
   <div id="toast" class="toast"></div>
 
@@ -1020,6 +1140,83 @@ MW.Daily = (() => {
     return t;
   }
   return { THEMES, WEAPONS, MISSIONS, dayKey, dayNumber, themeFor, picksFor, today, applyTheme, reroll, roll, hash };
+})();
+
+/* ═══════════ 13 · 가로 모드 안내 & 화면 맞춤 ═══════════
+   3D 게임은 가로에서 가장 쾌적하다. 세로로 들어와도 막지 않고,
+   "돌리면 더 넓다"는 배너만 살짝 띄운다(닫으면 다시 안 조름).
+   "가로 모드" 버튼은 풀스크린 + screen.orientation.lock('landscape') 를
+   시도하고, 브라우저가 거부하면 안내만 남긴다(폴백). */
+MW.View = (() => {
+  let hintT = 0, dismissed = false;
+  const isPortrait = () => innerHeight > innerWidth * 1.06;
+  const el = () => document.getElementById('rotate-hint');
+
+  function hide() { const e = el(); if (e) e.classList.add('hidden'); }
+  function show() {
+    if (dismissed || !isPortrait()) { hide(); return; }
+    const e = el();
+    if (!e) return;
+    e.classList.remove('hidden');
+    clearTimeout(hintT);
+    hintT = setTimeout(hide, 9000);
+  }
+  function check() {
+    if (MW.state.screen !== 'game') { hide(); return; }
+    if (isPortrait()) show(); else hide();
+  }
+  async function goLandscape() {
+    dismissed = true;
+    hide();
+    let locked = false;
+    try {
+      const de = document.documentElement;
+      if (de.requestFullscreen && !document.fullscreenElement) {
+        await de.requestFullscreen().catch(() => {});
+      }
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape');
+        locked = true;
+      }
+    } catch (e) { locked = false; }
+    MW.snack(locked ? '📱 가로 모드로 고정했어!' : '폰을 가로로 돌려 줘 — 화면이 훨씬 넓어져!');
+  }
+  function bind() {
+    const go = document.getElementById('rotate-go');
+    const x = document.getElementById('rotate-x');
+    if (go) go.onclick = (e) => { e.preventDefault(); MW.audio.click(); goLandscape(); };
+    if (x) x.onclick = (e) => { e.preventDefault(); dismissed = true; hide(); MW.audio.click(); };
+  }
+  return {
+    isPortrait, show, hide, check, bind, goLandscape,
+    get dismissed() { return dismissed; },
+    reset() { dismissed = false; }
+  };
+})();
+
+/* ═══════════ 14 · 뷰포트 맞춤 공용 헬퍼 ═══════════
+   가로/세로 회전, 주소창 접힘, 풀스크린 진입 — 무엇이 끝나도
+   캔버스·카메라 aspect 가 "즉시" 새 화면에 맞게 다시 계산된다. */
+MW.Fit = (() => {
+  let raf = 0, bound = false;
+  function once() {
+    try { MW.Horror && MW.Horror.resize(); } catch (e) {}
+    try { MW.Defense && MW.Defense.resize(); } catch (e) {}
+    try { MW.View && MW.View.check(); } catch (e) {}
+  }
+  function now() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; once(); }); }
+  function after() { now(); setTimeout(once, 90); setTimeout(once, 300); }
+  function bind() {
+    if (bound) return;
+    bound = true;
+    addEventListener('resize', now);
+    addEventListener('orientationchange', after);
+    if (window.visualViewport) addEventListener('resize', now);
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', after);
+    document.addEventListener('fullscreenchange', after);
+    addEventListener('pageshow', after);
+  }
+  return { now, after, bind, once };
 })();
 
 /* ═══════════ 11 · 모바일 터치 입력 (조이스틱 + 시점) ═══════════
@@ -1531,6 +1728,16 @@ MW.Net = (() => {
   }
 
   /* ── 개인 채널 (친구 요청/쪽지/초대 수신) ── */
+  /* 같은 쪽지가 실시간 브로드캐스트 + DB 변경 이벤트로 두 번 올 수 있어 한 번만 처리한다 */
+  const seenMsgs = new Map();
+  function firstTime(m) {
+    const t = Date.now();
+    for (const [k, v] of seenMsgs) if (t - v > 15000) seenMsgs.delete(k);
+    const key = (m.from_id || '') + '|' + (m.kind || '') + '|' + (m.body || '').slice(0, 40) + '|' + Math.floor(t / 10000);
+    if (seenMsgs.has(key)) return false;
+    seenMsgs.set(key, t);
+    return true;
+  }
   function startPersonal() {
     if (personalCh) { try { sb.removeChannel(personalCh); } catch (e) {} }
     const meId = MW.state.me.id;
@@ -1553,6 +1760,7 @@ MW.Net = (() => {
     // 1:1 쪽지 / 방 초대 실시간
     personalCh.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'to_id=eq.' + meId }, (p) => {
       const m = p.new || {};
+      if (!firstTime(m)) return;
       MW.state.unread++;
       if (m.kind === 'invite') {
         addInvite({ from_id: m.from_id, from_name: m.from_name, code: m.body, at: m.created_at || new Date().toISOString() });
@@ -1571,9 +1779,11 @@ MW.Net = (() => {
       if (MW.renderFriendsModal) MW.renderFriendsModal();
     });
     personalCh.on('broadcast', { event: 'msg' }, ({ payload }) => {
+      if (!firstTime(payload)) return;
       MW.state.unread++;
       MW.snack('💬 ' + payload.from_name + ': ' + (payload.body || '방 초대!'));
       MW.audio.tone(880, 0.08, 'sine', 0.1);
+      if (MW.state.dmTo === payload.from_id && MW.pushDM) MW.pushDM(payload, true);
       if (MW.pushChat) MW.pushChat({ name: payload.from_name, body: payload.body || '방 초대!', kind: 'dm' });
     });
     personalCh.subscribe();
@@ -2156,7 +2366,9 @@ MW.Net = (() => {
     renderRec();
   }
 
-  /* ───────── 채팅 패널 ───────── */
+  /* ───────── 채팅 패널 ─────────
+     로그(.chat-log)는 항상 보이는 피드 — 새 메시지가 오면 접혀 있어도 바로 읽힌다.
+     토글은 빠른 답장/입력창(.chat-body)만 여닫는다. */
   const QUICK = ['여기로!', '살려줘!', '열쇠 찾음!', '포탑 짓자!', 'ㄱㄱ', '조심해!'];
   let chatEl = null, chatOpts = null;
   function initChatPanel(el, opts) {
@@ -2164,8 +2376,8 @@ MW.Net = (() => {
     chatEl = el; chatOpts = opts || {};
     el.innerHTML = `
       <button class="chat-toggle">💬 채팅 <span class="new hidden"></span></button>
+      <div class="chat-log" aria-live="polite"></div>
       <div class="chat-body hidden">
-        <div class="chat-log"></div>
         <div class="chat-quick">${QUICK.map((q) => `<button>${q}</button>`).join('')}</div>
         <form class="chat-form"><input maxlength="90" placeholder="메시지 입력…" enterkeyhint="send"><button type="submit">전송</button></form>
       </div>`;
@@ -2194,29 +2406,44 @@ MW.Net = (() => {
     el.__toggle = toggle;
     el.__body = body;
   }
+  /* 지금 보이는 화면의 채팅 패널 */
+  function visibleChatEl() {
+    return $('#screen-game:not(.hidden) .game-chat') || $('#screen-room:not(.hidden) .room-chat');
+  }
   async function sendChatText(v) {
-    if (!S.room) return;
+    if (!S.room || !S.me) return;
     if (chatOpts && chatOpts.dmTo) {
       await MW.Net.serverMsg(chatOpts.dmTo, 'dm', v);
-      pushChatLine({ name: '나 → 친구', body: v, kind: 'dm', id: S.me.id }, true);
+      pushChatLine({ name: '나 → 친구', body: v, kind: 'dm', id: S.me.id, mine: true }, true);
       return;
     }
-    await MW.Net.sendChat(S.room.code, v);
-    MW.audio.click();
+    const el = visibleChatEl();
+    if (el && el.__body) el.__body.classList.remove('hidden');   // 보낸 사람은 바로 보이게
+    /* 내 말은 내 화면에 즉시 — 실시간 채널은 "남에게만" 가므로 여기서 직접 찍는다 */
+    pushChatLine({ name: S.me.nickname, body: v, kind: 'chat', id: S.me.id, mine: true }, true);
+    try {
+      await MW.Net.sendChat(S.room.code, v);
+      MW.audio.click();
+    } catch (e) {
+      MW.snack('메시지를 못 보냈어 — 연결을 확인하고 다시 보내 줘');
+    }
   }
   function pushChatLine(m, silent) {
-    const el = $('#screen-game:not(.hidden) .game-chat') || $('#screen-room:not(.hidden) .room-chat');
+    const el = visibleChatEl();
     if (!el || !el.__log) return;
     const line = document.createElement('div');
-    line.className = 'chat-line' + (m.kind === 'dm' ? ' dm' : m.kind === 'system' ? ' sys' : '');
+    const mine = !!(m.mine || (S.me && m.id === S.me.id));
+    line.className = 'chat-line' + (m.kind === 'dm' ? ' dm' : m.kind === 'system' ? ' sys' : '') + (mine ? ' mine' : '');
     line.innerHTML = m.kind === 'system' ? MW.esc(m.body) : `<b>${MW.esc(m.name)}</b>${MW.esc(m.body)}`;
     el.__log.appendChild(line);
     while (el.__log.children.length > 40) el.__log.removeChild(el.__log.firstChild);
     el.__log.scrollTop = el.__log.scrollHeight;
     const closed = el.__body.classList.contains('hidden');
-    if (closed) {
+    if (closed && !mine && !silent) {
       el.__toggle.querySelector('.new').classList.remove('hidden');
       el.__toggle.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 260 });
+    } else if (closed && (mine || silent)) {
+      /* 이미 읽은 것(내 말·기록)은 알림 점을 켜지 않는다 */
     }
   }
   MW.pushChat = (m) => pushChatLine(m);
@@ -2236,7 +2463,12 @@ MW.Net = (() => {
   }
   function pushDM(m, incoming) {
     S.dmThread = S.dmThread || [];
-    S.dmThread.push({ from_id: m.from_id, body: m.body, created_at: m.created_at || new Date().toISOString() });
+    const at = m.created_at || new Date().toISOString();
+    /* 실시간(브로드캐스트)과 DB 변경 이벤트가 둘 다 올 수 있어 같은 말은 한 번만 */
+    const dup = S.dmThread.some((x) => x.from_id === m.from_id && x.body === m.body &&
+      Math.abs(new Date(x.created_at || 0).getTime() - new Date(at).getTime()) < 4000);
+    if (dup) return;
+    S.dmThread.push({ from_id: m.from_id, body: m.body, created_at: at });
     renderDMThread();
     if (incoming) MW.audio.tone(960, .08, 'sine', .09);
   }
@@ -2262,9 +2494,14 @@ MW.Net = (() => {
     const v = (el.value || '').trim();
     if (!v || !dmTo) return;
     el.value = '';
-    const m = await MW.Net.sendDM(dmTo, v);
-    pushDM(m, false);
-    MW.audio.click();
+    try {
+      const m = await MW.Net.sendDM(dmTo, v);
+      pushDM(m, false);
+      MW.audio.click();
+    } catch (e) {
+      el.value = v;
+      MW.snack('쪽지를 못 보냈어 — 잠시 뒤 다시 시도해 줘');
+    }
   }
 
   /* ───────── 시트 ───────── */
@@ -2391,7 +2628,19 @@ MW.Net = (() => {
   MW.closeSheet = closeSheet;
   MW.promptCode = promptCode;
   MW.startGameAsHost = startGameAsHost;
-  MW.enterRoomRefresh = async () => { await refreshPlayers(); renderInviteList(); };
+  MW.enterRoomRefresh = async () => {
+    await refreshPlayers();
+    renderInviteList();
+    /* 게임하고 돌아오면 그 사이 채팅(로비+인게임)도 다시 읽어 온다 */
+    if (S.room) {
+      try {
+        const el = $('#screen-room .room-chat');
+        if (el && el.__log) el.__log.innerHTML = '';
+        const hist = await MW.Net.loadMessages(S.room.code, 20);
+        hist.forEach((m) => pushChatLine({ id: m.from_id, name: m.from_name, body: m.body, kind: m.kind }, true));
+      } catch (e) {}
+    }
+  };
   MW.renderInvite = () => { if (S.room) renderInviteList(); };
   MW.onLoggedIn = onLoggedIn;
   MW.draftAvatarGet = () => draftAvatar;
@@ -2601,7 +2850,7 @@ MW.Horror = (() => {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x020306);
     scene.fog = new THREE.FogExp2(0x03050C, 0.062);
-    camera = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, 0.1, 120);
+    camera = new THREE.PerspectiveCamera(currentFov(innerWidth, innerHeight), innerWidth / Math.max(1, innerHeight), 0.1, 120);
     camera.rotation.order = 'YXZ';
     clock = new THREE.Clock();
     raycaster = new THREE.Raycaster();
@@ -3497,15 +3746,28 @@ MW.Horror = (() => {
       </div>`);
   }
 
+  /* 화면 맞춤 — 가로/세로 회전·주소창 접힘에도 캔버스와 카메라를 즉시 새 크기로.
+     가로에서는 세로 FOV 를 줄여(수평 FOV ≈ 100°) 넓은 화면이 휘어 보이지 않게 한다. */
+  const FOV_PORTRAIT = 74, FOV_LANDSCAPE = 60;
+  function currentFov(w, h) { return (w / h) > 1.45 ? FOV_LANDSCAPE : FOV_PORTRAIT; }
   function resize() {
     if (!renderer || !camera) return;
-    renderer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth / innerHeight;
+    const host = document.getElementById('screen-game');
+    const w = Math.max(1, Math.round((host && host.clientWidth) || innerWidth || 1));
+    const h = Math.max(1, Math.round((host && host.clientHeight) || innerHeight || 1));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+    const cv = renderer.domElement;
+    if (cv) { cv.style.width = '100%'; cv.style.height = '100%'; }
+    camera.aspect = w / h;
+    const fov = currentFov(w, h);
+    if (camera.fov !== fov) camera.fov = fov;
     camera.updateProjectionMatrix();
   }
 
   return {
     start, stop, render, resize, showHelp,
+    debug: { aspect: () => (camera ? camera.aspect : null), fov: () => (camera ? camera.fov : null) },
     fusesDebug: () => fuses.map((f) => ({ i: f.idx, x: f.x, z: f.z })),
     teleport: (x, z, yaw) => { self.pos.set(x, 0, z); if (yaw !== undefined) self.yaw = yaw; },
     standFor: (tx, tz) => {
@@ -3758,7 +4020,7 @@ MW.Defense = (() => {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x04070C);
     scene.fog = new THREE.Fog(0x04070C, 40, 72);
-    camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .1, 240);
+    camera = new THREE.PerspectiveCamera(currentFov(innerWidth, innerHeight), innerWidth / Math.max(1, innerHeight), .1, 240);
     camera.position.set(0, 27, 25);
     clock = new THREE.Clock();
     scene.add(new THREE.AmbientLight(0x5A7494, .13));
@@ -5280,10 +5542,21 @@ MW.Defense = (() => {
     if (renderer) renderer.render(scene, camera);
   }
 
+  /* 화면 맞춤 — 가로/세로 회전·주소창 접힘에도 캔버스와 카메라 aspect 를 즉시 맞춘다.
+     가로에서는 수직 FOV 를 살짝 줄여 전장이 더 크고 또렷하게 들어온다. */
+  function currentFov(w, h) { return (w / h) > 1.45 ? 56 : 60; }
   function resize() {
     if (!renderer || !camera) return;
-    renderer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth / innerHeight;
+    const host = document.getElementById('screen-game');
+    const w = Math.max(1, Math.round((host && host.clientWidth) || innerWidth || 1));
+    const h = Math.max(1, Math.round((host && host.clientHeight) || innerHeight || 1));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+    const cv = renderer.domElement;
+    if (cv) { cv.style.width = '100%'; cv.style.height = '100%'; }
+    camera.aspect = w / h;
+    const fov = currentFov(w, h);
+    if (camera.fov !== fov) camera.fov = fov;
     camera.updateProjectionMatrix();
   }
 
@@ -5339,6 +5612,7 @@ MW.Defense = (() => {
   return {
     start, stop, render, resize, showHelp,
     WEAPONS, WORDER, ENEMY, TURRETS,
+    debug: { aspect: () => (camera ? camera.aspect : null), fov: () => (camera ? camera.fov : null) },
     debugCoins: (n) => { gold = n; updateBuildBar(); },
     debugAddGold: (n) => { gold += n; updateBuildBar(); },
     debugSpawn: (type, n) => { const e = spawnEnemy(type || 'grunt', n); return e.n; },
@@ -5435,6 +5709,9 @@ MW.Defense = (() => {
     }
     if (!active.running) { mode = null; return; }
     startLoop();
+    /* 가로 화면이면 바로 꽉 차게, 세로면 "돌리면 더 넓어" 배너만 살짝 */
+    MW.Fit.after();
+    MW.View.check();
   };
 
   MW.quitGame = async (opts) => {
@@ -5442,6 +5719,7 @@ MW.Defense = (() => {
     stopLoop();
     try { if (mode === 'horror') MW.Horror.stop(); else if (mode === 'defense') MW.Defense.stop(); } catch (e) {}
     mode = null; active = null;
+    MW.View.hide();
     $('#screen-game').classList.add('hidden');
     $('#hud-center').classList.add('hidden');
     $('#boss-bar').classList.add('hidden');
@@ -5482,7 +5760,8 @@ MW.Defense = (() => {
   }
   function stopLoop() { loopOn = false; cancelAnimationFrame(rafId); }
 
-  addEventListener('resize', () => { MW.Horror.resize(); MW.Defense.resize(); });
+  /* 화면 회전·리사이즈·풀스크린·주소창 접힘 → 캔버스/카메라 즉시 재맞춤 */
+  MW.Fit.bind();
 
   /* ── 채팅 라우팅 ── */
   MW.Net.on('chat', (m) => { /* Net 내부 리스너는 openRoom 에서 등록 */ });
@@ -5495,6 +5774,7 @@ MW.Defense = (() => {
       return;
     }
     MW.bindLobby();
+    MW.View.bind();
 
     const prof = MW.load(MW.LS.profile, null);
     if (prof && prof.id) {
