@@ -2741,9 +2741,37 @@ window.__GAMES__ = [
 (function () {
   'use strict';
 
-  var GAMES = (window.__GAMES__ || []).slice();
+  /* 전체 카탈로그(ALL_GAMES)와 화면에 노출되는 목록(GAMES)을 나눈다.
+     계정에 따라 특정 게임을 목록에서만 빼되, 세이브·기록(BY_ID)은 그대로 둔다. */
+  var ALL_GAMES = (window.__GAMES__ || []).slice();
   var BY_ID = {};
-  GAMES.forEach(function (g) { BY_ID[g.id] = g; });
+  ALL_GAMES.forEach(function (g) { BY_ID[g.id] = g; });
+
+  /* 계정별 숨김 규칙 — 아이디/닉네임을 소문자로 비교한다.
+     지금은 'Ctrl' 계정에서 '주사위 로얄'(dice-arcade)만 포털에 안 보이게 한다. */
+  var HIDE_FOR = { ctrl: { 'dice-arcade': 1 } };
+  function accountGate() {
+    if (!account) return '';
+    var cands = [account.id, account.nick];
+    for (var i = 0; i < cands.length; i++) {
+      var v = String(cands[i] == null ? '' : cands[i]).trim().toLowerCase();
+      if (v && Object.prototype.hasOwnProperty.call(HIDE_FOR, v)) return v;
+    }
+    return '';
+  }
+  function catalogFor() {
+    var gate = accountGate(), hide = gate ? HIDE_FOR[gate] : null;
+    if (!hide) return ALL_GAMES.slice();
+    return ALL_GAMES.filter(function (g) { return !hide[g.id]; });
+  }
+  var GAMES = catalogFor();
+  var VISIBLE = {};
+  function refreshVisibleSet() {
+    VISIBLE = {};
+    for (var i = 0; i < GAMES.length; i++) VISIBLE[GAMES[i].id] = 1;
+    return VISIBLE;
+  }
+  refreshVisibleSet();
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -4392,6 +4420,7 @@ window.__GAMES__ = [
 
   function renderAccountUI() {
     try { frSyncAccount(); } catch (e) { }
+    try { syncCatalog(); } catch (e) { }   /* 계정이 바뀌면 목록·추천도 즉시 갱신 */
     var btn = $('#btnAccount'), label = $('#accountLabel');
     if (!btn || !label) return;
     var on = !!account;
@@ -4810,6 +4839,7 @@ window.__GAMES__ = [
 
   /* ---------------------------------------------------------------- DOM */
   var grid = $('#grid');
+  var gridBuilt = false;
   var cards = {};
   var current = null;   /* {gid, frame, startedAt} */
   var view, stage, viewTitle, viewGenre;
@@ -4899,7 +4929,29 @@ window.__GAMES__ = [
     var frag = document.createDocumentFragment();
     GAMES.forEach(function (g) { frag.appendChild(buildCard(g, false, true)); });
     grid.appendChild(frag);
+    gridBuilt = true;
     refreshTimes();
+  }
+  /* 계정 숨김 규칙을 반영한다. GAMES 배열은 제자리에서 바꿔서
+     Portal.games 같은 기존 참조도 항상 최신 목록을 보게 한다. */
+  function syncCatalog() {
+    var next = catalogFor();
+    var cur = GAMES.map(function (g) { return g.id; }).join(',');
+    var nxt = next.map(function (g) { return g.id; }).join(',');
+    if (cur === nxt) { refreshVisibleSet(); return false; }
+    GAMES.length = 0;
+    for (var i = 0; i < next.length; i++) GAMES.push(next[i]);
+    refreshVisibleSet();
+    if (!gridBuilt || !grid) return true;   /* init 이전이면 목록만 바꿔 둔다 */
+    Object.keys(cards).forEach(function (k) { delete cards[k]; });
+    grid.innerHTML = '';
+    gridBuilt = false;
+    buildGrid();
+    try { setDay(DAY.key || dayKeyOf(new Date())); } catch (e) { }   /* 오늘의 추천 다시 뽑기 */
+    renderStats();
+    applyFilter();
+    renderSheet();
+    return true;
   }
   function refreshTimes() {
     GAMES.forEach(function (g) {
@@ -5034,7 +5086,7 @@ window.__GAMES__ = [
   function renderRecent() {
     var sec = $('#recentSec');
     var rail = $('#recentRail');
-    var list = state.recent.filter(function (r) { return BY_ID[r.id]; }).slice(0, 6);
+    var list = state.recent.filter(function (r) { return r && BY_ID[r.id] && VISIBLE[r.id]; }).slice(0, 6);
     if (!list.length || state.q || state.cat !== 'all') { sec.hidden = true; return; }
     sec.hidden = false;
     rail.innerHTML = '';
@@ -5404,7 +5456,7 @@ window.__GAMES__ = [
   /* ---------------------------------------------------------------- view */
   function playGame(id) {
     var g = BY_ID[id];
-    if (!g || current) return;
+    if (!g || current || !VISIBLE[id]) return;   /* 이 계정에 숨김 처리된 게임은 바로 실행도 막는다 */
     lastFocus = document.activeElement;
     applyRegistry(g);
     collect(id);
@@ -5702,7 +5754,7 @@ window.__GAMES__ = [
     if (t && t.parentNode !== document.body) document.body.appendChild(t);
     if (!current) document.body.style.overflow = '';
   }
-  function collectAll() { GAMES.forEach(function (g) { collect(g.id); }); persistRegistry(); }
+  function collectAll() { ALL_GAMES.forEach(function (g) { collect(g.id); }); persistRegistry(); }
   function renderSheet() {
     var total = GAMES.length, saved = savedCount();
     var last = 0;
@@ -5864,6 +5916,9 @@ window.__GAMES__ = [
 
     document.getElementById('logoImg').src = window.__ICON__ || '';
     document.getElementById('footIcon').src = window.__ICON__ || '';
+
+    /* 로그인된 계정의 숨김 규칙을 목록·추천에 먼저 반영한다 */
+    try { syncCatalog(); } catch (e) { }
 
     /* 오늘 날짜의 테마·추천을 먼저 칠하고 그리드로 넘어간다 (첫 페인트 깜박임 방지) */
     try { setDay(dayKeyOf(new Date())); } catch (e) { }
