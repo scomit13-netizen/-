@@ -3096,8 +3096,9 @@ window.__GAMES__ = [
       glowEl.setAttribute('data-pc', 'glow');
       wrap.appendChild(glowEl);
 
-      toastEl = el('div', 'pc-toast', '좋아요!');
+      toastEl = el('div', 'pc-toast');
       toastEl.setAttribute('data-pc', 'toast');
+      toastEl.setAttribute('aria-hidden', 'true');
       wrap.appendChild(toastEl);
 
       helpEl = el('button', 'pc-help', '?');
