@@ -2734,6 +2734,740 @@ window.__GAMES__ = [
 ];
 </script>
 <script>/* ==========================================================================
+   PocketCoach · 게임을 맨 처음 플레이할 때, 게임 화면 안에서 직접 조작하며
+   단계별로 배우는 인터랙티브 튜토리얼 (포털 28종)
+   --------------------------------------------------------------------------
+   · 게임을 가리는 모달이 아니라 화면 위에 얇게 떠 있는 가이드 바.
+   · 각 단계는 "실제로 그 조작을 해 보면" 다음으로 넘어간다
+     (탭 / 드래그 / 길게 누르기 / 키 입력, 조이스틱·버튼 위치 존 지원).
+     손으로 하기 어려운 사람을 위해 [다음]·[✕ 건너뛰기] 버튼도 늘 있다.
+   · 한 번 끝내거나 건너뛰면 포털이 기억한다(로컬 + cloud_saves 스냅샷).
+   · `?` 를 누르면 언제든 다시 볼 수 있다.
+   · 게임 iframe(srcdoc, 같은 오리진) 안에 UI를 만들고 입력을 지켜본다.
+   외부 요청 0회, ES5.
+
+   PocketCoach.make({ win, doc, game, title, accent, steps, help, pos, onDone })
+     -> { open, close, destroy, hideHelp, state }
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  /* ------------------------------------------------------------ 단계 내용
+     g : tap | drag | swipe | hold | key | any   (해 보면 넘어가는 조작)
+     z : any | l | r | bl | br | top | bottom    (화면에서 손이 닿아야 하는 곳)
+     n : 같은 조작을 몇 번 해야 하는지 (기본 1)
+     t : 본문 한 줄 / s : 보조 설명 */
+  var STEPS = {
+    /* ---------------------------------------------------------- 퍼즐·전략 */
+    'prism-logic': [
+      { t: '스테이지를 골라 들어가 봐', s: '챕터를 넘겨 별을 모으면 다음 장이 열려', g: 'tap' },
+      { t: '기물을 탭하면 90°씩 돌아가', s: '거울로 빛을 꺾어 수신기까지 보내', g: 'tap' },
+      { t: '보관함 기물은 슬롯으로 끌어다 놓아', s: '빛이 수신기에 닿으면 클리어!', g: 'drag' }
+    ],
+    'cat-war': [
+      { t: '아래 고양이 칸을 탭해 출격!', s: '칸마다 쿨타임이 있어', g: 'tap', z: 'bottom' },
+      { t: '지갑을 눌러 돈을 늘려', s: '돈이 있어야 비싼 고양이를 뽑아', g: 'tap', z: 'bottom' },
+      { t: '대포 게이지가 차면 발사!', s: '적 성을 부수면 승리야', g: 'tap', z: 'bottom' }
+    ],
+    'watermelon-merge': [
+      { t: '화면을 누르고 좌우로 끌어 봐', s: '다음 과일이 손가락을 따라와', g: 'drag' },
+      { t: '손을 떼면 과일이 떨어져', s: '같은 과일끼리 닿으면 합쳐져!', g: 'tap' },
+      { t: '계속 합쳐서 수박을 만들어 봐', s: '수박 두 개가 만나면 크게 터져', g: 'tap' }
+    ],
+    'neon-2048': [
+      { t: '화면을 위·아래·좌·우로 밀어 봐', s: '타일이 밀리는 방향으로 미끄러져', g: 'drag' },
+      { t: '같은 숫자가 만나면 하나로 합쳐져', s: '한 번에 여러 번 합치면 콤보 점수!', g: 'drag' },
+      { t: '2048 타일까지 합쳐 봐', s: '보드가 꽉 차면 끝이야', g: 'drag' }
+    ],
+    'minesweeper-pro': [
+      { t: '칸을 탭해서 열어 봐', s: '처음 여는 칸은 항상 안전해', g: 'tap' },
+      { t: '숫자는 주변 8칸의 지뢰 수야', s: '숫자를 읽고 안전한 칸만 열어', g: 'tap' },
+      { t: '지뢰는 길게 눌러 깃발을 꽂아', s: '깃발로 지뢰를 표시해 두면 편해', g: 'hold' }
+    ],
+    'card-dungeon': [
+      { t: '지도에서 방을 골라 들어가 봐', s: '전투·정예·휴식·상점 중에 선택', g: 'tap' },
+      { t: '카드를 탭하면 발동!', s: '마나가 모자라면 카드가 흐려져', g: 'tap' },
+      { t: '턴 종료를 누르면 적이 행동해', s: '방어도는 내 턴이 시작될 때 0이 돼', g: 'tap', z: 'bottom' }
+    ],
+    /* ---------------------------------------------------------- 아케이드·액션 */
+    'catapult-crash': [
+      { t: '스테이지를 골라 시작해 봐', s: '목표 파괴율을 넘기면 클리어', g: 'tap' },
+      { t: '화면을 뒤로 당겨 조준하고 놓아', s: '점선 궤적과 파워 게이지를 봐', g: 'drag' },
+      { t: '날아가는 탄환을 탭하면 특수 능력!', s: '철구 급강하·블랙홀 등이 터져', g: 'tap' }
+    ],
+    'ninja-parkour': [
+      { t: '스테이지를 골라 출발!', s: '가로로 들면 더 넓게 보여', g: 'tap' },
+      { t: '점프 버튼을 눌러 봐', s: '공중에서 한 번 더 = 2단 점프', g: 'tap', z: 'br' },
+      { t: '슬로우 베기 버튼을 길게 눌러', s: '시간이 느려지고 떼면 연쇄 참격!', g: 'hold', z: 'br' },
+      { t: '화면 왼쪽을 좌우로 밀어 속도를 조절해', s: '가시와 톱을 피해 끝까지 달려', g: 'drag', z: 'l' }
+    ],
+    'street-fighter': [
+      { t: '파이터를 고르고 대전을 시작해', s: '2선승제야', g: 'tap' },
+      { t: '왼쪽 조이스틱을 밀어 이동해', s: '위로 점프, 아래로 앉기', g: 'drag', z: 'l' },
+      { t: '펀치·킥 버튼으로 공격해 봐', s: '뒤로 걸으면 자동 가드', g: 'tap', z: 'r' },
+      { t: '특수 버튼 = 장풍·대공기·돌진기', s: '히트를 넣어 게이지를 모아 슈퍼까지!', g: 'tap', z: 'r' }
+    ],
+    'fruit-slice': [
+      { t: '화면을 그어 과일을 베어 봐', s: '한 번의 스와이프로 여러 개를 베면 콤보!', g: 'drag' },
+      { t: '폭탄은 베면 안 돼!', s: '과일 사이에 섞여 나와', g: 'swipe' },
+      { t: '코인을 모아 블레이드를 해금해 봐', s: '3콤보마다 보너스 점수와 코인', g: 'drag' }
+    ],
+    'brick-breaker': [
+      { t: '화면을 좌우로 드래그해 패들을 움직여', s: '패들이 손가락을 따라와', g: 'drag' },
+      { t: '공이 붙어 있으면 톡 눌러 발사!', s: '벽돌을 다 부수면 클리어', g: 'tap' },
+      { t: '떨어지는 캡슐을 패들로 받아', s: '멀티볼·파이어볼·레이저 파워업!', g: 'drag' }
+    ],
+    'jelly-stack': [
+      { t: '화면을 탭하면 젤리가 떨어져', s: '아래 젤리와 겹치는 만큼 판정이 갈려', g: 'tap' },
+      { t: '가운데에 맞추면 PERFECT!', s: '5연속이면 젤리 폭이 넓어져', g: 'tap' },
+      { t: '슬로우모션 버튼으로 타이밍을 잡아', s: '판당 2회, 느리게 만들어 줘', g: 'tap' }
+    ],
+    'vampire-survivor': [
+      { t: '화면을 드래그해 이동해 봐', s: '몬스터 무리에 갇히지 마', g: 'drag' },
+      { t: '무기는 알아서 나가! 경험치 보석을 주워', s: '빨간 보석이 곧 성장이야', g: 'drag' },
+      { t: '레벨업하면 카드 3장 중 하나를 골라', s: '무기를 8레벨까지 올리면 진화!', g: 'tap' }
+    ],
+    'rhythm-tap': [
+      { t: '난이도를 고르고 시작해 봐', s: '쉬움·보통·어려움, 노트 속도도 조절', g: 'tap' },
+      { t: '타일이 판정선에 닿을 때 그 레인을 탭!', s: 'PERFECT는 ±45ms', g: 'tap' },
+      { t: '긴 타일은 꼬리까지 누르고 있어', s: '일찍 떼면 콤보가 끊겨', g: 'hold' }
+    ],
+    'geometry-dash': [
+      { t: '탭하면 점프! 가시를 넘어 봐', s: '점프 한 번은 정확히 1비트', g: 'tap' },
+      { t: '누르고 있으면 착지할 때마다 자동 점프', s: '구간마다 리듬이 달라져', g: 'hold' },
+      { t: '노란 패드는 자동 점프, 링은 공중에서 한 번 더!', s: '코스 100%면 클리어', g: 'tap' }
+    ],
+    'neon-tetris': [
+      { t: '좌우로 밀어 블록을 옮겨 봐', s: '한 칸씩 움직여', g: 'drag' },
+      { t: '아래로 밀면 빠르게 내려가', s: '더 세게 밀면 하드드롭', g: 'drag' },
+      { t: '한 줄을 가득 채우면 지워져!', s: '여러 줄을 한 번에 지우면 보너스', g: 'tap' }
+    ],
+    'stickman-arena': [
+      { t: '왼쪽 조이스틱을 밀어 이동해', s: '용암에 빠지면 끝이야', g: 'drag', z: 'l' },
+      { t: '공격 버튼으로 360° 스윙!', s: '누른 채 돌리면 크게 휘둘러', g: 'tap', z: 'r' },
+      { t: '밀치고 던져서 끝까지 살아남아', s: '래그돌 물리로 튕겨 나가', g: 'drag' }
+    ],
+    'fishing-legend': [
+      { t: '바늘이 초록 한가운데일 때 탭해 캐스팅!', s: 'PERFECT는 더 멀리 날아가', g: 'tap' },
+      { t: '찌가 쑥 내려가면 바로 탭!', s: '0.98초 안에 반응해야 해', g: 'tap' },
+      { t: '화면을 누르고 있어 릴을 감아', s: '초록 밴드를 유지하며 텐션을 채워', g: 'hold' }
+    ],
+    'archery-master': [
+      { t: '화면을 뒤로 당겨 활시위를 당겨 봐', s: '당긴 거리가 파워야', g: 'drag' },
+      { t: '손을 떼면 발사! 중력만큼 위로 겨눠', s: '점선 궤적을 보고 조준해', g: 'tap' },
+      { t: '중심에 맞히면 불스아이 콤보!', s: '5의 배수 스테이지는 보스', g: 'drag' }
+    ],
+    /* ---------------------------------------------------------- 스포츠·3D */
+    'fc-soccer': [
+      { t: '홈에서 [리그]나 [컵]을 눌러 경기를 시작해', s: '클럽에서 스쿼드도 바꿀 수 있어', g: 'tap' },
+      { t: '화면 아무 곳이나 눌러 조이스틱 — 끌어서 이동', s: '왼손 스틱 + 오른손 버튼 동시에!', g: 'drag' },
+      { t: '공격엔 슛·패스, 수비엔 태클 버튼', s: '슛은 길게 눌러 게이지 조절', g: 'tap', z: 'r' },
+      { t: '골을 넣어 경기를 이겨 봐!', s: '승리하면 코인과 보상을 받아', g: 'tap' }
+    ],
+    'lab-escape': [
+      { t: '화면을 끌어 주위를 둘러봐', s: '1인칭 시점이야', g: 'drag' },
+      { t: '손전등으로 퓨즈 3개를 찾아 수리해', s: '괴물은 붉은 안광을 조심!', g: 'tap' },
+      { t: '출구로 탈출해 봐', s: '친구가 다운되면 2초 안에 살려 줘', g: 'drag' }
+    ],
+    'multi-world': [
+      { t: '닉네임과 PIN을 넣고 입장해 봐', s: '방 코드로 친구와 만나', g: 'tap' },
+      { t: '왼쪽 조이스틱으로 이동, 오른쪽 드래그로 시점', s: '두 손가락 동시 조작', g: 'drag' },
+      { t: '공격 버튼으로 싸우고 미션을 클리어해', s: '4인 협동 디펜스·공포 탈출!', g: 'tap', z: 'r' }
+    ],
+    /* ---------------------------------------------------------- 방치·경영 */
+    'burger-tycoon': [
+      { t: '화면을 탭하면 즉시 매출 보너스!', s: '피버 게이지도 같이 차', g: 'tap' },
+      { t: '아래 탭에서 주방 기계를 사 봐', s: '×1 / ×10 / MAX 로 한 번에', g: 'tap', z: 'bottom' },
+      { t: '게이지가 100%면 상단 불꽃 버튼!', s: '15초 동안 매출 ×2.5', g: 'tap', z: 'top' }
+    ],
+    'idle-rpg': [
+      { t: '영웅은 알아서 사냥해', s: '화면을 탭해 상태를 확인해 봐', g: 'tap' },
+      { t: '아래 [성장] 탭에서 골드로 강화!', s: '공격력·체력·공격 속도', g: 'tap', z: 'bottom' },
+      { t: '[던전]에서 보스를 잡아 다음 스테이지로', s: '5번째 보스가 관문이야', g: 'tap', z: 'bottom' }
+    ],
+    'donbeorak-clicker': [
+      { t: '가운데 돈벼락 버튼을 탭해 봐', s: '9% 확률로 잭팟 ×5!', g: 'tap' },
+      { t: '아래 탭에서 직원·사업을 사', s: '초당 수익이라 자리를 비워도 쌓여', g: 'tap', z: 'bottom' },
+      { t: '벼락 게이지 100%면 7초간 ×3!', s: '100만 원부터 환생할 수 있어', g: 'tap' }
+    ],
+    'gem-miner': [
+      { t: '[채굴] 버튼을 눌러 광석을 캐 봐', s: '광산 벽을 눌러도 캘 수 있어', g: 'tap' },
+      { t: '자동 광부·드릴을 사면 손을 놓아도 캐', s: '×1 / ×10 / MAX 로 한 번에', g: 'tap', z: 'bottom' },
+      { t: '암반을 부수고 더 깊이 내려가', s: '깊을수록 광석 가치가 커져', g: 'tap' }
+    ],
+    'space-idle': [
+      { t: '아래 탭에서 기함을 강화해 봐', s: '주포·호위 드론·함체를 올려', g: 'tap', z: 'bottom' },
+      { t: '스테이지를 골라 [출격]!', s: '별 3개에 도전해 봐', g: 'tap' },
+      { t: '전투에선 화면을 누른 채 끌어 조준·연사!', s: '스킬 바 4종도 직접 발동', g: 'drag' }
+    ],
+    'park-tycoon': [
+      { t: '아래 [짓기] 탭에서 시설을 골라', s: '놀이기구·상점·편의시설', g: 'tap', z: 'bottom' },
+      { t: '초록 타일을 탭해 배치해 봐', s: '계속 배치하고 [취소]로 끝내', g: 'tap' },
+      { t: '화면을 끌어 공원을 둘러보고 시설을 탭해 업그레이드', s: '두 손가락으로 확대·축소', g: 'drag' }
+    ]
+  };
+
+  /* 화면 배치 — 기본은 위쪽 가운데. 게임마다 HUD·버튼을 피해 조정한다. */
+  var PLACE = {
+    'ninja-parkour': { pos: 'top', help: { side: 'left', left: '10px', top: '8px' } },
+    'street-fighter': { pos: 'top', help: { side: 'left', left: '10px', top: '8px' } },
+    'stickman-arena': { pos: 'top' },
+    'fc-soccer': { pos: 'top', help: { side: 'left', left: '10px', top: '8px' } },
+    'rhythm-tap': { pos: 'top' },
+    'vampire-survivor': { pos: 'top' },
+    'lab-escape': { pos: 'top' },
+    'multi-world': { pos: 'top', helpFallback: true, help: { side: 'right', right: '10px', top: '10px' } },
+    'prism-logic': { pos: 'top', help: { side: 'left', left: '10px', top: '8px' } },
+    'fruit-slice': { pos: 'top', help: { side: 'left', left: '8px', top: '8px' } }
+  };
+
+  var Z_UI = 2147482500;
+  var STYLE_ID = 'pc-style';
+  var ACC = '#5BE3B0';
+
+  function s(v) { return (v === null || v === undefined) ? '' : String(v); }
+
+  function injectStyle(doc) {
+    if (!doc || doc.getElementById(STYLE_ID)) return;
+    var st = doc.createElement('style');
+    st.id = STYLE_ID;
+    st.appendChild(doc.createTextNode([
+      '.pc{position:fixed;left:0;top:0;right:0;bottom:0;z-index:' + Z_UI + ';pointer-events:none;',
+      'font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Samsung One",system-ui,sans-serif;',
+      '-webkit-tap-highlight-color:transparent;line-height:1.3;}',
+      '.pc *{box-sizing:border-box;}',
+      /* ---- 가이드 바 ---- */
+      '.pc-bar{position:absolute;left:50%;top:6px;width:520px;max-width:94%;',
+      'display:flex;align-items:center;gap:7px;padding:7px 7px 8px 8px;border-radius:15px;',
+      'background:linear-gradient(180deg,rgba(20,25,42,0.93),rgba(10,13,24,0.95));',
+      'border:1px solid rgba(255,255,255,0.18);color:#eef4ff;',
+      'box-shadow:0 12px 30px rgba(0,0,0,0.44),inset 0 1px 0 rgba(255,255,255,0.16);',
+      'opacity:0;transform:translateX(-50%) translateY(-10px);',
+      'transition:opacity .2s ease,transform .26s cubic-bezier(.2,.9,.3,1.08),background .2s ease;}',
+      '.pc.pc-on .pc-bar{opacity:1;transform:translateX(-50%) translateY(0);}',
+      '.pc.pc-bot .pc-bar{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));}',
+      '.pc-bar.pc-ok{background:linear-gradient(180deg,rgba(16,58,44,0.95),rgba(8,32,26,0.96));',
+      'border-color:rgba(91,227,176,0.65);}',
+      '.pc-chip{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;',
+      'justify-content:center;font-size:12.5px;font-weight:900;letter-spacing:-0.02em;',
+      'background:rgba(91,227,176,0.20);color:#8bf3c8;border:1px solid rgba(91,227,176,0.34);}',
+      '.pc-bar.pc-ok .pc-chip{background:rgba(91,227,176,0.9);color:#06281f;}',
+      '.pc-mid{flex:1 1 auto;min-width:0;}',
+      '.pc-t{font-size:12.5px;font-weight:900;letter-spacing:-0.02em;color:#f3f8ff;',
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pc-s{margin-top:2px;font-size:10px;font-weight:700;color:#9fb2cd;',
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.pc-btn{flex:0 0 auto;height:28px;padding:0 9px;border:0;border-radius:9px;cursor:pointer;',
+      'background:rgba(91,227,176,0.9);color:#05231a;font-family:inherit;font-size:11.5px;font-weight:900;',
+      'letter-spacing:-0.01em;pointer-events:auto;touch-action:manipulation;}',
+      '.pc-btn:active{transform:translateY(1px);}',
+      '.pc-x{flex:0 0 auto;width:28px;height:28px;padding:0;border:0;border-radius:50%;cursor:pointer;',
+      'background:rgba(255,255,255,0.12);color:#c7d4e8;font-family:inherit;font-size:12px;font-weight:900;',
+      'display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:manipulation;}',
+      '.pc-x:active{background:rgba(255,255,255,0.24);}',
+      '.pc-det{flex:0 0 auto;width:28px;height:28px;padding:0;border:0;border-radius:50%;cursor:pointer;display:none;',
+      'background:rgba(255,255,255,0.10);color:#bcd0ea;font-family:inherit;font-size:12.5px;font-weight:900;',
+      'align-items:center;justify-content:center;pointer-events:auto;touch-action:manipulation;}',
+      '.pc-det:active{background:rgba(255,255,255,0.22);}',
+      '.pc-prog{position:absolute;left:9px;right:9px;bottom:3px;height:2px;border-radius:2px;',
+      'background:rgba(255,255,255,0.14);overflow:hidden;}',
+      '.pc-prog i{display:block;height:100%;width:0;border-radius:2px;background:' + ACC + ';',
+      'transition:width .32s cubic-bezier(.2,.9,.3,1);}',
+      /* ---- 다시 보기 ? ---- */
+      '.pc-help{position:absolute;width:32px;height:32px;padding:0;border:0;border-radius:50%;',
+      'display:none;align-items:center;justify-content:center;cursor:pointer;',
+      'font-family:inherit;font-size:15px;font-weight:900;line-height:1;',
+      'background:rgba(255,255,255,0.92);color:#16233a;border:1px solid rgba(255,255,255,0.55);',
+      'box-shadow:0 4px 14px rgba(8,14,30,0.32),inset 0 1px 0 rgba(255,255,255,0.7);',
+      'pointer-events:auto;touch-action:manipulation;}',
+      '.pc.pc-live .pc-help{display:flex;}',
+      '.pc-help:active{transform:translateY(1px);}',
+      /* ---- 손이 닿아야 하는 곳 표시 ---- */
+      '.pc-glow{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s ease;',
+      'background:radial-gradient(closest-side,rgba(91,227,176,0.30),rgba(91,227,176,0.06) 70%,rgba(91,227,176,0) 100%);}',
+      '.pc.pc-on .pc-glow.pc-show{opacity:1;}',
+      /* ---- 짧은 확인 토스트 ---- */
+      '.pc-toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.8);',
+      'padding:10px 16px;border-radius:14px;font-size:15px;font-weight:900;color:#06281f;',
+      'background:rgba(91,227,176,0.95);box-shadow:0 12px 30px rgba(0,0,0,0.34);',
+      'opacity:0;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;}',
+      '.pc-toast.pc-show{opacity:1;transform:translate(-50%,-50%) scale(1);}',
+      '@media (max-height:480px){.pc-bar{padding:5px 6px 7px 7px;gap:6px;border-radius:13px;}',
+      '.pc-t{font-size:11.5px;}.pc-s{font-size:9.5px;}.pc-chip{width:23px;height:23px;font-size:11px;}',
+      '.pc-btn{height:25px;font-size:10.5px;}.pc-x{width:25px;height:25px;}}',
+      '@media (max-width:360px){.pc-s{display:none;}.pc-t{font-size:11.5px;}}',
+      '@media (prefers-reduced-motion:reduce){.pc-bar,.pc-glow,.pc-toast{transition:none;}}'
+    ].join('')));
+    (doc.head || doc.documentElement).appendChild(st);
+  }
+
+  function nowMs() { return (new Date()).getTime(); }
+
+  function make(cfg) {
+    cfg = cfg || {};
+    var win = cfg.win, doc = cfg.doc;
+    if (!win || !doc || !doc.body) return null;
+    var game = s(cfg.game || 'game');
+    var steps = cfg.steps || [];
+    if (!steps.length) return null;
+
+    injectStyle(doc);
+
+    var wrap = null, bar = null, chipEl = null, tEl = null, sEl = null, procEl = null,
+      nextBtn = null, xBtn = null, detBtn = null, toastEl = null, glowEl = null, helpEl = null;
+    var idx = 0, count = 0, isOpen = false, busy = false, finished = false;
+    var down = false, sx = 0, sy = 0, st = 0, maxd = 0, holdTimer = 0, holdFired = false;
+    var toastTimer = 0, okTimer = 0, advTimer = 0, pollTimer = 0;
+    var hiddenFab = null, destroyed = false;
+    var hasPointer = ('PointerEvent' in win);
+
+    function placeOf() {
+      var p = PLACE[game] || {};
+      return { pos: p.pos || cfg.pos || 'top' };
+    }
+
+    function el(tag, cls, text) {
+      var e = doc.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.appendChild(doc.createTextNode(text));
+      return e;
+    }
+
+    function build() {
+      if (wrap) return;
+      wrap = el('div', 'pc');
+      wrap.setAttribute('data-pc', 'wrap');
+      wrap.setAttribute('data-game', game);
+      if (placeOf().pos === 'bottom') wrap.className = 'pc pc-bot';
+
+      bar = el('div', 'pc-bar');
+      bar.setAttribute('data-pc', 'bar');
+      bar.setAttribute('role', 'status');
+      bar.setAttribute('aria-live', 'polite');
+
+      chipEl = el('div', 'pc-chip', '1');
+      chipEl.setAttribute('data-pc', 'chip');
+      bar.appendChild(chipEl);
+
+      var mid = el('div', 'pc-mid');
+      tEl = el('div', 'pc-t');
+      tEl.setAttribute('data-pc', 'text');
+      sEl = el('div', 'pc-s');
+      mid.appendChild(tEl);
+      mid.appendChild(sEl);
+      bar.appendChild(mid);
+
+      nextBtn = el('button', 'pc-btn', '다음');
+      nextBtn.type = 'button';
+      nextBtn.setAttribute('data-pc', 'next');
+      nextBtn.setAttribute('aria-label', '다음 단계로');
+      nextBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); stepDone(0); }, false);
+      bar.appendChild(nextBtn);
+
+      xBtn = el('button', 'pc-x', '\u2715');
+      xBtn.type = 'button';
+      xBtn.setAttribute('data-pc', 'skip');
+      xBtn.setAttribute('aria-label', '튜토리얼 그만 보기');
+      xBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); finish(); }, false);
+      bar.appendChild(xBtn);
+
+      /* 게임이 원래 갖고 있던 자세한 설명(? 창)을 열어 주는 작은 버튼 — 그런 창이 있을 때만 */
+      detBtn = el('button', 'pc-det', 'i');
+      detBtn.type = 'button';
+      detBtn.setAttribute('data-pc', 'detail');
+      detBtn.setAttribute('aria-label', '자세한 설명 보기');
+      detBtn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var fab = findFab();
+        if (!fab) return;
+        close();
+        try { fab.style.visibility = ''; if (fab.click) fab.click(); } catch (err) { }
+      }, false);
+      bar.appendChild(detBtn);
+      try { bar.insertBefore(detBtn, nextBtn); } catch (e) { }
+
+      procEl = el('div', 'pc-prog');
+      procEl.appendChild(doc.createElement('i'));
+      bar.appendChild(procEl);
+
+      wrap.appendChild(bar);
+
+      glowEl = el('div', 'pc-glow');
+      glowEl.setAttribute('data-pc', 'glow');
+      wrap.appendChild(glowEl);
+
+      toastEl = el('div', 'pc-toast', '좋아요!');
+      toastEl.setAttribute('data-pc', 'toast');
+      wrap.appendChild(toastEl);
+
+      helpEl = el('button', 'pc-help', '?');
+      helpEl.type = 'button';
+      helpEl.setAttribute('data-pc', 'help');
+      helpEl.setAttribute('aria-label', '조작 다시 배우기');
+      helpEl.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        open(true);
+      }, false);
+      wrap.appendChild(helpEl);
+
+      doc.body.appendChild(wrap);
+    }
+
+    /* ------------------------------------------------------------ 그리기 */
+    function step() { return steps[Math.min(idx, steps.length - 1)]; }
+
+    function render() {
+      var st1 = step();
+      if (!st1 || !bar) return;
+      chipEl.textContent = s(idx + 1);
+      tEl.textContent = s(st1.t);
+      sEl.textContent = s(st1.s || (st1.n && st1.n > 1 ? (count + '/' + st1.n + '번 해 보면 넘어가요') : '직접 해 보면 다음으로 넘어가요'));
+      procEl.firstChild.style.width = Math.round((idx / steps.length) * 100) + '%';
+      bar.classList.remove('pc-ok');
+      nextBtn.textContent = idx >= steps.length - 1 ? '완료' : '다음';
+      showGlow(st1.z);
+    }
+
+    function showGlow(z) {
+      if (!glowEl) return;
+      var r = { l: [0, 0, .45, 1], r: [.55, 0, .45, 1], bl: [0, .5, .5, .5], br: [.5, .5, .5, .5],
+        top: [0, 0, 1, .38], bottom: [0, .62, 1, .38] }[z];
+      if (!r) { glowEl.className = 'pc-glow'; return; }
+      glowEl.style.left = (r[0] * 100) + '%';
+      glowEl.style.top = (r[1] * 100) + '%';
+      glowEl.style.width = (r[2] * 100) + '%';
+      glowEl.style.height = (r[3] * 100) + '%';
+      glowEl.className = 'pc-glow pc-show';
+    }
+
+    function toast(txt) {
+      if (!toastEl) return;
+      toastEl.textContent = txt;
+      toastEl.classList.add('pc-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { if (toastEl) toastEl.classList.remove('pc-show'); }, 760);
+    }
+
+    function stepDone(manual) {
+      if (!isOpen || busy) return;
+      busy = true;
+      if (bar) bar.classList.add('pc-ok');
+      if (chipEl) chipEl.textContent = '\u2713';
+      toast(manual ? '다음 단계!' : '좋아요!');
+      idx++;
+      count = 0;
+      clearTimeout(advTimer);
+      advTimer = setTimeout(function () {
+        busy = false;
+        if (!isOpen) return;
+        if (idx >= steps.length) { finish(true); return; }
+        render();
+      }, manual ? 240 : 620);
+    }
+
+    function finish(complete) {
+      if (!isOpen) return;
+      isOpen = false;
+      finished = true;
+      clearTimeout(advTimer);
+      if (wrap) wrap.classList.remove('pc-on');
+      if (bar) bar.classList.remove('pc-ok');
+      setTimeout(hideBar, 240);
+      setListeners(false);
+      if (complete) toast('완벽해! 이제 마음대로 해 봐 🎉');
+      try { if (typeof cfg.onDone === 'function') cfg.onDone(game); } catch (e) { }
+      syncHelp();
+    }
+
+    function hideBar() {
+      if (!bar) return;
+      bar.style.display = 'none';
+    }
+
+    function open(force) {
+      if (destroyed || !wrap) return false;
+      if (isOpen) return true;
+      idx = 0; count = 0; busy = false;
+      bar.style.display = '';
+      wrap.classList.add('pc-on');
+      isOpen = true;
+      finished = false;
+      render();
+      setListeners(true);
+      syncHelp();
+      return true;
+    }
+
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      if (wrap) wrap.classList.remove('pc-on');
+      setTimeout(hideBar, 240);
+      setListeners(false);
+      syncHelp();
+    }
+
+    /* ---------------------------------------------------- 입력 지켜보기 */
+    function inside(t) {
+      if (!t) return false;
+      if (wrap && wrap.contains && wrap.contains(t)) return true;
+      return false;
+    }
+
+    function pt(e) {
+      if (e.changedTouches && e.changedTouches.length) {
+        return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      }
+      if (e.touches && e.touches.length) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      return { x: (e.clientX || 0), y: (e.clientY || 0) };
+    }
+
+    function inZone(z, x, y) {
+      if (!z || z === 'any') return true;
+      var w = win.innerWidth || 400, h = win.innerHeight || 700;
+      if (z === 'l') return x < w * 0.45;
+      if (z === 'r') return x > w * 0.55;
+      if (z === 'bl') return x < w * 0.5 && y > h * 0.5;
+      if (z === 'br') return x > w * 0.5 && y > h * 0.5;
+      if (z === 'top') return y < h * 0.42;
+      if (z === 'bottom') return y > h * 0.56;
+      return true;
+    }
+
+    function hit(kind, x, y) {
+      if (!isOpen || busy) return;
+      var st1 = step();
+      if (!st1) return;
+      var want = st1.g || 'any';
+      if (want !== 'any' && want !== kind && !(want === 'tap' && kind === 'key') &&
+        !(want === 'key' && kind === 'tap')) return;
+      if (kind !== 'key' && !inZone(st1.z, x, y)) return;
+      count++;
+      var need = Math.max(1, st1.n || 1);
+      if (count < need) {
+        if (sEl && sEl.textContent) sEl.textContent = count + '/' + need + '번 해 보면 넘어가요';
+        return;
+      }
+      stepDone(false);
+    }
+
+    function onDown(e) {
+      if (!isOpen || busy) return;
+      if (inside(e.target)) return;
+      var p = pt(e);
+      down = true; sx = p.x; sy = p.y; st = nowMs(); maxd = 0; holdFired = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () {
+        if (!down || holdFired || maxd > 20) return;
+        holdFired = true;
+        hit('hold', sx, sy);
+      }, 380);
+    }
+
+    function onMove(e) {
+      if (!isOpen || !down) return;
+      if (inside(e.target)) return;
+      var p = pt(e);
+      var dx = p.x - sx, dy = p.y - sy;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > maxd) maxd = d;
+      if (maxd > 18) clearTimeout(holdTimer);
+      if (maxd >= 46) hit('drag', p.x, p.y);
+    }
+
+    function onUp(e) {
+      if (!down) return;
+      down = false;
+      clearTimeout(holdTimer);
+      if (!isOpen || busy) return;
+      var p = pt(e);
+      var dx = p.x - sx, dy = p.y - sy;
+      var dt = nowMs() - st;
+      if (maxd >= 46) {
+        if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.4) hit('swipe', p.x, p.y);
+        return;             /* 드래그로 이미 셌다 */
+      }
+      if (maxd < 16 && dt < 900 && !holdFired) hit('tap', p.x, p.y);
+    }
+
+    function onKey(e) {
+      if (!isOpen || busy) return;
+      if (inside(e.target)) return;
+      hit('key', 0, 0);
+    }
+
+    var L = null;
+    function setListeners(on) {
+      if (!L) {
+        L = { d: onDown, m: onMove, u: onUp, c: onUp, k: onKey };
+      }
+      var t = [doc, win];
+      var types = hasPointer
+        ? [['pointerdown', L.d], ['pointermove', L.m], ['pointerup', L.u], ['pointercancel', L.c]]
+        : [['touchstart', L.d], ['touchmove', L.m], ['touchend', L.u], ['touchcancel', L.c],
+           ['mousedown', L.d], ['mousemove', L.m], ['mouseup', L.u]];
+      if (!setListeners.bound) setListeners.bound = {};
+      var key = on ? 'addEventListener' : 'removeEventListener';
+      if (on) {
+        if (setListeners.on) return;
+        setListeners.on = true;
+        /* 캡처 단계에서 듣기만 한다 — 게임 입력을 막지 않는다 */
+        for (var i = 0; i < types.length; i++) {
+          try { win.addEventListener(types[i][0], types[i][1], true); } catch (e) { }
+        }
+        try { win.addEventListener('keydown', L.k, true); } catch (e) { }
+      } else {
+        if (!setListeners.on) return;
+        setListeners.on = false;
+        for (var j = 0; j < types.length; j++) {
+          try { win.removeEventListener(types[j][0], types[j][1], true); } catch (e) { }
+        }
+        try { win.removeEventListener('keydown', L.k, true); } catch (e) { }
+      }
+      return t;
+    }
+
+    /* -------------------------------------------------- `?` 다시 보기 버튼 */
+    var FAB_SEL = ['.tut-fab', '.gguide-help', '#btnHelp', '#homeHelp', '#btn-help', '#tutFab'];
+    var hasFab = false;
+
+    function findFab() {
+      var first = null;
+      for (var i = 0; i < FAB_SEL.length; i++) {
+        var n = null;
+        try { n = doc.querySelector(FAB_SEL[i]); } catch (e) { n = null; }
+        if (!n || n === helpEl) continue;
+        if (!first) first = n;
+        var r = null, disp = '';
+        try { r = n.getBoundingClientRect(); disp = win.getComputedStyle(n).display; } catch (e) { r = null; }
+        if (r && r.width >= 6 && r.height >= 6 && disp !== 'none') return n;
+      }
+      return first;   /* 있기는 한데 지금 숨겨져 있으면 첫 번째 것을 돌려준다 */
+    }
+
+    function fabRect(fab) {
+      if (!fab) return null;
+      var r = null, disp = '';
+      try { r = fab.getBoundingClientRect(); disp = win.getComputedStyle(fab).display; } catch (e) { r = null; }
+      if (!r || r.width < 6 || r.height < 6 || disp === 'none') return null;
+      return r;
+    }
+
+    function setGlyph(txt) {
+      if (helpEl && helpEl.textContent !== txt) helpEl.textContent = txt;
+    }
+
+    function showDetail(on) {
+      if (!detBtn) return;
+      detBtn.style.display = on ? 'flex' : 'none';
+    }
+
+    function syncHelp() {
+      if (!helpEl || destroyed) return;
+      var fab = findFab();
+      var r = fabRect(fab);
+      if (isOpen) {
+        hasFab = !!fab;
+        setGlyph(hasFab ? '?' : '🎓');
+        showDetail(hasFab);
+        helpEl.style.display = 'none';
+        wrap.classList.remove('pc-live');
+        return;
+      }
+      var fallback = !!((PLACE[game] || {}).helpFallback);
+      if (fab && !r && !fallback) {
+        /* 게임이 자기 ? 를 숨긴 화면(플레이 중 등)에서는 우리도 숨긴다 */
+        helpEl.style.display = 'none';
+        wrap.classList.remove('pc-live');
+        return;
+      }
+      if (fab && r) {
+        hasFab = true;
+        setGlyph('?');
+        showDetail(true);
+        try { fab.style.visibility = 'hidden'; } catch (e) { }
+        if (hiddenFab && hiddenFab !== fab) { try { hiddenFab.style.visibility = ''; } catch (e) { } }
+        hiddenFab = fab;
+        helpEl.style.left = (r.left + r.width / 2) + 'px';
+        helpEl.style.top = (r.top + r.height / 2) + 'px';
+        helpEl.style.right = 'auto';
+        helpEl.style.bottom = 'auto';
+        var sz = Math.max(28, Math.round(Math.min(r.width, r.height)));
+        helpEl.style.width = sz + 'px';
+        helpEl.style.height = sz + 'px';
+        helpEl.style.marginLeft = (-sz / 2) + 'px';
+        helpEl.style.marginTop = (-sz / 2) + 'px';
+        helpEl.style.fontSize = Math.round(sz * 0.42) + 'px';
+      } else {
+        /* 게임에 도움말 버튼이 아예 없는 게임 — 우리 ? 를 하나 둔다 */
+        hasFab = false;
+        setGlyph('🎓');
+        showDetail(false);
+        if (hiddenFab) { try { hiddenFab.style.visibility = ''; } catch (e) { } hiddenFab = null; }
+        var hp = (PLACE[game] && PLACE[game].help) || cfg.help || {};
+        var side = hp.side || 'right';
+        var s2 = hp.size || 30;
+        helpEl.style.width = s2 + 'px';
+        helpEl.style.height = s2 + 'px';
+        helpEl.style.fontSize = Math.round(s2 * 0.52) + 'px';
+        helpEl.style.marginLeft = hp.marginLeft === undefined ? '0px' : hp.marginLeft;
+        helpEl.style.marginTop = '0px';
+        helpEl.style.right = side === 'right' ? (hp.right === undefined ? '8px' : hp.right) : 'auto';
+        helpEl.style.left = side === 'left' ? (hp.left === undefined ? '8px' : hp.left) : 'auto';
+        helpEl.style.top = hp.top === undefined ? '8px' : hp.top;
+        helpEl.style.bottom = hp.bottom === undefined ? 'auto' : hp.bottom;
+      }
+      wrap.classList.add('pc-live');
+      helpEl.style.display = 'flex';
+    }
+
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      isOpen = false;
+      setListeners(false);
+      clearTimeout(holdTimer); clearTimeout(toastTimer); clearTimeout(okTimer);
+      clearTimeout(advTimer); clearTimeout(pollTimer);
+      if (hiddenFab) { try { hiddenFab.style.visibility = ''; } catch (e) { } }
+      hiddenFab = null;
+      if (wrap && wrap.parentNode) { try { wrap.parentNode.removeChild(wrap); } catch (e) { } }
+      wrap = null; bar = null;
+      /* 인라인 스타일은 게임 문서에 남겨 둔다 (다시 열 때 재사용) */
+    }
+
+    /* ---------------------------------------------------------------- boot */
+    build();
+    syncHelp();
+    pollTimer = setInterval(function () { if (destroyed) return; syncHelp(); }, 500);
+
+    var api = {
+      game: game,
+      open: open,
+      close: close,
+      destroy: destroy,
+      hideHelp: function () { if (helpEl) helpEl.style.display = 'none'; },
+      state: function () {
+        return { open: isOpen, step: idx + 1, total: steps.length, done: finished, busy: busy };
+      }
+    };
+
+    /* 첫 실행(완료 기록 없음)이면 바로 시작 */
+    if (cfg.force) open(true);
+    else if (!cfg.seen) {
+      setTimeout(function () { if (!destroyed) open(true); }, 420);
+    } else {
+      hideBar();
+    }
+
+    return api;
+  }
+
+  root.PocketCoach = { make: make, steps: STEPS, place: PLACE };
+})(typeof window !== 'undefined' ? window : this);
+
+/* ==========================================================================
    포켓 게임랜드 · portal app
    모든 데이터는 이 기기에만 저장됩니다 (localStorage 우선, 실패 시 메모리).
    ========================================================================== */
@@ -2790,6 +3524,7 @@ window.__GAMES__ = [
     recent: 'pg.recent.v1',
     stats: 'pg.stats.v1',
     reg: 'pg.registry.v1',
+    tut: 'pg.tut.v2',
     safety: 'pg.restore.safety.v1'
   };
   var mem = {};
@@ -2890,6 +3625,7 @@ window.__GAMES__ = [
     fav: [],
     recent: [],
     stats: {},
+    tut: {},
     q: '',
     cat: 'all'
   };
@@ -2904,11 +3640,27 @@ window.__GAMES__ = [
     if (s && typeof s === 'object' && !(s instanceof Array)) {
       Object.keys(s).forEach(function (k) { if (BY_ID[k] && isFinite(s[k])) state.stats[k] = +s[k]; });
     }
+    var t = readJSON(K.tut, {});
+    if (t && typeof t === 'object' && !(t instanceof Array)) {
+      Object.keys(t).forEach(function (k) { if (BY_ID[k] && t[k]) state.tut[k] = 2; });
+    } else if (t && typeof t === 'string') {
+      /* 아주 오래된 형식(문자열 하나)도 살려 둔다 */
+      if (BY_ID[t]) state.tut[t] = 2;
+    }
   })();
   var isFav = function (id) { return state.fav.indexOf(id) >= 0; };
   function saveFav() { lsSet(K.fav, JSON.stringify(state.fav)); }
   function saveRecent() { lsSet(K.recent, JSON.stringify(state.recent)); }
   function saveStats() { lsSet(K.stats, JSON.stringify(state.stats)); }
+  function saveTut() { lsSet(K.tut, JSON.stringify(state.tut)); }
+  function tutSeen(id) { return !!(id && state.tut[id]); }
+  function tutMark(id) {
+    if (!id || !BY_ID[id] || state.tut[id]) return false;
+    state.tut[id] = 2;
+    try { saveTut(); } catch (e) { }
+    if (account) { try { cloudPush(account.id, captureSnapshot()); } catch (e) { } }
+    return true;
+  }
 
   /* ============================================================== accounts
      이 기기 안에서만 쓰는 로컬 계정.
@@ -3481,10 +4233,11 @@ window.__GAMES__ = [
       v: 1, at: Date.now(),
       fav: favList.slice(), recent: recList,
       stats: cloneObj(stMap), games: cloneObj(registry.games),
+      tut: cloneObj(state.tut),
       me: account ? { profile: profOf(account), aliases: cloneObj(aliasesOf(account)) } : null
     };
   }
-  function emptySnapshot() { return { v: 1, at: Date.now(), fav: [], recent: [], stats: {}, games: {}, me: null }; }
+  function emptySnapshot() { return { v: 1, at: Date.now(), fav: [], recent: [], stats: {}, games: {}, tut: {}, me: null }; }
   function snapKey(uid) { return uid ? 'pg.snap.' + uid + '.v1' : AK.guest; }
   function readSnapshot(uid) { return readJSON(snapKey(uid), null); }
   function writeSnapshot(uid, snap) {
@@ -3680,7 +4433,11 @@ window.__GAMES__ = [
     state.stats = {};
     var ss = snap.stats || {};
     Object.keys(ss).forEach(function (k) { if (BY_ID[k] && isFinite(ss[k])) state.stats[k] = +ss[k]; });
-    saveFav(); saveRecent(); saveStats();
+    state.tut = {};
+    var stt = snap.tut || {};
+    if (typeof stt === 'string') { if (BY_ID[stt]) state.tut[stt] = 2; }
+    else Object.keys(stt).forEach(function (k) { if (BY_ID[k] && stt[k]) state.tut[k] = 2; });
+    saveFav(); saveRecent(); saveStats(); saveTut();
     wipeGameIDB();
     setTimeout(wipeGameIDB, 700);
     syncAfterSwitch();
@@ -5473,9 +6230,36 @@ window.__GAMES__ = [
     try { history.pushState({ pg: id }, ''); pushed = true; } catch (e) { pushed = false; }
     setTimeout(function () { try { $('#backBtn').focus({ preventScroll: true }); } catch (e) { } }, 60);
   }
+  /* ------------------------------------------- 인터랙티브 튜토리얼 (게임 안)
+     게임을 처음 열면 게임 화면 안에 얇은 가이드 바가 뜨고, 각 단계는
+     실제로 그 조작(탭·드래그·길게·키)을 해 보면 넘어간다.
+     완료·건너뛰기는 pg.tut.v2 + 계정 스냅샷(cloud_saves)에 남는다. */
+  var coach = null;
+  function startCoach(g, frame) {
+    stopCoach();
+    if (!window.PocketCoach || !frame) return;
+    var win = null, doc = null;
+    try { win = frame.contentWindow; doc = frame.contentDocument; } catch (e) { return; }
+    if (!win || !doc || !doc.body) return;
+    var steps = (window.PocketCoach.steps || {})[g.id];
+    if (!steps || !steps.length) return;
+    try {
+      coach = window.PocketCoach.make({
+        win: win, doc: doc, game: g.id, steps: steps,
+        seen: tutSeen(g.id),
+        onDone: function (gid) { tutMark(gid); }
+      });
+    } catch (e) { coach = null; }
+  }
+  function stopCoach() {
+    if (!coach) return;
+    try { coach.destroy(); } catch (e) { }
+    coach = null;
+  }
   function mount(g) {
     stage.innerHTML = '';
     stage.classList.remove('ready');
+    stopCoach();
     var loader = el('div', 'loader', '<div class="loader-in"><div class="spin"></div><span>' + g.name + ' 준비 중…</span></div>');
     stage.appendChild(loader);
     var f = document.createElement('iframe');
@@ -5496,6 +6280,7 @@ window.__GAMES__ = [
     f.style.border = '0';
     f.addEventListener('load', function () {
       stage.classList.add('ready');
+      startCoach(g, f);
       setTimeout(function () { collect(g.id); }, 350);
       setTimeout(function () { collect(g.id); }, 1600);
     });
@@ -5518,6 +6303,7 @@ window.__GAMES__ = [
   function teardownFrame(frame) {
     var f = frame || (current && current.frame);
     if (!f) return;
+    stopCoach();
     try { f.srcdoc = ''; } catch (e) { }
     try { if (f.parentNode) f.parentNode.removeChild(f); } catch (e) { }
   }
@@ -5790,7 +6576,8 @@ window.__GAMES__ = [
       games: registry.games,
       favorites: state.fav,
       recent: state.recent,
-      stats: state.stats
+      stats: state.stats,
+      tutorials: state.tut
     };
     data.check = checksum(JSON.stringify(data));
     return data;
@@ -5883,6 +6670,10 @@ window.__GAMES__ = [
     if (data.stats && typeof data.stats === 'object') {
       Object.keys(data.stats).forEach(function (k) { if (BY_ID[k] && isFinite(data.stats[k])) state.stats[k] = +data.stats[k]; });
       saveStats();
+    }
+    if (data.tutorials && typeof data.tutorials === 'object') {
+      Object.keys(data.tutorials).forEach(function (k) { if (BY_ID[k]) state.tut[k] = 2; });
+      saveTut();
     }
     persistRegistry();
     pendingRestore = null;
@@ -6253,6 +7044,16 @@ window.__GAMES__ = [
     collectAll: collectAll,
     registry: function () { return registry; },
     storageOK: function () { return storageOK; },
+    /* 인터랙티브 튜토리얼 (테스트·디버그용) */
+    tut: function () { return cloneObj(state.tut); },
+    tutSeen: tutSeen,
+    tutMark: tutMark,
+    tutReset: function (id) {
+      if (id) delete state.tut[id]; else state.tut = {};
+      saveTut();
+    },
+    coach: function () { return coach ? coach.state() : null; },
+    coachOpen: function () { return coach ? coach.open(true) : false; },
     /* 계정 (테스트·디버그용) — 모두 이 기기 안에서만 동작한다 */
     account: function () { return account ? { id: account.id, nick: account.nick, created: account.created, cloud: !!account.cloud, sb: account.sb || null } : null; },
     accounts: function () { return accounts.users.map(function (u) { return { id: u.id, nick: u.nick, created: u.created, lastLogin: u.lastLogin }; }); },
