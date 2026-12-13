@@ -3947,24 +3947,28 @@ window.__GAMES__ = [
     var gid = TUTS.gid, g = BY_ID[gid], removed = 0, k;
     TUTS.on = false;
     if (!g) return 0;
+    /* 멀티월드는 실시간 로그인·방 상태를 쓰므로 세이브를 되돌리지 않는다 */
+    var keep = (gid === 'multi-world');
     var snap = TUTS.keys || {};
     var cur = gameKeysOf(g);
-    for (k in cur) {
-      if (Object.prototype.hasOwnProperty.call(snap, k)) continue;
-      try { localStorage.removeItem(k); removed++; } catch (e) { }
-    }
-    for (k in snap) {
-      if (typeof snap[k] !== 'string') continue;
-      try { localStorage.setItem(k, snap[k]); } catch (e) { }
-    }
-    if (TUTS.reg) registry.games[gid] = TUTS.reg;
-    else delete registry.games[gid];
-    if (TUTS.bridge) {
-      gsaveMem[gid] = TUTS.bridge;
-      lsSet(gsaveKey(gid), JSON.stringify(TUTS.bridge));
-    } else {
-      gsaveMem[gid] = null;
-      try { localStorage.removeItem(gsaveKey(gid)); } catch (e) { }
+    if (!keep) {
+      for (k in cur) {
+        if (Object.prototype.hasOwnProperty.call(snap, k)) continue;
+        try { localStorage.removeItem(k); removed++; } catch (e) { }
+      }
+      for (k in snap) {
+        if (typeof snap[k] !== 'string') continue;
+        try { localStorage.setItem(k, snap[k]); } catch (e) { }
+      }
+      if (TUTS.reg) registry.games[gid] = TUTS.reg;
+      else delete registry.games[gid];
+      if (TUTS.bridge) {
+        gsaveMem[gid] = TUTS.bridge;
+        lsSet(gsaveKey(gid), JSON.stringify(TUTS.bridge));
+      } else {
+        gsaveMem[gid] = null;
+        try { localStorage.removeItem(gsaveKey(gid)); } catch (e) { }
+      }
     }
     TUTS.keys = null; TUTS.reg = null; TUTS.bridge = null;
     schedulePersist();
@@ -6715,11 +6719,13 @@ window.__GAMES__ = [
     view.classList.add('closing');
     var frameEl = rec.frame;
     setTimeout(function () {
+      if (current) return;                   /* 이미 다른 게임이 올라왔으면 그 화면은 그대로 둔다 */
       teardownFrame(frameEl);
       stage.classList.remove('ready');
       setTimeout(function () { if (!current) stage.innerHTML = ''; }, 40);
     }, 210);
     setTimeout(function () {
+      if (current) return;                   /* 그 사이 다른 게임을 열었으면 그 화면을 건드리지 않는다 */
       view.classList.remove('show', 'open', 'closing');
       view.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
