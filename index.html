@@ -2738,172 +2738,194 @@ window.__GAMES__ = [
    단계별로 배우는 인터랙티브 튜토리얼 (포털 28종)
    --------------------------------------------------------------------------
    · 게임을 가리는 모달이 아니라 화면 위에 얇게 떠 있는 가이드 바.
-   · 각 단계는 "실제로 그 조작을 해 보면" 다음으로 넘어간다
-     (탭 / 드래그 / 길게 누르기 / 키 입력, 조이스틱·버튼 위치 존 지원).
-     손으로 하기 어려운 사람을 위해 [다음]·[✕ 건너뛰기] 버튼도 늘 있다.
+   · 각 단계는 "그 단계가 가리키는 실제 대상"을 정확히 조작해야 넘어간다.
+     - tap  : 목표 영역 안에서 짧고 정확한 탭 (움직임 12px 이하, 500ms 이하)
+     - hold : 목표 영역 안에서 650ms 이상 누르고 있기
+     - drag : 목표 영역에서 시작해 80px 이상 끌기 (방향 지정 가능)
+     - swipe: 목표 영역에서 시작해 120px 이상 빠르게 긋기
+     빈 배경·관련 없는 곳을 눌러도 넘어가지 않고 "여기를 눌러 봐" 힌트만 뜬다.
+     넘어가고 싶으면 상단 바의 [다음]·[✕]를 쓴다.
    · 한 번 끝내거나 건너뛰면 포털이 기억한다(로컬 + cloud_saves 스냅샷).
    · `?` 를 누르면 언제든 다시 볼 수 있다.
+   · 튜토리얼이 켜져 있는 동안 포털은 목숨 무한·기록 미반영 상태로 게임을 연다.
    · 게임 iframe(srcdoc, 같은 오리진) 안에 UI를 만들고 입력을 지켜본다.
    외부 요청 0회, ES5.
 
-   PocketCoach.make({ win, doc, game, title, accent, steps, help, pos, onDone })
+   PocketCoach.make({ win, doc, game, title, steps, help, pos, onStart, onEnd, onDone })
      -> { open, close, destroy, hideHelp, state }
    ========================================================================== */
 (function (root) {
   'use strict';
 
   /* ------------------------------------------------------------ 단계 내용
-     g : tap | drag | swipe | hold | key | any   (해 보면 넘어가는 조작)
-     z : any | l | r | bl | br | top | bottom    (화면에서 손이 닿아야 하는 곳)
-     n : 같은 조작을 몇 번 해야 하는지 (기본 1)
-     t : 본문 한 줄 / s : 보조 설명 */
+     g   : tap | drag | swipe | hold | key   (해 봐야 넘어가는 조작)
+     hit : [[x, y, w, h], …] 화면 비율 목표 영역. 손이 닿아야 하는 실제 자리.
+     dir : drag/swipe 방향  'x' | 'y' | 'left' | 'right' | 'up' | 'down'
+     min : drag/swipe 최소 이동 거리(px)   hold : 눌러야 하는 시간(ms)
+     n   : 같은 조작을 몇 번 해야 하는지 (기본 1)
+     t   : 본문 한 줄 / s : 보조 설명 */
   var STEPS = {
     /* ---------------------------------------------------------- 퍼즐·전략 */
     'prism-logic': [
-      { t: '스테이지를 골라 들어가 봐', s: '챕터를 넘겨 별을 모으면 다음 장이 열려', g: 'tap' },
-      { t: '기물을 탭하면 90°씩 돌아가', s: '거울로 빛을 꺾어 수신기까지 보내', g: 'tap' },
-      { t: '보관함 기물은 슬롯으로 끌어다 놓아', s: '빛이 수신기에 닿으면 클리어!', g: 'drag' }
+      { t: '챕터 카드를 눌러 스테이지로 들어가 봐', s: '별을 모으면 다음 장이 열려', g: 'tap', hit: [[0.05, 0.49, 0.90, 0.16], [0.05, 0.73, 0.90, 0.08]] },
+      { t: '기물을 탭하면 90°씩 돌아가', s: '거울로 빛을 꺾어 수신기까지 보내', g: 'tap', hit: [[0.05, 0.15, 0.90, 0.72]] },
+      { t: '보관함 기물은 슬롯으로 끌어다 놓아', s: '빛이 수신기에 닿으면 클리어!', g: 'drag', min: 70, hit: [[0.05, 0.15, 0.90, 0.72]] }
     ],
     'cat-war': [
-      { t: '아래 고양이 칸을 탭해 출격!', s: '칸마다 쿨타임이 있어', g: 'tap', z: 'bottom' },
-      { t: '지갑을 눌러 돈을 늘려', s: '돈이 있어야 비싼 고양이를 뽑아', g: 'tap', z: 'bottom' },
-      { t: '대포 게이지가 차면 발사!', s: '적 성을 부수면 승리야', g: 'tap', z: 'bottom' }
+      { t: '오른쪽 [출격!]을 눌러 전투를 시작해', s: '스테이지를 고른 뒤 출격!', g: 'tap', hit: [[0.52, 0.835, 0.44, 0.11]] },
+      { t: '아래 고양이 칸을 탭해 출격!', s: '칸마다 쿨타임이 있어', g: 'tap', hit: [[0.0, 0.865, 1.0, 0.135]] },
+      { t: '노란 지갑을 눌러 돈을 늘려', s: '돈이 있어야 비싼 고양이를 뽑아', g: 'tap', hit: [[0.24, 0.79, 0.27, 0.07]] },
+      { t: '대포 게이지가 차면 발사!', s: '적 성을 부수면 승리야', g: 'tap', hit: [[0.52, 0.79, 0.46, 0.07]] }
     ],
     'watermelon-merge': [
-      { t: '화면을 누르고 좌우로 끌어 봐', s: '다음 과일이 손가락을 따라와', g: 'drag' },
-      { t: '손을 떼면 과일이 떨어져', s: '같은 과일끼리 닿으면 합쳐져!', g: 'tap' },
-      { t: '계속 합쳐서 수박을 만들어 봐', s: '수박 두 개가 만나면 크게 터져', g: 'tap' }
+      { t: '아래 [게임 시작]을 눌러', s: '같은 과일끼리 붙으면 합쳐져', g: 'tap', hit: [[0.05, 0.745, 0.90, 0.07]] },
+      { t: '화면을 누르고 좌우로 끌어 봐', s: '다음 과일이 손가락을 따라와', g: 'drag', dir: 'x', min: 70, hit: [[0.03, 0.17, 0.94, 0.62]] },
+      { t: '손을 떼면 과일이 떨어져', s: '같은 과일끼리 닿으면 합쳐져!', g: 'tap', hit: [[0.03, 0.17, 0.94, 0.62]] },
+      { t: '계속 합쳐서 수박을 만들어 봐', s: '수박 두 개가 만나면 크게 터져', g: 'tap', n: 2, hit: [[0.03, 0.17, 0.94, 0.62]] }
     ],
     'neon-2048': [
-      { t: '화면을 위·아래·좌·우로 밀어 봐', s: '타일이 밀리는 방향으로 미끄러져', g: 'drag' },
-      { t: '같은 숫자가 만나면 하나로 합쳐져', s: '한 번에 여러 번 합치면 콤보 점수!', g: 'drag' },
-      { t: '2048 타일까지 합쳐 봐', s: '보드가 꽉 차면 끝이야', g: 'drag' }
+      { t: '아래 [새 게임 시작]을 눌러', s: '같은 숫자를 합쳐 2048까지', g: 'tap', hit: [[0.05, 0.585, 0.90, 0.065]] },
+      { t: '화면을 위·아래·좌·우로 밀어 봐', s: '타일이 밀리는 방향으로 미끄러져', g: 'drag', min: 80, hit: [[0.05, 0.14, 0.90, 0.55]] },
+      { t: '같은 숫자가 만나면 하나로 합쳐져', s: '한 번에 여러 번 합치면 콤보 점수!', g: 'drag', min: 80, hit: [[0.05, 0.14, 0.90, 0.55]] },
+      { t: '2048 타일까지 합쳐 봐', s: '보드가 꽉 차면 끝이야', g: 'drag', min: 80, hit: [[0.05, 0.14, 0.90, 0.55]] }
     ],
     'minesweeper-pro': [
-      { t: '칸을 탭해서 열어 봐', s: '처음 여는 칸은 항상 안전해', g: 'tap' },
-      { t: '숫자는 주변 8칸의 지뢰 수야', s: '숫자를 읽고 안전한 칸만 열어', g: 'tap' },
-      { t: '지뢰는 길게 눌러 깃발을 꽂아', s: '깃발로 지뢰를 표시해 두면 편해', g: 'hold' }
+      { t: '아래 [초급 시작]을 눌러 판을 열자', s: '8×8 · 지뢰 10개', g: 'tap', hit: [[0.03, 0.625, 0.94, 0.08]] },
+      { t: '칸을 탭해서 열어 봐', s: '처음 여는 칸은 항상 안전해', g: 'tap', hit: [[0.04, 0.10, 0.92, 0.74]] },
+      { t: '숫자는 주변 8칸의 지뢰 수야', s: '숫자를 읽고 안전한 칸만 열어', g: 'tap', hit: [[0.04, 0.10, 0.92, 0.74]] },
+      { t: '지뢰는 길게 눌러 깃발을 꽂아', s: '깃발로 지뢰를 표시해 두면 편해', g: 'hold', hold: 600, hit: [[0.04, 0.10, 0.92, 0.74]] }
     ],
     'card-dungeon': [
-      { t: '지도에서 방을 골라 들어가 봐', s: '전투·정예·휴식·상점 중에 선택', g: 'tap' },
-      { t: '카드를 탭하면 발동!', s: '마나가 모자라면 카드가 흐려져', g: 'tap' },
-      { t: '턴 종료를 누르면 적이 행동해', s: '방어도는 내 턴이 시작될 때 0이 돼', g: 'tap', z: 'bottom' }
+      { t: '아래 [새 원정]을 눌러 던전에 들어가', s: '죽으면 처음부터 · 카드로 성장', g: 'tap', hit: [[0.03, 0.735, 0.94, 0.075]] },
+      { t: '지도에서 방을 골라 들어가 봐', s: '전투·정예·휴식·상점 중에 선택', g: 'tap', hit: [[0.05, 0.15, 0.90, 0.62]] },
+      { t: '카드를 탭하면 발동!', s: '마나가 모자라면 카드가 흐려져', g: 'tap', hit: [[0.02, 0.62, 0.96, 0.32]] },
+      { t: '턴 종료를 누르면 적이 행동해', s: '방어도는 내 턴이 시작될 때 0이 돼', g: 'tap', hit: [[0.52, 0.78, 0.46, 0.20]] }
     ],
     /* ---------------------------------------------------------- 아케이드·액션 */
     'catapult-crash': [
-      { t: '스테이지를 골라 시작해 봐', s: '목표 파괴율을 넘기면 클리어', g: 'tap' },
-      { t: '화면을 뒤로 당겨 조준하고 놓아', s: '점선 궤적과 파워 게이지를 봐', g: 'drag' },
-      { t: '날아가는 탄환을 탭하면 특수 능력!', s: '철구 급강하·블랙홀 등이 터져', g: 'tap' }
+      { t: '위쪽 [플레이]로 첫 스테이지를 시작해', s: '목표 파괴율을 넘기면 클리어', g: 'tap', hit: [[0.02, 0.19, 0.96, 0.07]] },
+      { t: '화면을 뒤로 당겨 조준하고 놓아', s: '점선 궤적과 파워 게이지를 봐', g: 'drag', min: 80, hit: [[0.0, 0.10, 1.0, 0.86]] },
+      { t: '날아가는 탄환을 탭하면 특수 능력!', s: '철구 급강하·블랙홀 등이 터져', g: 'tap', hit: [[0.0, 0.10, 1.0, 0.86]] }
     ],
     'ninja-parkour': [
-      { t: '스테이지를 골라 출발!', s: '가로로 들면 더 넓게 보여', g: 'tap' },
-      { t: '점프 버튼을 눌러 봐', s: '공중에서 한 번 더 = 2단 점프', g: 'tap', z: 'br' },
-      { t: '슬로우 베기 버튼을 길게 눌러', s: '시간이 느려지고 떼면 연쇄 참격!', g: 'hold', z: 'br' },
-      { t: '화면 왼쪽을 좌우로 밀어 속도를 조절해', s: '가시와 톱을 피해 끝까지 달려', g: 'drag', z: 'l' }
+      { t: '[질주 시작]으로 스테이지를 골라', s: '가로로 들면 더 넓게 보여', g: 'tap', hit: [[0.02, 0.44, 0.52, 0.14], [0.02, 0.30, 0.96, 0.35]] },
+      { t: '오른쪽 점프 버튼을 눌러 봐', s: '공중에서 한 번 더 = 2단 점프', g: 'tap', hit: [[0.52, 0.52, 0.48, 0.48]] },
+      { t: '슬로우 베기 버튼을 길게 눌러', s: '시간이 느려지고 떼면 연쇄 참격!', g: 'hold', hold: 650, hit: [[0.52, 0.52, 0.48, 0.48]] },
+      { t: '화면 왼쪽을 좌우로 밀어 속도를 조절해', s: '가시와 톱을 피해 끝까지 달려', g: 'drag', dir: 'x', min: 70, hit: [[0.0, 0.30, 0.50, 0.66]] }
     ],
     'street-fighter': [
-      { t: '파이터를 고르고 대전을 시작해', s: '2선승제야', g: 'tap' },
-      { t: '왼쪽 조이스틱을 밀어 이동해', s: '위로 점프, 아래로 앉기', g: 'drag', z: 'l' },
-      { t: '펀치·킥 버튼으로 공격해 봐', s: '뒤로 걸으면 자동 가드', g: 'tap', z: 'r' },
-      { t: '특수 버튼 = 장풍·대공기·돌진기', s: '히트를 넣어 게이지를 모아 슈퍼까지!', g: 'tap', z: 'r' }
+      { t: '파이터를 고르고 대전을 시작해', s: '캐릭터를 탭하고 [파이터 결정]', g: 'tap', hit: [[0.20, 0.14, 0.53, 0.72]] },
+      { t: '왼쪽 조이스틱을 밀어 이동해', s: '위로 점프, 아래로 앉기', g: 'drag', min: 60, hit: [[0.0, 0.35, 0.45, 0.63]] },
+      { t: '오른쪽 펀치·킥 버튼으로 공격해 봐', s: '뒤로 걸으면 자동 가드', g: 'tap', hit: [[0.55, 0.35, 0.45, 0.63]] },
+      { t: '특수 버튼 = 장풍·대공기·돌진기', s: '히트를 넣어 게이지를 모아 슈퍼까지!', g: 'tap', hit: [[0.55, 0.35, 0.45, 0.63]] }
     ],
     'fruit-slice': [
-      { t: '화면을 그어 과일을 베어 봐', s: '한 번의 스와이프로 여러 개를 베면 콤보!', g: 'drag' },
-      { t: '폭탄은 베면 안 돼!', s: '과일 사이에 섞여 나와', g: 'swipe' },
-      { t: '코인을 모아 블레이드를 해금해 봐', s: '3콤보마다 보너스 점수와 코인', g: 'drag' }
+      { t: '아래 [게임 시작]을 눌러', s: '하트가 3개야 · 폭탄은 미라', g: 'tap', hit: [[0.05, 0.755, 0.90, 0.07]] },
+      { t: '화면을 그어 과일을 베어 봐', s: '한 번의 스와이프로 여러 개를 베면 콤보!', g: 'drag', min: 90, hit: [[0.03, 0.14, 0.94, 0.62]] },
+      { t: '폭탄은 베면 안 돼!', s: '과일 사이에 섞여 나와', g: 'swipe', min: 120, hit: [[0.03, 0.14, 0.94, 0.62]] },
+      { t: '코인을 모아 블레이드를 해금해 봐', s: '3콤보마다 보너스 점수와 코인', g: 'drag', min: 90, hit: [[0.03, 0.14, 0.94, 0.62]] }
     ],
     'brick-breaker': [
-      { t: '화면을 좌우로 드래그해 패들을 움직여', s: '패들이 손가락을 따라와', g: 'drag' },
-      { t: '공이 붙어 있으면 톡 눌러 발사!', s: '벽돌을 다 부수면 클리어', g: 'tap' },
-      { t: '떨어지는 캡슐을 패들로 받아', s: '멀티볼·파이어볼·레이저 파워업!', g: 'drag' }
+      { t: '아래 [게임 시작]을 눌러', s: '스테이지 모드로 시작해', g: 'tap', hit: [[0.04, 0.695, 0.92, 0.07]] },
+      { t: '화면을 좌우로 드래그해 패들을 움직여', s: '패들이 손가락을 따라와', g: 'drag', dir: 'x', min: 70, hit: [[0.0, 0.28, 1.0, 0.62]] },
+      { t: '공이 붙어 있으면 톡 눌러 발사!', s: '벽돌을 다 부수면 클리어', g: 'tap', hit: [[0.0, 0.28, 1.0, 0.62]] },
+      { t: '떨어지는 캡슐을 패들로 받아', s: '멀티볼·파이어볼·레이저 파워업!', g: 'drag', dir: 'x', min: 70, hit: [[0.0, 0.28, 1.0, 0.62]] }
     ],
     'jelly-stack': [
-      { t: '화면을 탭하면 젤리가 떨어져', s: '아래 젤리와 겹치는 만큼 판정이 갈려', g: 'tap' },
-      { t: '가운데에 맞추면 PERFECT!', s: '5연속이면 젤리 폭이 넓어져', g: 'tap' },
-      { t: '슬로우모션 버튼으로 타이밍을 잡아', s: '판당 2회, 느리게 만들어 줘', g: 'tap' }
+      { t: '아래 [게임 시작]을 눌러', s: '가운데에 맞추면 PERFECT!', g: 'tap', hit: [[0.05, 0.765, 0.90, 0.065]] },
+      { t: '화면을 탭하면 젤리가 떨어져', s: '아래 젤리와 겹치는 만큼 판정이 갈려', g: 'tap', hit: [[0.03, 0.15, 0.94, 0.62]] },
+      { t: '가운데에 맞추면 PERFECT!', s: '5연속이면 젤리 폭이 넓어져', g: 'tap', n: 2, hit: [[0.03, 0.15, 0.94, 0.62]] },
+      { t: '슬로우모션 버튼으로 타이밍을 잡아', s: '판당 2회, 느리게 만들어 줘', g: 'tap', hit: [[0.0, 0.55, 0.32, 0.34]] }
     ],
     'vampire-survivor': [
-      { t: '화면을 드래그해 이동해 봐', s: '몬스터 무리에 갇히지 마', g: 'drag' },
-      { t: '무기는 알아서 나가! 경험치 보석을 주워', s: '빨간 보석이 곧 성장이야', g: 'drag' },
-      { t: '레벨업하면 카드 3장 중 하나를 골라', s: '무기를 8레벨까지 올리면 진화!', g: 'tap' }
+      { t: '아래 [게임 시작]을 눌러', s: '15분 살아남으면 보스가 와', g: 'tap', hit: [[0.04, 0.705, 0.92, 0.075]] },
+      { t: '화면을 드래그해 이동해 봐', s: '몬스터 무리에 갇히지 마', g: 'drag', min: 70, hit: [[0.03, 0.10, 0.94, 0.72]] },
+      { t: '경험치 보석을 주워 레벨업!', s: '빨간 보석이 곧 성장이야', g: 'drag', min: 70, hit: [[0.03, 0.10, 0.94, 0.72]] },
+      { t: '레벨업하면 카드 3장 중 하나를 골라', s: '무기를 8레벨까지 올리면 진화!', g: 'tap', hit: [[0.08, 0.30, 0.84, 0.42]] }
     ],
     'rhythm-tap': [
-      { t: '난이도를 고르고 시작해 봐', s: '쉬움·보통·어려움, 노트 속도도 조절', g: 'tap' },
-      { t: '타일이 판정선에 닿을 때 그 레인을 탭!', s: 'PERFECT는 ±45ms', g: 'tap' },
-      { t: '긴 타일은 꼬리까지 누르고 있어', s: '일찍 떼면 콤보가 끊겨', g: 'hold' }
+      { t: '아래 [난이도]에서 쉬움·보통을 골라', s: '노트 속도도 조절할 수 있어', g: 'tap', hit: [[0.03, 0.79, 0.70, 0.075]] },
+      { t: '타일이 판정선에 닿을 때 그 레인을 탭!', s: 'PERFECT는 ±45ms', g: 'tap', hit: [[0.0, 0.55, 1.0, 0.42]] },
+      { t: '긴 타일은 꼬리까지 누르고 있어', s: '일찍 떼면 콤보가 끊겨', g: 'hold', hold: 650, hit: [[0.0, 0.55, 1.0, 0.42]] }
     ],
     'geometry-dash': [
-      { t: '탭하면 점프! 가시를 넘어 봐', s: '점프 한 번은 정확히 1비트', g: 'tap' },
-      { t: '누르고 있으면 착지할 때마다 자동 점프', s: '구간마다 리듬이 달라져', g: 'hold' },
-      { t: '노란 패드는 자동 점프, 링은 공중에서 한 번 더!', s: '코스 100%면 클리어', g: 'tap' }
+      { t: '가운데 [플레이]로 스테이지를 시작해', s: '코스 100%면 클리어', g: 'tap', hit: [[0.25, 0.40, 0.50, 0.50]] },
+      { t: '탭하면 점프! 가시를 넘어 봐', s: '점프 한 번은 정확히 1비트', g: 'tap', n: 2, hit: [[0.03, 0.14, 0.94, 0.78]] },
+      { t: '누르고 있으면 착지할 때마다 자동 점프', s: '구간마다 리듬이 달라져', g: 'hold', hold: 650, hit: [[0.03, 0.14, 0.94, 0.78]] },
+      { t: '노란 패드는 자동 점프, 링은 공중에서 한 번 더!', s: '가시에 닿아도 튜토리얼에선 안 죽어', g: 'tap', hit: [[0.03, 0.14, 0.94, 0.78]] }
     ],
     'neon-tetris': [
-      { t: '좌우로 밀어 블록을 옮겨 봐', s: '한 칸씩 움직여', g: 'drag' },
-      { t: '아래로 밀면 빠르게 내려가', s: '더 세게 밀면 하드드롭', g: 'drag' },
-      { t: '한 줄을 가득 채우면 지워져!', s: '여러 줄을 한 번에 지우면 보너스', g: 'tap' }
+      { t: '아래 [마라톤 시작]을 눌러', s: '블록을 쌓아 라인을 지워', g: 'tap', hit: [[0.04, 0.545, 0.92, 0.075]] },
+      { t: '좌우로 밀어 블록을 옮겨 봐', s: '한 칸씩 움직여', g: 'drag', dir: 'x', min: 60, hit: [[0.10, 0.12, 0.80, 0.62]] },
+      { t: '아래로 밀면 빠르게 내려가', s: '더 세게 밀면 하드드롭', g: 'drag', dir: 'down', min: 70, hit: [[0.10, 0.12, 0.80, 0.62]] },
+      { t: '한 줄을 가득 채우면 지워져!', s: '여러 줄을 한 번에 지우면 보너스', g: 'drag', dir: 'x', min: 60, hit: [[0.10, 0.12, 0.80, 0.62]] }
     ],
     'stickman-arena': [
-      { t: '왼쪽 조이스틱을 밀어 이동해', s: '용암에 빠지면 끝이야', g: 'drag', z: 'l' },
-      { t: '공격 버튼으로 360° 스윙!', s: '누른 채 돌리면 크게 휘둘러', g: 'tap', z: 'r' },
-      { t: '밀치고 던져서 끝까지 살아남아', s: '래그돌 물리로 튕겨 나가', g: 'drag' }
+      { t: '오른쪽 [플레이]를 눌러 아레나로', s: '용암에 빠지면 끝이야', g: 'tap', hit: [[0.55, 0.30, 0.45, 0.60]] },
+      { t: '왼쪽 조이스틱을 밀어 이동해', s: '용암에 빠지면 끝이야', g: 'drag', min: 60, hit: [[0.0, 0.32, 0.48, 0.64]] },
+      { t: '공격 버튼으로 360° 스윙!', s: '누른 채 돌리면 크게 휘둘러', g: 'tap', hit: [[0.50, 0.32, 0.50, 0.64]] },
+      { t: '밀치고 던져서 끝까지 살아남아', s: '래그돌 물리로 튕겨 나가', g: 'drag', min: 70, hit: [[0.0, 0.25, 1.0, 0.72]] }
     ],
     'fishing-legend': [
-      { t: '바늘이 초록 한가운데일 때 탭해 캐스팅!', s: 'PERFECT는 더 멀리 날아가', g: 'tap' },
-      { t: '찌가 쑥 내려가면 바로 탭!', s: '0.98초 안에 반응해야 해', g: 'tap' },
-      { t: '화면을 누르고 있어 릴을 감아', s: '초록 밴드를 유지하며 텐션을 채워', g: 'hold' }
+      { t: '아래 [낚시 시작]을 눌러', s: '바늘이 초록 한가운데일 때 탭!', g: 'tap', hit: [[0.04, 0.545, 0.92, 0.07]] },
+      { t: '바늘이 초록 한가운데일 때 탭해 캐스팅!', s: 'PERFECT는 더 멀리 날아가', g: 'tap', hit: [[0.05, 0.15, 0.90, 0.68]] },
+      { t: '찌가 쑥 내려가면 바로 탭!', s: '0.98초 안에 반응해야 해', g: 'tap', hit: [[0.05, 0.15, 0.90, 0.68]] },
+      { t: '화면을 누르고 있어 릴을 감아', s: '초록 밴드를 유지하며 텐션을 채워', g: 'hold', hold: 650, hit: [[0.05, 0.15, 0.90, 0.68]] }
     ],
     'archery-master': [
-      { t: '화면을 뒤로 당겨 활시위를 당겨 봐', s: '당긴 거리가 파워야', g: 'drag' },
-      { t: '손을 떼면 발사! 중력만큼 위로 겨눠', s: '점선 궤적을 보고 조준해', g: 'tap' },
-      { t: '중심에 맞히면 불스아이 콤보!', s: '5의 배수 스테이지는 보스', g: 'drag' }
+      { t: '아래 [활 쓰기 시작]을 눌러', s: '당긴 거리가 파워야', g: 'tap', hit: [[0.04, 0.635, 0.92, 0.08]] },
+      { t: '화면을 뒤로 당겨 활시위를 당겨 봐', s: '당긴 거리가 파워야', g: 'drag', min: 90, hit: [[0.05, 0.18, 0.90, 0.62]] },
+      { t: '손을 떼면 발사! 중력만큼 위로 겨눠', s: '점선 궤적을 보고 조준해', g: 'tap', hit: [[0.05, 0.18, 0.90, 0.62]] },
+      { t: '중심에 맞히면 불스아이 콤보!', s: '5의 배수 스테이지는 보스', g: 'drag', min: 90, hit: [[0.05, 0.18, 0.90, 0.62]] }
     ],
     /* ---------------------------------------------------------- 스포츠·3D */
     'fc-soccer': [
-      { t: '홈에서 [리그]나 [컵]을 눌러 경기를 시작해', s: '클럽에서 스쿼드도 바꿀 수 있어', g: 'tap' },
-      { t: '화면 아무 곳이나 눌러 조이스틱 — 끌어서 이동', s: '왼손 스틱 + 오른손 버튼 동시에!', g: 'drag' },
-      { t: '공격엔 슛·패스, 수비엔 태클 버튼', s: '슛은 길게 눌러 게이지 조절', g: 'tap', z: 'r' },
-      { t: '골을 넣어 경기를 이겨 봐!', s: '승리하면 코인과 보상을 받아', g: 'tap' }
+      { t: '가운데 [플레이]를 눌러 경기를 시작해', s: '클럽에서 스쿼드도 바꿀 수 있어', g: 'tap', hit: [[0.12, 0.32, 0.78, 0.36]] },
+      { t: '화면 아무 곳이나 눌러 조이스틱 — 끌어서 이동', s: '왼손 스틱 + 오른손 버튼 동시에!', g: 'drag', min: 70, hit: [[0.0, 0.30, 1.0, 0.66]] },
+      { t: '공격엔 슛·패스, 수비엔 태클 버튼', s: '슛은 길게 눌러 게이지 조절', g: 'tap', hit: [[0.50, 0.32, 0.50, 0.64]] },
+      { t: '골을 넣어 경기를 이겨 봐!', s: '승리하면 코인과 보상을 받아', g: 'tap', hit: [[0.50, 0.32, 0.50, 0.64]] }
     ],
     'lab-escape': [
-      { t: '화면을 끌어 주위를 둘러봐', s: '1인칭 시점이야', g: 'drag' },
-      { t: '손전등으로 퓨즈 3개를 찾아 수리해', s: '괴물은 붉은 안광을 조심!', g: 'tap' },
-      { t: '출구로 탈출해 봐', s: '친구가 다운되면 2초 안에 살려 줘', g: 'drag' }
+      { t: '아래 [플레이]로 실험실에 들어가', s: '1인칭 시점이야', g: 'tap', hit: [[0.02, 0.795, 0.96, 0.085]] },
+      { t: '화면을 끌어 주위를 둘러봐', s: '1인칭 시점이야', g: 'drag', min: 70, hit: [[0.0, 0.12, 1.0, 0.82]] },
+      { t: '손전등으로 퓨즈 3개를 찾아 수리해', s: '괴물은 붉은 안광을 조심!', g: 'tap', hit: [[0.0, 0.12, 1.0, 0.82]] },
+      { t: '출구로 탈출해 봐', s: '괴물에게 잡혀도 튜토리얼에선 안 죽어', g: 'drag', min: 70, hit: [[0.0, 0.12, 1.0, 0.82]] }
     ],
     'multi-world': [
-      { t: '닉네임과 PIN을 넣고 입장해 봐', s: '방 코드로 친구와 만나', g: 'tap' },
-      { t: '왼쪽 조이스틱으로 이동, 오른쪽 드래그로 시점', s: '두 손가락 동시 조작', g: 'drag' },
-      { t: '공격 버튼으로 싸우고 미션을 클리어해', s: '4인 협동 디펜스·공포 탈출!', g: 'tap', z: 'r' }
+      { t: '닉네임과 PIN을 넣고 입장해 봐', s: '방 코드로 친구와 만나', g: 'tap', hit: [[0.10, 0.40, 0.80, 0.34]] },
+      { t: '왼쪽 조이스틱으로 이동, 오른쪽 드래그로 시점', s: '두 손가락 동시 조작', g: 'drag', min: 70, hit: [[0.0, 0.30, 1.0, 0.66]] },
+      { t: '공격 버튼으로 싸우고 미션을 클리어해', s: '4인 협동 디펜스·공포 탈출!', g: 'tap', hit: [[0.50, 0.32, 0.50, 0.64]] }
     ],
     /* ---------------------------------------------------------- 방치·경영 */
     'burger-tycoon': [
-      { t: '화면을 탭하면 즉시 매출 보너스!', s: '피버 게이지도 같이 차', g: 'tap' },
-      { t: '아래 탭에서 주방 기계를 사 봐', s: '×1 / ×10 / MAX 로 한 번에', g: 'tap', z: 'bottom' },
-      { t: '게이지가 100%면 상단 불꽃 버튼!', s: '15초 동안 매출 ×2.5', g: 'tap', z: 'top' }
+      { t: '가게 안쪽(위 화면)을 탭하면 매출 보너스!', s: '피버 게이지도 같이 차', g: 'tap', hit: [[0.0, 0.07, 1.0, 0.44]] },
+      { t: '아래 주방 기계 줄에서 [×1]을 눌러 사 봐', s: '×1 / ×10 / MAX 로 한 번에', g: 'tap', hit: [[0.62, 0.55, 0.36, 0.42]] },
+      { t: '게이지가 100%면 상단 불꽃 버튼!', s: '15초 동안 매출 ×2.5', g: 'tap', hit: [[0.55, 0.0, 0.45, 0.075]] }
     ],
     'idle-rpg': [
-      { t: '영웅은 알아서 사냥해', s: '화면을 탭해 상태를 확인해 봐', g: 'tap' },
-      { t: '아래 [성장] 탭에서 골드로 강화!', s: '공격력·체력·공격 속도', g: 'tap', z: 'bottom' },
-      { t: '[던전]에서 보스를 잡아 다음 스테이지로', s: '5번째 보스가 관문이야', g: 'tap', z: 'bottom' }
+      { t: '사냥하는 영웅을 탭해 상태를 확인해', s: '영웅은 알아서 사냥해', g: 'tap', hit: [[0.03, 0.13, 0.94, 0.30]] },
+      { t: '아래 [성장] 탭에서 골드로 강화!', s: '공격력·체력·공격 속도', g: 'tap', hit: [[0.02, 0.925, 0.22, 0.075]] },
+      { t: '[던전]에서 보스를 잡아 다음 스테이지로', s: '5번째 보스가 관문이야', g: 'tap', hit: [[0.77, 0.925, 0.22, 0.075]] }
     ],
     'donbeorak-clicker': [
-      { t: '가운데 돈벼락 버튼을 탭해 봐', s: '9% 확률로 잭팟 ×5!', g: 'tap' },
-      { t: '아래 탭에서 직원·사업을 사', s: '초당 수익이라 자리를 비워도 쌓여', g: 'tap', z: 'bottom' },
-      { t: '벼락 게이지 100%면 7초간 ×3!', s: '100만 원부터 환생할 수 있어', g: 'tap' }
+      { t: '가운데 돈벼락 버튼을 탭해 봐', s: '9% 확률로 잭팟 ×5!', g: 'tap', hit: [[0.03, 0.24, 0.94, 0.085]] },
+      { t: '아래 탭에서 직원·사업을 사', s: '초당 수익이라 자리를 비워도 쌓여', g: 'tap', hit: [[0.0, 0.34, 1.0, 0.075]] },
+      { t: '벼락 게이지 100%면 7초간 ×3!', s: '100만 원부터 환생할 수 있어', g: 'tap', hit: [[0.0, 0.15, 1.0, 0.06]] }
     ],
     'gem-miner': [
-      { t: '[채굴] 버튼을 눌러 광석을 캐 봐', s: '광산 벽을 눌러도 캘 수 있어', g: 'tap' },
-      { t: '자동 광부·드릴을 사면 손을 놓아도 캐', s: '×1 / ×10 / MAX 로 한 번에', g: 'tap', z: 'bottom' },
-      { t: '암반을 부수고 더 깊이 내려가', s: '깊을수록 광석 가치가 커져', g: 'tap' }
+      { t: '오른쪽 [채굴] 버튼을 눌러 광석을 캐 봐', s: '광산 벽을 눌러도 캘 수 있어', g: 'tap', hit: [[0.60, 0.52, 0.38, 0.09]] },
+      { t: '아래 장비 줄에서 자동 광부·드릴을 사 봐', s: '×1 / ×10 / MAX 로 한 번에', g: 'tap', hit: [[0.0, 0.70, 1.0, 0.28]] },
+      { t: '암반을 부수고 더 깊이 내려가', s: '깊을수록 광석 가치가 커져', g: 'tap', hit: [[0.0, 0.08, 1.0, 0.44]] }
     ],
     'space-idle': [
-      { t: '아래 탭에서 기함을 강화해 봐', s: '주포·호위 드론·함체를 올려', g: 'tap', z: 'bottom' },
-      { t: '스테이지를 골라 [출격]!', s: '별 3개에 도전해 봐', g: 'tap' },
-      { t: '전투에선 화면을 누른 채 끌어 조준·연사!', s: '스킬 바 4종도 직접 발동', g: 'drag' }
+      { t: '아래 탭에서 기함을 강화해 봐', s: '주포·호위 드론·함체를 올려', g: 'tap', hit: [[0.0, 0.575, 1.0, 0.065]] },
+      { t: '스테이지를 골라 [출격]!', s: '별 3개에 도전해 봐', g: 'tap', hit: [[0.70, 0.50, 0.28, 0.07]] },
+      { t: '전투에선 화면을 누른 채 끌어 조준·연사!', s: '스킬 바 4종도 직접 발동', g: 'drag', min: 70, hit: [[0.0, 0.10, 1.0, 0.80]] }
     ],
     'park-tycoon': [
-      { t: '아래 [짓기] 탭에서 시설을 골라', s: '놀이기구·상점·편의시설', g: 'tap', z: 'bottom' },
-      { t: '초록 타일을 탭해 배치해 봐', s: '계속 배치하고 [취소]로 끝내', g: 'tap' },
-      { t: '화면을 끌어 공원을 둘러보고 시설을 탭해 업그레이드', s: '두 손가락으로 확대·축소', g: 'drag' }
+      { t: '아래 [짓기] 탭에서 시설을 골라', s: '놀이기구·상점·편의시설', g: 'tap', hit: [[0.01, 0.93, 0.21, 0.07]] },
+      { t: '초록 타일을 탭해 배치해 봐', s: '계속 배치하고 [취소]로 끝내', g: 'tap', hit: [[0.04, 0.18, 0.92, 0.62]] },
+      { t: '화면을 끌어 공원을 둘러보고 시설을 탭해 업그레이드', s: '두 손가락으로 확대·축소', g: 'drag', min: 70, hit: [[0.04, 0.18, 0.92, 0.62]] }
     ]
   };
 
@@ -2924,6 +2946,9 @@ window.__GAMES__ = [
   var Z_UI = 2147482500;
   var STYLE_ID = 'pc-style';
   var ACC = '#5BE3B0';
+
+  /* 튜토리얼 중에는 목숨이 무한하고 기록에 반영되지 않는다는 표시 */
+  var BADGE = '\uD83D\uDEE1\uFE0F 튜토리얼 중 · 목숨 무한 · 기록 미반영';
 
   function s(v) { return (v === null || v === undefined) ? '' : String(v); }
 
@@ -2973,6 +2998,13 @@ window.__GAMES__ = [
       'background:rgba(255,255,255,0.14);overflow:hidden;}',
       '.pc-prog i{display:block;height:100%;width:0;border-radius:2px;background:' + ACC + ';',
       'transition:width .32s cubic-bezier(.2,.9,.3,1);}',
+      /* ---- 튜토리얼 상태 배지 ---- */
+      '.pc-tag{position:absolute;left:50%;transform:translateX(-50%);display:none;',
+      'padding:3px 9px;border-radius:999px;white-space:nowrap;pointer-events:none;',
+      'font-size:9.5px;font-weight:800;letter-spacing:-0.01em;color:#c9ffe9;',
+      'background:rgba(10,26,22,0.66);border:1px solid rgba(91,227,176,0.34);',
+      'box-shadow:0 4px 12px rgba(0,0,0,0.28);opacity:0;transition:opacity .24s ease;}',
+      '.pc.pc-on .pc-tag{display:block;opacity:1;}',
       /* ---- 다시 보기 ? ---- */
       '.pc-help{position:absolute;width:32px;height:32px;padding:0;border:0;border-radius:50%;',
       'display:none;align-items:center;justify-content:center;cursor:pointer;',
@@ -2984,19 +3016,24 @@ window.__GAMES__ = [
       '.pc-help:active{transform:translateY(1px);}',
       /* ---- 손이 닿아야 하는 곳 표시 ---- */
       '.pc-glow{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s ease;',
-      'background:radial-gradient(closest-side,rgba(91,227,176,0.30),rgba(91,227,176,0.06) 70%,rgba(91,227,176,0) 100%);}',
+      'background:radial-gradient(closest-side,rgba(91,227,176,0.26),rgba(91,227,176,0.05) 70%,rgba(91,227,176,0) 100%);',
+      'border-radius:16px;}',
       '.pc.pc-on .pc-glow.pc-show{opacity:1;}',
-      /* ---- 짧은 확인 토스트 ---- */
+      '.pc-glow.pc-ring{box-shadow:0 0 0 2px rgba(91,227,176,0.55),0 0 18px rgba(91,227,176,0.35);}',
+      '.pc-glow.pc-pulse{animation:pcPulse .62s ease-out;}',
+      '@keyframes pcPulse{0%{box-shadow:0 0 0 0 rgba(91,227,176,0.85);}100%{box-shadow:0 0 0 16px rgba(91,227,176,0);}}',
+      /* ---- 짧은 확인·힌트 토스트 ---- */
       '.pc-toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.8);',
       'padding:10px 16px;border-radius:14px;font-size:15px;font-weight:900;color:#06281f;',
       'background:rgba(91,227,176,0.95);box-shadow:0 12px 30px rgba(0,0,0,0.34);',
       'opacity:0;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;}',
       '.pc-toast.pc-show{opacity:1;transform:translate(-50%,-50%) scale(1);}',
+      '.pc-toast.pc-warn{background:rgba(255,214,120,0.96);color:#3a2a06;font-size:13px;}',
       '@media (max-height:480px){.pc-bar{padding:5px 6px 7px 7px;gap:6px;border-radius:13px;}',
       '.pc-t{font-size:11.5px;}.pc-s{font-size:9.5px;}.pc-chip{width:23px;height:23px;font-size:11px;}',
-      '.pc-btn{height:25px;font-size:10.5px;}.pc-x{width:25px;height:25px;}}',
+      '.pc-btn{height:25px;font-size:10.5px;}.pc-x{width:25px;height:25px;}.pc-tag{font-size:9px;padding:2px 8px;}}',
       '@media (max-width:360px){.pc-s{display:none;}.pc-t{font-size:11.5px;}}',
-      '@media (prefers-reduced-motion:reduce){.pc-bar,.pc-glow,.pc-toast{transition:none;}}'
+      '@media (prefers-reduced-motion:reduce){.pc-bar,.pc-glow,.pc-toast,.pc-tag{transition:none;}.pc-glow.pc-pulse{animation:none;}}'
     ].join('')));
     (doc.head || doc.documentElement).appendChild(st);
   }
@@ -3014,10 +3051,10 @@ window.__GAMES__ = [
     injectStyle(doc);
 
     var wrap = null, bar = null, chipEl = null, tEl = null, sEl = null, procEl = null,
-      nextBtn = null, xBtn = null, detBtn = null, toastEl = null, glowEl = null, helpEl = null;
+      nextBtn = null, xBtn = null, detBtn = null, toastEl = null, glowEl = null, helpEl = null, tagEl = null;
     var idx = 0, count = 0, isOpen = false, busy = false, finished = false;
-    var down = false, sx = 0, sy = 0, st = 0, maxd = 0, holdTimer = 0, holdFired = false;
-    var toastTimer = 0, okTimer = 0, advTimer = 0, pollTimer = 0;
+    var down = false, sx = 0, sy = 0, st = 0, maxd = 0, startIn = false, holdTimer = 0, holdFired = false;
+    var toastTimer = 0, warnTimer = 0, okTimer = 0, advTimer = 0, pollTimer = 0, hintAt = 0;
     var hiddenFab = null, destroyed = false;
     var hasPointer = ('PointerEvent' in win);
 
@@ -3080,8 +3117,10 @@ window.__GAMES__ = [
         e.preventDefault(); e.stopPropagation();
         var fab = findFab();
         if (!fab) return;
-        close();
-        try { fab.style.visibility = ''; if (fab.click) fab.click(); } catch (err) { }
+        finish(true);
+        setTimeout(function () {
+          try { fab.style.visibility = ''; if (fab.click) fab.click(); } catch (err) { }
+        }, 60);
       }, false);
       bar.appendChild(detBtn);
       try { bar.insertBefore(detBtn, nextBtn); } catch (e) { }
@@ -3091,6 +3130,11 @@ window.__GAMES__ = [
       bar.appendChild(procEl);
 
       wrap.appendChild(bar);
+
+      tagEl = el('div', 'pc-tag', BADGE);
+      tagEl.setAttribute('data-pc', 'tag');
+      tagEl.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(tagEl);
 
       glowEl = el('div', 'pc-glow');
       glowEl.setAttribute('data-pc', 'glow');
@@ -3117,6 +3161,19 @@ window.__GAMES__ = [
     /* ------------------------------------------------------------ 그리기 */
     function step() { return steps[Math.min(idx, steps.length - 1)]; }
 
+    function placeTag() {
+      if (!tagEl || !bar) return;
+      var bh = 44;
+      try { bh = bar.offsetHeight || 44; } catch (e) { bh = 44; }
+      if (wrap && wrap.className.indexOf('pc-bot') >= 0) {
+        tagEl.style.top = 'auto';
+        tagEl.style.bottom = (bh + 12) + 'px';
+      } else {
+        tagEl.style.bottom = 'auto';
+        tagEl.style.top = (bh + 10) + 'px';
+      }
+    }
+
     function render() {
       var st1 = step();
       if (!st1 || !bar) return;
@@ -3126,27 +3183,50 @@ window.__GAMES__ = [
       procEl.firstChild.style.width = Math.round((idx / steps.length) * 100) + '%';
       bar.classList.remove('pc-ok');
       nextBtn.textContent = idx >= steps.length - 1 ? '완료' : '다음';
-      showGlow(st1.z);
+      showGlow(st1);
+      placeTag();
     }
 
-    function showGlow(z) {
+    /* 목표 영역 — hit 이 있으면 그중 첫 사각형을 그대로 비춰 준다 */
+    function showGlow(st1) {
       if (!glowEl) return;
-      var r = { l: [0, 0, .45, 1], r: [.55, 0, .45, 1], bl: [0, .5, .5, .5], br: [.5, .5, .5, .5],
-        top: [0, 0, 1, .38], bottom: [0, .62, 1, .38] }[z];
-      if (!r) { glowEl.className = 'pc-glow'; return; }
+      var r = null;
+      if (st1 && st1.hit && st1.hit.length) r = st1.hit[0];
+      if (!r) {
+        var z = st1 && st1.z;
+        var bands = { l: [0, 0, .45, 1], r: [.55, 0, .45, 1], bl: [0, .5, .5, .5], br: [.5, .5, .5, .5],
+          top: [0, 0, 1, .38], bottom: [0, .62, 1, .38] };
+        r = bands[z] || [0.25, 0.45, 0.5, 0.4];
+      }
       glowEl.style.left = (r[0] * 100) + '%';
       glowEl.style.top = (r[1] * 100) + '%';
       glowEl.style.width = (r[2] * 100) + '%';
       glowEl.style.height = (r[3] * 100) + '%';
-      glowEl.className = 'pc-glow pc-show';
+      glowEl.className = 'pc-glow pc-show pc-ring';
     }
 
-    function toast(txt) {
+    function toast(txt, warn) {
       if (!toastEl) return;
       toastEl.textContent = txt;
-      toastEl.classList.add('pc-show');
+      toastEl.className = 'pc-toast pc-show' + (warn ? ' pc-warn' : '');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { if (toastEl) toastEl.classList.remove('pc-show'); }, 760);
+      clearTimeout(warnTimer);
+      toastTimer = setTimeout(function () {
+        if (toastEl) toastEl.className = 'pc-toast' + (warn ? ' pc-warn' : '');
+      }, warn ? 1500 : 760);
+    }
+
+    /* 틀린 곳을 눌렀을 때 — 넘어가지 않고 목표만 다시 비춘다 */
+    function hint(txt) {
+      var t = nowMs();
+      if (t - hintAt < 1300) return;
+      hintAt = t;
+      toast(txt || '여기를 눌러 봐', true);
+      if (glowEl) {
+        glowEl.classList.remove('pc-pulse');
+        try { void glowEl.offsetWidth; } catch (e) { }
+        glowEl.classList.add('pc-pulse');
+      }
     }
 
     function stepDone(manual) {
@@ -3175,7 +3255,8 @@ window.__GAMES__ = [
       if (bar) bar.classList.remove('pc-ok');
       setTimeout(hideBar, 240);
       setListeners(false);
-      if (complete) toast('완벽해! 이제 마음대로 해 봐 🎉');
+      if (complete) toast('완벽해! 이제 마음대로 해 봐 \uD83C\uDF89');
+      try { if (typeof cfg.onEnd === 'function') cfg.onEnd(game, !!complete); } catch (e) { }
       try { if (typeof cfg.onDone === 'function') cfg.onDone(game); } catch (e) { }
       syncHelp();
     }
@@ -3196,6 +3277,7 @@ window.__GAMES__ = [
       render();
       setListeners(true);
       syncHelp();
+      try { if (typeof cfg.onStart === 'function') cfg.onStart(game, !!force); } catch (e) { }
       return true;
     }
 
@@ -3206,6 +3288,7 @@ window.__GAMES__ = [
       setTimeout(hideBar, 240);
       setListeners(false);
       syncHelp();
+      try { if (typeof cfg.onEnd === 'function') cfg.onEnd(game, false); } catch (e) { }
     }
 
     /* ---------------------------------------------------- 입력 지켜보기 */
@@ -3225,30 +3308,54 @@ window.__GAMES__ = [
       return { x: (e.clientX || 0), y: (e.clientY || 0) };
     }
 
-    function inZone(z, x, y) {
-      if (!z || z === 'any') return true;
+    /* 이 지점이 이 단계의 목표 안인가 */
+    function inTarget(st1, x, y) {
+      if (!st1) return false;
       var w = win.innerWidth || 400, h = win.innerHeight || 700;
-      if (z === 'l') return x < w * 0.45;
-      if (z === 'r') return x > w * 0.55;
-      if (z === 'bl') return x < w * 0.5 && y > h * 0.5;
-      if (z === 'br') return x > w * 0.5 && y > h * 0.5;
-      if (z === 'top') return y < h * 0.42;
-      if (z === 'bottom') return y > h * 0.56;
+      var hr = st1.hit;
+      if (hr && hr.length) {
+        for (var i = 0; i < hr.length; i++) {
+          var r = hr[i];
+          if (x >= r[0] * w && x <= (r[0] + r[2]) * w && y >= r[1] * h && y <= (r[1] + r[3]) * h) return true;
+        }
+        return false;
+      }
+      var z = st1.z;
+      if (!z || z === 'any') return (y > h * 0.13 && y < h * 0.94);
+      if (z === 'l') return x < w * 0.42;
+      if (z === 'r') return x > w * 0.58;
+      if (z === 'bl') return x < w * 0.5 && y > h * 0.55;
+      if (z === 'br') return x > w * 0.5 && y > h * 0.55;
+      if (z === 'top') return y < h * 0.35;
+      if (z === 'bottom') return y > h * 0.62;
       return true;
     }
 
+    function dirOK(st1, dx, dy) {
+      var d = st1 && st1.dir;
+      if (!d) return true;
+      if (d === 'x') return Math.abs(dx) > Math.abs(dy) * 1.1;
+      if (d === 'y') return Math.abs(dy) > Math.abs(dx) * 1.1;
+      if (d === 'left') return dx < 0 && Math.abs(dx) > Math.abs(dy);
+      if (d === 'right') return dx > 0 && Math.abs(dx) > Math.abs(dy);
+      if (d === 'up') return dy < 0 && Math.abs(dy) > Math.abs(dx);
+      if (d === 'down') return dy > 0 && Math.abs(dy) > Math.abs(dx);
+      return true;
+    }
+
+    /* 맞는 조작을 했을 때만 호출된다 */
     function hit(kind, x, y) {
       if (!isOpen || busy) return;
       var st1 = step();
       if (!st1) return;
-      var want = st1.g || 'any';
+      var want = st1.g || 'tap';
       if (want !== 'any' && want !== kind && !(want === 'tap' && kind === 'key') &&
         !(want === 'key' && kind === 'tap')) return;
-      if (kind !== 'key' && !inZone(st1.z, x, y)) return;
       count++;
       var need = Math.max(1, st1.n || 1);
       if (count < need) {
         if (sEl && sEl.textContent) sEl.textContent = count + '/' + need + '번 해 보면 넘어가요';
+        toast((count) + '/' + need + ' 좋아요!');
         return;
       }
       stepDone(false);
@@ -3258,13 +3365,20 @@ window.__GAMES__ = [
       if (!isOpen || busy) return;
       if (inside(e.target)) return;
       var p = pt(e);
+      var st1 = step();
       down = true; sx = p.x; sy = p.y; st = nowMs(); maxd = 0; holdFired = false;
+      startIn = inTarget(st1, p.x, p.y);
+      var needHold = (st1 && st1.g === 'hold');
       clearTimeout(holdTimer);
-      holdTimer = setTimeout(function () {
-        if (!down || holdFired || maxd > 20) return;
-        holdFired = true;
-        hit('hold', sx, sy);
-      }, 380);
+      if (needHold) {
+        var need = Math.max(300, st1.hold || 650);
+        holdTimer = setTimeout(function () {
+          if (!down || holdFired || busy) return;
+          if (maxd > 16 || !startIn) return;
+          holdFired = true;
+          hit('hold', sx, sy);
+        }, need);
+      }
     }
 
     function onMove(e) {
@@ -3274,8 +3388,12 @@ window.__GAMES__ = [
       var dx = p.x - sx, dy = p.y - sy;
       var d = Math.sqrt(dx * dx + dy * dy);
       if (d > maxd) maxd = d;
-      if (maxd > 18) clearTimeout(holdTimer);
-      if (maxd >= 46) hit('drag', p.x, p.y);
+      if (maxd > 16) clearTimeout(holdTimer);
+      var st1 = step();
+      if (!st1 || st1.g !== 'drag') return;
+      if (!startIn) return;
+      var need = Math.max(40, st1.min || 80);
+      if (maxd >= need && dirOK(st1, dx, dy)) hit('drag', p.x, p.y);
     }
 
     function onUp(e) {
@@ -3286,16 +3404,37 @@ window.__GAMES__ = [
       var p = pt(e);
       var dx = p.x - sx, dy = p.y - sy;
       var dt = nowMs() - st;
-      if (maxd >= 46) {
-        if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.4) hit('swipe', p.x, p.y);
-        return;             /* 드래그로 이미 셌다 */
+      var st1 = step();
+      if (!st1) return;
+      var g = st1.g || 'tap';
+      /* 스와이프: 목표에서 시작해 충분히 길게 그어야 한다 */
+      if (g === 'swipe') {
+        var need = Math.max(70, st1.min || 120);
+        if (startIn && maxd >= need && dt < 900 && dirOK(st1, dx, dy)) hit('swipe', p.x, p.y);
+        else if (startIn) hint('더 길게 그어 봐');
+        return;
       }
-      if (maxd < 16 && dt < 900 && !holdFired) hit('tap', p.x, p.y);
+      if (g === 'hold') {
+        if (!holdFired && startIn) hint('조금 더 길게 눌러 봐');
+        return;
+      }
+      if (g === 'drag') {
+        if (maxd >= 46 && startIn) hint('조금 더 크게 움직여 봐');
+        else if (startIn) hint('여기서 시작해 끌어 봐');
+        return;
+      }
+      /* 탭: 짧고 정확하게, 목표 안에서 */
+      if (maxd < 12 && dt <= 520) {
+        if (inTarget(st1, p.x, p.y)) hit('tap', p.x, p.y);
+        else hint('여기를 눌러 봐');
+      }
     }
 
     function onKey(e) {
       if (!isOpen || busy) return;
       if (inside(e.target)) return;
+      var st1 = step();
+      if (!st1 || st1.g !== 'key') return;
       hit('key', 0, 0);
     }
 
@@ -3304,12 +3443,10 @@ window.__GAMES__ = [
       if (!L) {
         L = { d: onDown, m: onMove, u: onUp, c: onUp, k: onKey };
       }
-      var t = [doc, win];
       var types = hasPointer
         ? [['pointerdown', L.d], ['pointermove', L.m], ['pointerup', L.u], ['pointercancel', L.c]]
         : [['touchstart', L.d], ['touchmove', L.m], ['touchend', L.u], ['touchcancel', L.c],
            ['mousedown', L.d], ['mousemove', L.m], ['mouseup', L.u]];
-      if (!setListeners.bound) setListeners.bound = {};
       var key = on ? 'addEventListener' : 'removeEventListener';
       if (on) {
         if (setListeners.on) return;
@@ -3327,7 +3464,7 @@ window.__GAMES__ = [
         }
         try { win.removeEventListener('keydown', L.k, true); } catch (e) { }
       }
-      return t;
+      return types;
     }
 
     /* -------------------------------------------------- `?` 다시 보기 버튼 */
@@ -3371,7 +3508,7 @@ window.__GAMES__ = [
       var r = fabRect(fab);
       if (isOpen) {
         hasFab = !!fab;
-        setGlyph(hasFab ? '?' : '🎓');
+        setGlyph(hasFab ? '?' : '\uD83C\uDF93');
         showDetail(hasFab);
         helpEl.style.display = 'none';
         wrap.classList.remove('pc-live');
@@ -3404,7 +3541,7 @@ window.__GAMES__ = [
       } else {
         /* 게임에 도움말 버튼이 아예 없는 게임 — 우리 ? 를 하나 둔다 */
         hasFab = false;
-        setGlyph('🎓');
+        setGlyph('\uD83C\uDF93');
         showDetail(false);
         if (hiddenFab) { try { hiddenFab.style.visibility = ''; } catch (e) { } hiddenFab = null; }
         var hp = (PLACE[game] && PLACE[game].help) || cfg.help || {};
@@ -3427,6 +3564,7 @@ window.__GAMES__ = [
     function destroy() {
       if (destroyed) return;
       destroyed = true;
+      if (isOpen) { try { if (typeof cfg.onEnd === 'function') cfg.onEnd(game, false); } catch (e) { } }
       isOpen = false;
       setListeners(false);
       clearTimeout(holdTimer); clearTimeout(toastTimer); clearTimeout(okTimer);
@@ -3450,7 +3588,12 @@ window.__GAMES__ = [
       destroy: destroy,
       hideHelp: function () { if (helpEl) helpEl.style.display = 'none'; },
       state: function () {
-        return { open: isOpen, step: idx + 1, total: steps.length, done: finished, busy: busy };
+        var st1 = step();
+        return {
+          open: isOpen, step: idx + 1, total: steps.length, done: finished, busy: busy,
+          kind: st1 ? (st1.g || 'tap') : '', hit: st1 && st1.hit ? st1.hit : null,
+          text: st1 ? s(st1.t) : ''
+        };
       }
     };
 
@@ -3466,6 +3609,91 @@ window.__GAMES__ = [
   }
 
   root.PocketCoach = { make: make, steps: STEPS, place: PLACE };
+
+  /* ==========================================================================
+     PocketGuard · 튜토리얼 중 “목숨 무한”
+     --------------------------------------------------------------------------
+     포털이 게임 HTML 을 iframe 에 넣기 전에, 게임마다 죽음·패배로 넘어가는
+     바로 그 자리에 한 줄짜리 보호 장치를 심는다. 보호 장치는
+     `window.__PGTUT.on` 이 켜져 있을 때(인터랙티브 튜토리얼이 열려 있을 때)만
+     동작하고, 튜토리얼이 끝나면 원래 그대로 죽는다.
+     · 게임 코드는 한 줄도 직접 고치지 않는다(포털 빌드 산출물만 바뀜)
+     · 심을 자리가 없으면 콘솔에 경고를 남기고 그 게임만 보호 없이 둔다.
+     ========================================================================== */
+  var G = 'if(window.__PGTUT\u0026\u0026window.__PGTUT.on)';
+  var TUT_GUARD = {
+    'brick-breaker': [
+      ['function onLoseBall() {', 'function onLoseBall() { ' + G + '{ S.shake=10; S.caps=[]; resetBall(); return; }'],
+      ['function gameOver() {', 'function gameOver() { ' + G + '{ S.lives=3; return; }']
+    ],
+    'jelly-stack': [
+      ['function finishRun(why) {', 'function finishRun(why) { ' + G + '{ return; }']
+    ],
+    'fruit-slice': [
+      ['S.lives -= 1;', 'S.lives -= 1; ' + G + '{ S.lives = 3; }']
+    ],
+    'watermelon-merge': [
+      ['function endGame() {', 'function endGame() { ' + G + '{ return; }']
+    ],
+    'neon-2048': [
+      ['S.over = true;', 'if(!(window.__PGTUT\u0026\u0026window.__PGTUT.on)) S.over = true;']
+    ],
+    'neon-tetris': [
+      ['function gameOver(reason) {', 'function gameOver(reason) { ' + G + '{ return; }'],
+      ['function gameOver(res) {', 'function gameOver(res) { ' + G + '{ return; }']
+    ],
+    'geometry-dash': [
+      ['function die(r) {', 'function die(r) { ' + G + '{ r.dead=false; r.deadT=0; return; }']
+    ],
+    'vampire-survivor': [
+      ['function damagePlayer(n) {', 'function damagePlayer(n) { ' + G + '{ if (R) R.hp = R.maxHp; return; }']
+    ],
+    'cat-war': [
+      ['if (isPlayer) {\n    B.baseHp = Math.max(0, B.baseHp - amount);',
+        'if (isPlayer) {\n    ' + G + '{ B.baseFlash = 0.18; return; }\n    B.baseHp = Math.max(0, B.baseHp - amount);']
+    ],
+    'card-dungeon': [
+      ['function loseRun() {', 'function loseRun() { ' + G + '{ if (RUN) RUN.hp = RUN.maxHp || 100; return; }']
+    ],
+    'minesweeper-pro': [
+      ['G.die = function (idx) {\n    var g = S.game;\n    g.dead = true;',
+        'G.die = function (idx) {\n    ' + G + '{ G.toastNow(\'튜토리얼 — 지뢰를 밟아도 계속!\'); return; }\n    var g = S.game;\n    g.dead = true;']
+    ],
+    'ninja-parkour': [
+      ['G.playerDown = function () {\n    var p = G.player;',
+        'G.playerDown = function () {\n    var p = G.player;\n    ' + G + '{ p.hp = p.maxHp; p.inv = 2.6; p.state = \'air\'; p.vy = -360; return; }']
+    ],
+    'stickman-arena': [
+      ['G.over = true; G.overT = 0;', 'if(!(window.__PGTUT\u0026\u0026window.__PGTUT.on)){ G.over = true; G.overT = 0; }']
+    ],
+    'street-fighter': [
+      ['function onKO(m, atk, def) {', 'function onKO(m, atk, def) { ' + G + '{ if (def) { def.hp = def.maxHp || 100; } return; }']
+    ],
+    'lab-escape': [
+      ['G.caught = function () {\n    G.state = \'over\';',
+        'G.caught = function () {\n    ' + G + '{ G.grab = null; G.state = \'play\'; if (LE.UI) LE.UI.showGrab(false); return; }\n    G.state = \'over\';']
+    ]
+  };
+
+  function guardPatch(gid, html) {
+    var rules = TUT_GUARD[gid];
+    if (!rules || !html) return html;
+    var out = html, missed = 0;
+    for (var i = 0; i < rules.length; i++) {
+      var a = rules[i][0], b = rules[i][1];
+      if (out.indexOf(a) < 0) { missed++; continue; }
+      out = out.split(a).join(b);
+    }
+    if (missed) {
+      try {
+        (root.__PG_GUARD_MISS || (root.__PG_GUARD_MISS = [])).push(gid + ':' + missed);
+        if (root.console && root.console.warn) root.console.warn('[PocketGuard] 보호 장치를 심지 못한 게임:', gid, missed);
+      } catch (e) { }
+    }
+    return out;
+  }
+
+  root.PocketGuard = { patch: guardPatch, rules: TUT_GUARD };
 })(typeof window !== 'undefined' ? window : this);
 
 /* ==========================================================================
@@ -3660,6 +3888,114 @@ window.__GAMES__ = [
     state.tut[id] = 2;
     try { saveTut(); } catch (e) { }
     if (account) { try { cloudPush(account.id, captureSnapshot()); } catch (e) { } }
+    return true;
+  }
+
+  /* ================================================= 튜토리얼 세션 (안전판)
+     인터랙티브 튜토리얼이 켜져 있는 동안에는
+       · 게임이 남기는 세이브(localStorage·브리지·레지스트리·cloud 스냅샷)를
+         전혀 받아들이지 않고 (시작 시점 스냅샷을 그대로 보존),
+       · 플레이 시간·최고 기록 같은 포털 기록도 쌓지 않는다.
+     끝내거나 건너뛰면 시작 시점의 세이브로 되돌리고 게임을 새로 열어
+     깨끗한 실전 상태에서 다시 시작한다. (튜토리얼 완료 기록 pg.tut.v2 는 저장) */
+  var TUTS = { on: false, gid: '', keys: null, reg: null, bridge: null, at: 0, pending: null };
+
+  function gameKeysOf(g) {
+    var out = {}, k;
+    if (!g || !LS_OK) return out;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (!isOursKey(g, k)) continue;
+        out[k] = localStorage.getItem(k);
+      }
+    } catch (e) { }
+    return out;
+  }
+  function tutActive(gid) { return !!(TUTS.on && (!gid || gid === TUTS.gid)); }
+  function tutFlag(on) {
+    try {
+      if (!current || !current.frame || !current.frame.contentWindow) return;
+      var w = current.frame.contentWindow;
+      w.__PGTUT = w.__PGTUT || { v: 1 };
+      w.__PGTUT.on = !!on;
+      w.__PGTUT.gid = current.gid;
+    } catch (e) { }
+  }
+  function tutSessionStart(g) {
+    if (!g || TUTS.on) return false;
+    TUTS.on = true;
+    TUTS.gid = g.id;
+    TUTS.at = Date.now();
+    /* 게임을 열기 전에 떠 둔 스냅샷이 있으면 그걸 쓴다 (게임 첫 저장보다 이전 상태) */
+    if (TUTS.pending && TUTS.pending.gid === g.id) {
+      TUTS.keys = TUTS.pending.keys;
+      TUTS.reg = TUTS.pending.reg;
+      TUTS.bridge = TUTS.pending.bridge;
+    } else {
+      TUTS.keys = gameKeysOf(g);
+      TUTS.reg = registry.games[g.id] ? cloneObj(registry.games[g.id]) : null;
+      var b = gsaveRead(g.id);
+      TUTS.bridge = b ? cloneObj(b) : null;
+    }
+    TUTS.pending = null;
+    if (current && current.gid === g.id) current.tut = true;
+    tutFlag(true);
+    return true;
+  }
+  function tutSessionRestore() {
+    var gid = TUTS.gid, g = BY_ID[gid], removed = 0, k;
+    TUTS.on = false;
+    if (!g) return 0;
+    var snap = TUTS.keys || {};
+    var cur = gameKeysOf(g);
+    for (k in cur) {
+      if (Object.prototype.hasOwnProperty.call(snap, k)) continue;
+      try { localStorage.removeItem(k); removed++; } catch (e) { }
+    }
+    for (k in snap) {
+      if (typeof snap[k] !== 'string') continue;
+      try { localStorage.setItem(k, snap[k]); } catch (e) { }
+    }
+    if (TUTS.reg) registry.games[gid] = TUTS.reg;
+    else delete registry.games[gid];
+    if (TUTS.bridge) {
+      gsaveMem[gid] = TUTS.bridge;
+      lsSet(gsaveKey(gid), JSON.stringify(TUTS.bridge));
+    } else {
+      gsaveMem[gid] = null;
+      try { localStorage.removeItem(gsaveKey(gid)); } catch (e) { }
+    }
+    TUTS.keys = null; TUTS.reg = null; TUTS.bridge = null;
+    schedulePersist();
+    return removed;
+  }
+  function tutSessionEnd(gid, opts) {
+    opts = opts || {};
+    if (!TUTS.on) return false;
+    if (gid && TUTS.gid && gid !== TUTS.gid) return false;
+    var was = TUTS.gid;
+    tutSessionRestore();
+    try { if (current) tutFlag(false); } catch (e) { }
+    if (!opts.noRemount && current && current.gid === was) {
+      setTimeout(function () {
+        if (current && current.gid === was) remountGame(was);
+      }, 340);
+    }
+    return true;
+  }
+  /* 튜토리얼이 끝난 뒤 같은 게임을 원래 세이브로 새로 연다 */
+  function remountGame(gid) {
+    var g = BY_ID[gid];
+    if (!g || !current || current.gid !== gid) return false;
+    var frame = current.frame;
+    stopCoach();
+    try { frame.srcdoc = ''; } catch (e) { }
+    try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) { }
+    current = null;
+    stopTicker();
+    applyRegistry(g);
+    mount(g);
     return true;
   }
 
@@ -5298,6 +5634,7 @@ window.__GAMES__ = [
   }
   /* 게임이 남긴 세이브를 레지스트리에 반영 (지워진 키는 지운다) */
   function collect(gid) {
+    if (tutActive(gid)) return false;   /* 튜토리얼 중엔 기록·세이브에 반영하지 않는다 */
     var g = BY_ID[gid]; if (!g) return false;
     var keys = scanKeys(g), n = 0, changed = false, k;
     for (k in keys) n++;
@@ -5451,6 +5788,8 @@ window.__GAMES__ = [
     var metaKey = '__ss__.' + id;
     var mem = {}, timer = 0, lastPost = 0, dirty = false, lastSig = '';
     var real = null, realOK = false;
+    /* 튜토리얼 중인가 — 게임들은 window.__PGTUT.on 을 보고 목숨을 지킨다 */
+    try { window.__PGTUT = { v: 1, on: !!cfg.tut, gid: id }; } catch (e) { }
     function str(v) { return (v === null || v === undefined) ? '' : String(v); }
     function isOurs(k) {
       return typeof k === 'string' && (k.indexOf(prefix) === 0 || k === metaKey);
@@ -5569,7 +5908,9 @@ window.__GAMES__ = [
   }
 
   function gsavePrelude(g) {
-    var cfg = { id: g.id, prefix: prefixOf(g), seed: gsaveSeed(g) };
+    var tut = false;
+    try { tut = !tutSeen(g.id); } catch (e) { tut = false; }
+    var cfg = { id: g.id, prefix: prefixOf(g), seed: gsaveSeed(g), tut: tut };
     var json = JSON.stringify(cfg).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     return '<script>(' + PGB.toString() + ')(' + json + ');<\/script>';
   }
@@ -5584,12 +5925,14 @@ window.__GAMES__ = [
   /* 게임이 보낸 저장 값 — 같은 오리진이면 동기 호출로 들어온다 */
   window.__pgSaveSink = function (gid, keys, at) {
     if (!BY_ID[gid]) return;
+    if (tutActive(gid)) return;          /* 튜토리얼 중 세이브는 버린다 */
     gsaveWrite(gid, keys, at);
   };
   window.addEventListener('message', function (ev) {
     var d = ev.data;
     if (!d || d.t !== 'pg.save' || typeof d.id !== 'string') return;
     if (!BY_ID[d.id]) return;
+    if (tutActive(d.id)) return;
     if (current && current.frame && ev.source && ev.source !== current.frame.contentWindow) return;
     gsaveWrite(d.id, d.keys, d.at);
   });
@@ -6216,10 +6559,12 @@ window.__GAMES__ = [
     if (!g || current || !VISIBLE[id]) return;   /* 이 계정에 숨김 처리된 게임은 바로 실행도 막는다 */
     lastFocus = document.activeElement;
     applyRegistry(g);
+    homeFsWasOn = fsElement() === document.documentElement;   /* 홈 전체화면 유지 판단용 */
     collect(id);
     viewTitle.textContent = g.name;
     viewGenre.innerHTML = '<span>' + g.genre + '</span><span class="tb-live" id="viewTime">00:00</span>';
     stage.style.setProperty('--stage-glow', g.accent + '66');
+    if (!homeFsWasOn && fsWide && fsWideOwner === 'game') setWide(false, true);
     view.classList.remove('closing');
     view.classList.add('show');
     view.setAttribute('aria-hidden', 'false');
@@ -6248,7 +6593,17 @@ window.__GAMES__ = [
       coach = window.PocketCoach.make({
         win: win, doc: doc, game: g.id, steps: steps,
         seen: tutSeen(g.id),
-        onDone: function (gid) { tutMark(gid); }
+        onStart: function (gid) {
+          var gg = BY_ID[gid];
+          if (gg) tutSessionStart(gg);
+        },
+        onEnd: function (gid) {
+          tutSessionEnd(gid);
+        },
+        onDone: function (gid) {
+          /* 완료·건너바뀜 기록만 저장 (튜토리얼 완료는 기억한다) */
+          tutMark(gid);
+        }
       });
     } catch (e) { coach = null; }
   }
@@ -6261,6 +6616,14 @@ window.__GAMES__ = [
     stage.innerHTML = '';
     stage.classList.remove('ready');
     stopCoach();
+    /* 튜토리얼이 열릴 게임이라면, 게임이 첫 세이브를 쓰기 전 상태를 미리 떠 둔다 */
+    try {
+      TUTS.pending = (!tutSeen(g.id)) ? {
+        gid: g.id, keys: gameKeysOf(g),
+        reg: registry.games[g.id] ? cloneObj(registry.games[g.id]) : null,
+        bridge: gsaveRead(g.id) ? cloneObj(gsaveRead(g.id)) : null
+      } : null;
+    } catch (e) { TUTS.pending = null; }
     var loader = el('div', 'loader', '<div class="loader-in"><div class="spin"></div><span>' + g.name + ' 준비 중…</span></div>');
     stage.appendChild(loader);
     var f = document.createElement('iframe');
@@ -6295,7 +6658,12 @@ window.__GAMES__ = [
         }
       });
     }
-    else f.srcdoc = gsaveInject(g.html, gsavePrelude(g));
+    else {
+      var ghtml = g.html;
+      /* 튜토리얼 중 목숨 무한 — 게임 코드에 보호 장치를 심는다 */
+      try { if (window.PocketGuard) ghtml = window.PocketGuard.patch(g.id, ghtml); } catch (e) { }
+      f.srcdoc = gsaveInject(ghtml, gsavePrelude(g));
+    }
     stage.appendChild(f);
     current = { gid: g.id, frame: f, startedAt: Date.now() };
     lastW = stage.clientWidth;
@@ -6322,13 +6690,17 @@ window.__GAMES__ = [
   }
   function closeGame(opts) {
     opts = opts || {};
+    /* 게임 화면 전체화면은 홈으로 나가기 전에 먼저 푼다 (숨긴 뒤에 풀면 멈춘 화면이 남는다) */
+    releaseGameFs();
     if (!current) return;
     var rec = current;
+    /* 튜토리얼만 하고 나가면: 세이브를 원래대로 돌리고 기록도 남기지 않는다 */
+    if (tutActive(rec.gid)) tutSessionEnd(rec.gid, { noRemount: true });
     /* 게임에 저장 신호를 보내고 즉시 읽는다 */
     flushFrame(rec);
     var changed = collect(rec.gid);
     var secs = Math.max(0, (Date.now() - rec.startedAt) / 1000);
-    if (secs > 2) {
+    if (secs > 2 && !rec.tut) {
       state.stats[rec.gid] = (state.stats[rec.gid] || 0) + secs;
       saveStats();
       refreshTimes();
@@ -6336,7 +6708,7 @@ window.__GAMES__ = [
     }
     var gid = rec.gid;
     setTimeout(function () { collect(gid); }, 120);
-    try { if (account) cloudPush(account.id, captureSnapshot()); } catch (e) { }
+    try { if (account && !rec.tut) cloudPush(account.id, captureSnapshot()); } catch (e) { }
     persistRegistry();
     current = null;
     stopTicker();
@@ -6352,6 +6724,7 @@ window.__GAMES__ = [
       view.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
       document.body.classList.remove('home-behind');
+      releaseGameFs();                       /* 비동기로 늦게 남은 전체화면까지 한 번 더 정리 */
       renderRecent();
       renderStats();
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { } }
@@ -6362,10 +6735,12 @@ window.__GAMES__ = [
   function refreshGame() {
     if (!current) return;
     var g = BY_ID[current.gid];
+    var wasTut = tutActive(g.id);
+    if (wasTut) tutSessionRestore();   /* 튜토리얼 중이면 세이브 원복 후 새로 연다 */
     flushFrame(current);
     collect(g.id);
     var secs = Math.max(0, (Date.now() - current.startedAt) / 1000);
-    if (secs > 2) { state.stats[g.id] = (state.stats[g.id] || 0) + secs; saveStats(); refreshTimes(); }
+    if (secs > 2 && !wasTut) { state.stats[g.id] = (state.stats[g.id] || 0) + secs; saveStats(); refreshTimes(); }
     teardownFrame(current.frame);
     current = null;
     stopTicker();
@@ -6379,6 +6754,9 @@ window.__GAMES__ = [
      인앱 웹뷰처럼 Fullscreen API 가 막힌 환경은 상하단 여백을 줄인
      몰입(와이드) 모드로 물러서고 토스트로 알린다. */
   var fsWide = false;                       /* 폴백 상태 */
+  var fsWideOwner = null;                   /* 'home' | 'game' — 폴백을 누가 켰는지 */
+  var fsExiting = false;                    /* exitFullscreen 진행 중 표시 */
+  var homeFsWasOn = false;                  /* 게임에 들어가기 전 홈이 전체화면이었는지 */
   function fsElement() {
     return document.fullscreenElement || document.webkitFullscreenElement ||
       document.mozFullScreenElement || document.msFullscreenElement || null;
@@ -6394,44 +6772,78 @@ window.__GAMES__ = [
     } catch (e) { return false; }
   }
   function fsExit() {
+    if (fsExiting) return false;               /* 이미 빠져나오는 중 */
     var fn = document.exitFullscreen || document.webkitExitFullscreen ||
       document.webkitCancelFullScreen || document.mozCancelFullScreen || document.msExitFullscreen;
     if (!fn) return false;
     try {
       var p = fn.call(document);
-      return (p && typeof p.then === 'function') ? p : true;
+      if (p && typeof p.then === 'function') {
+        fsExiting = true;
+        var done = function () { fsExiting = false; onFsChange(); };
+        p.then(done, done);                    /* 거부돼도 상태는 다시 읽는다 */
+        return p;
+      }
+      return true;
     } catch (e) { return false; }
   }
-  function setWide(on, quiet) {
+  function setWide(on, quiet, owner) {
     fsWide = !!on;
+    fsWideOwner = fsWide ? (owner || fsWideOwner || 'home') : null;
     document.body.classList.toggle('fs-wide', fsWide);
     if (!quiet) toast(fsWide ? '전체화면이 막혀 있어서 넓게 볼게 · 다시 누르면 원래대로' : '원래 화면으로 돌아왔어', 'ok');
     onFsChange();
   }
   /* target 을 전체화면으로 → 실패하면 와이드 폴백 */
-  function goFullscreen(target) {
+  function goFullscreen(target, owner) {
+    /* 게임을 이미 닫았거나 대상이 화면에서 사라졌으면 폴백을 켜지 않는다
+       (늦게 도착한 성공/거부 통지가 홈에 fs-wide 를 남기는 것을 막는다) */
+    var alive = function () {
+      try { return document.contains(target) && target.getClientRects().length > 0; } catch (e) { return false; }
+    };
+    var fallback = function () { if (alive()) setWide(true, false, owner); };
     var r = fsRequest(target);
-    if (r === null || r === false) { setWide(true); return; }
+    if (r === null || r === false) { fallback(); return; }
     var settle = function () {
       /* 일부 웹뷰는 성공을 알리고도 실제로는 전체화면이 안 된다 */
-      setTimeout(function () { if (!fsElement()) setWide(true); }, 280);
+      setTimeout(function () { if (!fsElement()) fallback(); }, 280);
     };
     if (r === true) { settle(); return; }
-    r.then(settle, function () { setWide(true); });
+    r.then(settle, fallback);
   }
   function toggleHomeFs() {
     if (fsElement()) { fsExit(); return; }
     if (fsWide) { setWide(false); return; }
-    goFullscreen(document.documentElement);
+    goFullscreen(document.documentElement, 'home');
   }
   function toggleFs() {
-    var now = fsElement();
-    if (now === view) { fsExit(); return; }   /* 게임 화면 전체화면 끄기 */
+    /* 게임 화면·홈 어느 쪽이 전체화면이든 버튼은 '끄기'로 동작한다.
+       (홈 전체화면 안에서 게임을 열면 이미 화면을 꽉 채우므로 view 를 또 올릴 필요가 없다) */
+    if (fsElement() || fsExiting) { fsExit(); return; }
     if (fsWide) { setWide(false); return; }
-    goFullscreen(view);
+    goFullscreen(view, 'game');
+  }
+  /* 전체화면 요소가 화면에서 사라졌는데(예: 게임 view 를 숨김) 전체화면 상태가
+     남아 있으면 문서가 마지막 프레임에 얼어붙은 것처럼 보인다. 그때 강제로 빠져나온다. */
+  function dropOrphanFs() {
+    var el = fsElement();
+    if (!el || el === document.documentElement || el === document.body) return false;
+    var gone = false;
+    try { gone = !document.contains(el) || el.getClientRects().length === 0; } catch (e) { }
+    if (gone && !fsExiting) { fsExit(); return true; }
+    return false;
+  }
+  /* 게임을 닫을 때 게임 때문에 켜진 전체화면·와이드 모드만 되돌린다.
+     홈 전체화면(documentElement)은 사용자가 홈에서 켠 상태이므로 건드리지 않는다. */
+  function releaseGameFs() {
+    var el = fsElement();
+    if (el && el !== document.documentElement && el !== document.body) fsExit();
+    if (fsWide && fsWideOwner === 'game') setWide(false, true);
+    onFsChange();
   }
   function onFsChange() {
     var on = fsOn();
+    if (!fsExiting) dropOrphanFs();
     var b = $('#fsBtn');
     if (b) {
       b.innerHTML = icon(on ? 'shrink' : 'expand');
@@ -7055,6 +7467,10 @@ window.__GAMES__ = [
     },
     coach: function () { return coach ? coach.state() : null; },
     coachOpen: function () { return coach ? coach.open(true) : false; },
+    /* 튜토리얼 안전판 (테스트·디버그용) */
+    tutSession: function () {
+      return { on: TUTS.on, gid: TUTS.gid, at: TUTS.at, keys: TUTS.keys ? Object.keys(TUTS.keys).length : 0 };
+    },
     /* 계정 (테스트·디버그용) — 모두 이 기기 안에서만 동작한다 */
     account: function () { return account ? { id: account.id, nick: account.nick, created: account.created, cloud: !!account.cloud, sb: account.sb || null } : null; },
     accounts: function () { return accounts.users.map(function (u) { return { id: u.id, nick: u.nick, created: u.created, lastLogin: u.lastLogin }; }); },
