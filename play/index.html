@@ -311,9 +311,19 @@ input{font-family:inherit}
 .hud-right{display:flex;gap:6px;pointer-events:auto}
 .hud-round{width:34px;height:34px;border-radius:50%;background:#080D17cc;border:1px solid var(--line2);font-size:14px;font-weight:800;
   display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
-.hud-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;z-index:7;pointer-events:none}
+.hud-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;z-index:7;pointer-events:none;width:min(92vw,360px)}
 .hud-center .big{font-size:26px;font-weight:900;letter-spacing:-.6px;text-shadow:0 4px 24px #000}
 .hud-center .sub{margin-top:6px;font-size:13px;color:#CBD6E8}
+/* 결과 카드 — 승리/패배 화면이 배경에 묻히지 않게 */
+.hud-center .res-card{background:linear-gradient(180deg,rgba(11,22,34,.94),rgba(6,12,20,.96));
+  border:1px solid #2BE0C055;border-radius:18px;padding:18px 18px 16px;
+  box-shadow:0 18px 50px #000a,0 0 0 1px #ffffff0a inset;backdrop-filter:blur(10px);animation:pop .24s}
+.hud-center .res-card .big{font-size:23px;line-height:1.25}
+.hud-center .res-card .sub{font-size:12.5px;color:#C7D4E6;margin-top:8px;line-height:1.5}
+.res-btns{display:flex;gap:9px;margin-top:16px;pointer-events:auto}
+.res-btns button{flex:1;min-width:0;padding:11px 10px;border-radius:13px;font-size:13px;font-weight:900;
+  background:linear-gradient(180deg,#8BF1FF,#3DE1FF);color:#04121A;border:0}
+.res-btns button.ghost{background:#ffffff12;color:#D7E2F2;border:1px solid var(--line2)}
 .toast{position:absolute;left:50%;top:22%;transform:translateX(-50%) translateY(-6px);background:#0B1220e0;border:1px solid var(--line2);
   padding:9px 15px;border-radius:12px;font-size:12.5px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:8;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -3759,15 +3769,14 @@ MW.Horror = (() => {
     const sess = session;
     const el = $('#hud-center');
     el.classList.remove('hidden');
-    el.innerHTML = win
-      ? `<div class="big" style="color:#7BFFB2">🏃 탈출 성공!</div><div class="sub">어둠을 뚫고 살아 나왔어. 멋졌어!</div>`
-      : `<div class="big" style="color:#FF6B6B">💀 전멸…</div><div class="sub">괴물이 너무 빨랐어. 다시 도전해 보자!</div>`;
+    el.innerHTML = `<div class="res-card">
+      <div class="big" style="color:${win ? '#7BFFB2' : '#FF6B6B'}">${win ? '🏃 탈출 성공!' : '💀 전멸…'}</div>
+      <div class="sub">${win ? '어둠을 뚫고 살아 나왔어. 멋졌어!' : '괴물이 너무 빨랐어. 다시 도전해 보자!'}</div>
+      <div class="res-btns"><button id="hg-again">로비로 돌아가기</button></div>
+    </div>`;
+    const b = $('#hg-again'); if (b) b.onclick = () => { MW.quitGame(); };
     MW.audio.tone(win ? 660 : 180, 0.5, win ? 'sine' : 'sawtooth', 0.16, win ? 300 : -90);
-    endTimers.push(setTimeout(() => {
-      el.innerHTML += `<div style="margin-top:14px;pointer-events:auto"><button id="hg-again" class="btn-primary" style="max-width:220px;margin:0 auto">로비로 돌아가기</button></div>`;
-      const b = $('#hg-again'); if (b) b.onclick = () => { MW.quitGame(); };
-    }, 1600));
-    endTimers.push(setTimeout(() => { if (ended && session === sess) MW.quitGame(); }, 9000));
+    endTimers.push(setTimeout(() => { if (ended && session === sess) MW.quitGame(); }, 15000));
   }
 
   function showHelp() {
@@ -5662,21 +5671,17 @@ MW.Defense = (() => {
     $('#hud-center').classList.remove('hidden');
     if (host && MW.state.room) { try { MW.Net.send('game', { t: 'over', win: !!win }); } catch (e) {} }
     const el = $('#hud-center');
-    el.innerHTML = `<div class="big" style="color:${win ? '#7BFFB2' : '#FF6B6B'}">${win ? '🛡️ 코어 방어 성공!' : '💥 코어 파괴…'}</div>
-      <div class="sub">${win ? '8웨이브 완파! ' : ''}웨이브 ${wave} · 처치 ${stats.kills} · 내 코인 ${gold}</div>`;
-    const sess = session;
+    const canRetry = host || !MW.state.room;
+    el.innerHTML = `<div class="res-card">
+      <div class="big" style="color:${win ? '#7BFFB2' : '#FF6B6B'}">${win ? '🛡️ 코어 방어 성공!' : '💥 코어 파괴…'}</div>
+      <div class="sub">${win ? '8웨이브 완파! · ' : ''}처치 ${stats.kills} · 내 코인 ${gold}</div>
+      <div class="res-btns">${canRetry ? '<button id="df-retry">🔁 다시 도전</button>' : ''}
+        <button id="df-again"${canRetry ? ' class="ghost"' : ''}>로비로 돌아가기</button></div>
+    </div>`;
+    const r = $('#df-retry'); if (r) r.onclick = () => restart();
+    const b2 = $('#df-again'); if (b2) b2.onclick = () => MW.quitGame();
     MW.audio.tone(win ? 620 : 150, .6, win ? 'sine' : 'sawtooth', .18, win ? 280 : -70);
     if (win) MW.audio.waveClear();
-    endTimers.push(setTimeout(() => {
-      if (!ended || session !== sess) return;
-      const box = document.createElement('div');
-      box.style.cssText = 'margin-top:14px;pointer-events:auto;display:flex;gap:8px;justify-content:center';
-      box.innerHTML = `<button id="df-retry" class="btn-primary" style="max-width:150px">🔁 다시 도전</button>
-        <button id="df-again" class="btn-primary" style="max-width:150px;opacity:.8">로비로</button>`;
-      el.appendChild(box);
-      const r = $('#df-retry'); if (r) r.onclick = () => restart();
-      const b2 = $('#df-again'); if (b2) b2.onclick = () => MW.quitGame();
-    }, 1400));
   }
 
   function showHelp() {
