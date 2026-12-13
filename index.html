@@ -3988,6 +3988,13 @@ window.__GAMES__ = [
     }
     return true;
   }
+  /* 튜토리얼 중에 탭을 닫거나 앱을 나가도 튜토리얼의 임시 저장이 남지 않게 */
+  window.addEventListener('pagehide', function () {
+    if (TUTS.on) { try { tutSessionRestore(); } catch (e) { } }
+  });
+  window.addEventListener('beforeunload', function () {
+    if (TUTS.on) { try { tutSessionRestore(); } catch (e) { } }
+  });
   /* 튜토리얼이 끝난 뒤 같은 게임을 원래 세이브로 새로 연다 */
   function remountGame(gid) {
     var g = BY_ID[gid];
