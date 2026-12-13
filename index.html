@@ -3630,7 +3630,8 @@ window.__GAMES__ = [
       ['function finishRun(why) {', 'function finishRun(why) { ' + G + '{ return; }']
     ],
     'fruit-slice': [
-      ['S.lives -= 1;', 'S.lives -= 1; ' + G + '{ S.lives = 3; }']
+      ['S.lives -= 1;', 'S.lives -= 1; ' + G + '{ S.lives = 3; }'],
+      ['end(\'bomb\');', G + '{ /* 튜토리얼: 폭탄을 베어도 계속 */ } else end(\'bomb\');']
     ],
     'watermelon-merge': [
       ['function endGame() {', 'function endGame() { ' + G + '{ return; }']
