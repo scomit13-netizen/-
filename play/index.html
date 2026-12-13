@@ -329,9 +329,13 @@ input{font-family:inherit}
 .js-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
   background:radial-gradient(circle at 40% 35%,#BFEFFF,#3DE1FF 65%,#0E7C9B);box-shadow:0 6px 18px #0008,0 0 22px #3DE1FF55}
 .touch-right{position:absolute;right:16px;bottom:calc(52px + var(--safe-b));display:flex;align-items:flex-end;gap:12px;pointer-events:auto}
-.act-btn{width:76px;height:76px;border-radius:50%;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 40% 32%,#FFF2C7,#FFC44D 60%,#C98A12);color:#241700;box-shadow:0 8px 22px #0009,0 0 20px #FFC44D44;touch-action:none}
+.act-btn{position:relative;width:76px;height:76px;border-radius:50%;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 32%,#FFF2C7,#FFC44D 60%,#C98A12);color:#241700;box-shadow:0 8px 22px #0009,0 0 20px #FFC44D44;touch-action:none;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 손가락이 원 테두리를 살짝 벗어나도 눌린 것으로 — 엄지 사격이 자꾸 빗나가지 않게 */
+.act-btn:before{content:"";position:absolute;inset:-14px;border-radius:50%}
 .act-btn.fire{width:66px;height:66px;background:radial-gradient(circle at 40% 32%,#D9FFF2,#3FE0B0 60%,#128A6C);color:#04120E}
+.act-btn.fire:before{inset:-18px}
 .act-btn:active{transform:scale(.94)}
 .act-btn.dim{opacity:.4}
 .def-hud{position:absolute;left:0;right:0;bottom:calc(8px + var(--safe-b));z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
@@ -1683,7 +1687,9 @@ MW.Net = (() => {
   function off(ev) { if (listeners[ev]) listeners[ev].length = 0; }
   function send(event, payload) {
     if (!roomCh) return;
-    roomCh.send({ type: 'broadcast', event, payload });
+    /* 채널이 막 닫혔거나 끊긴 순간에도 게임 로직이 멈추지 않게 */
+    try { roomCh.send({ type: 'broadcast', event, payload }); }
+    catch (e) { console.warn('send 실패', event, e && e.message); }
   }
   function trackRoom(info) { if (roomCh) roomCh.track(info); }
 
@@ -2661,6 +2667,8 @@ MW.Horror = (() => {
   let monster = null, monsterMesh = null;
   let host = false, hs = null, posTimer = 0, stateTimer = 0, hbTimer = 0;
   let running = false, ended = false, tStart = 0;
+  let session = 0;                                // 이번 판 식별자 — 이전 판의 종료 타이머가 다음 게임을 끄지 않게
+  let endTimers = [];
   let raycaster = null;
   let dustT = 0;
   let monsterFrozen = false;
@@ -3155,7 +3163,9 @@ MW.Horror = (() => {
   function start(seed, opts) {
     stop();
     ended = false;
-    host = !MW.state.room || MW.state.room.host_id === MW.state.me.id || (opts && opts.solo);
+    session++;
+    /* 방장 여부 — opts 가 없을 때 undefined 가 새어 들어가지 않도록 불리언으로 고정 */
+    host = !!(!MW.state.room || MW.state.room.host_id === MW.state.me.id || (opts && opts.solo));
     initScene();
     buildMaze(seed);
     const info = buildWorld(seed);
@@ -3255,6 +3265,8 @@ MW.Horror = (() => {
 
   function stop() {
     running = false;
+    endTimers.forEach((t) => clearTimeout(t));
+    endTimers = [];
     MW.onGameChat = null;
     MW.onHostChange = null;
     MW.Touch.stop();
@@ -3451,7 +3463,10 @@ MW.Horror = (() => {
       if (tgt) {
         const dd = Math.hypot(tgt.x - e.pos.x, tgt.z - e.pos.z);
         if (dd > 1.7) {
-          e.botPath = e.botPath || bfsPath(e.pos, tgt);
+          if (!e.botPath) {
+            const p = bfsPath(e.pos, tgt);
+            e.botPath = p && p.length > 1 ? p.slice(1) : null;   /* 자기 칸은 건너뛴다 */
+          }
           if (e.botPath && e.botPath.length) {
             const nxt = e.botPath[0];
             const dx = nxt.x - e.pos.x, dz = nxt.z - e.pos.z, d2 = Math.hypot(dx, dz) || 1;
@@ -3521,7 +3536,7 @@ MW.Horror = (() => {
     }
 
     // 괴물 AI
-    if (monster && !monsterFrozen) {
+    if (monster && !monsterFrozen && !ended) {
       const m = monster;
       let prey = null, best = 1e9;
       for (const [id, e] of players) {
@@ -3533,15 +3548,32 @@ MW.Horror = (() => {
       if (prey) {
         m.state = best < 12 ? 'chase' : 'patrol';
         m.speed = best < 6 ? 2.9 : 2.2;
+        /* 경로는 0.6초마다 다시 계산한다. 단 첫 점(괴물이 서 있는 칸의 중심)은 따라가지 않는다 —
+           그 점을 쫓으면 앞뒤로 조금씩 떨기만 하고 영원히 다음 칸으로 못 넘어갔다.
+           (= "괴물이 안 움직여" 의 원인) */
         if (!m.path || m.pathT === undefined || nowS() - m.pathT > 0.6) {
-          m.path = bfsPath(m.pos, prey); m.pathT = nowS();
+          const raw = bfsPath(m.pos, prey);
+          m.path = raw ? raw.slice(1) : null;
+          m.blocked = !raw;
+          m.pathT = nowS();
         }
-        if (m.path && m.path.length) {
-          const nxt = m.path[0];
-          const dx = nxt.x - m.pos.x, dz = nxt.z - m.pos.z;
-          const dd = Math.hypot(dx, dz);
-          if (dd < 0.25) m.path.shift();
-          else { m.pos.x += dx / dd * m.speed * dt; m.pos.z += dz / dd * m.speed * dt; }
+        if (!m.blocked) {
+          /* 이미 도착한 경유지는 즉시 건너뛴다 */
+          let tx = prey.x, tz = prey.z, onRoad = false;
+          while (m.path && m.path.length) {
+            const nxt = m.path[0];
+            const dd = Math.hypot(nxt.x - m.pos.x, nxt.z - m.pos.z);
+            if (dd < 0.45) { m.path.shift(); continue; }
+            tx = nxt.x; tz = nxt.z; onRoad = true; break;
+          }
+          const dx = tx - m.pos.x, dz = tz - m.pos.z;
+          const dd2 = Math.hypot(dx, dz) || 1;
+          const stop = onRoad ? 0 : 1.3;      /* 마지막 목적지(사람)에 붙으면 멈추고 공격 */
+          if (dd2 > stop) {
+            const step = Math.min(dd2, m.speed * dt);
+            m.pos.x += dx / dd2 * step;
+            m.pos.z += dz / dd2 * step;
+          }
         }
         // 공격
         m.atkCd -= dt;
@@ -3710,7 +3742,6 @@ MW.Horror = (() => {
       posTimer += dt;
       if (posTimer > 0.08) { posTimer = 0; sendMyPose(); }
     }
-    if (!host && MW.state.room && monsterMesh) updateMonster(dt);
     refreshHudListThrottled(dt);
     renderer.render(scene, camera);
   }
@@ -3725,17 +3756,18 @@ MW.Horror = (() => {
   function endGame(win, solo) {
     if (ended) return;
     ended = true;
+    const sess = session;
     const el = $('#hud-center');
     el.classList.remove('hidden');
     el.innerHTML = win
       ? `<div class="big" style="color:#7BFFB2">🏃 탈출 성공!</div><div class="sub">어둠을 뚫고 살아 나왔어. 멋졌어!</div>`
       : `<div class="big" style="color:#FF6B6B">💀 전멸…</div><div class="sub">괴물이 너무 빨랐어. 다시 도전해 보자!</div>`;
     MW.audio.tone(win ? 660 : 180, 0.5, win ? 'sine' : 'sawtooth', 0.16, win ? 300 : -90);
-    setTimeout(() => {
+    endTimers.push(setTimeout(() => {
       el.innerHTML += `<div style="margin-top:14px;pointer-events:auto"><button id="hg-again" class="btn-primary" style="max-width:220px;margin:0 auto">로비로 돌아가기</button></div>`;
-      $('#hg-again').onclick = () => { MW.quitGame(); };
-    }, 1600);
-    setTimeout(() => { if (ended) MW.quitGame(); }, 9000);
+      const b = $('#hg-again'); if (b) b.onclick = () => { MW.quitGame(); };
+    }, 1600));
+    endTimers.push(setTimeout(() => { if (ended && session === sess) MW.quitGame(); }, 9000));
   }
 
   function showHelp() {
@@ -3791,6 +3823,10 @@ MW.Horror = (() => {
     },
     monsterAt: (x, z) => { if (monster) { monster.pos.set(x, 0, z); } },
     freezeMonster: (v) => { monsterFrozen = !!v; },
+    monsterInfo: () => (monster ? { x: monster.pos.x, z: monster.pos.z, state: monster.state,
+      path: monster.path ? monster.path.length : null, frozen: monsterFrozen } : null),
+    get host() { return host; },
+    get escaped() { return hs ? hs.escaped : null; },
     doorDebug: () => doors.map((d) => ({ x: d.x, z: d.z })),
     get running() { return running; },
     get self() { return self; }
@@ -3845,6 +3881,8 @@ MW.Defense = (() => {
   let gold = 180, weapon = 'rifle', weaponCd = 0, aim = new THREE.Vector3(0, 0, -1), aimYaw = 0;
   let firing = false, recoil = 0, shake = 0, buildMode = null, ghost = null, ghostOk = false;
   let tState = 0, tPose = 0, spawnQueue = [], bossId = 0, uiT = 0, lastDst = 0, needT = 0;
+  let session = 0;                    // 이번 판 식별자 — 이전 판 타이머가 다음 판 UI를 건드리지 않게
+  let endTimers = [];
   let flashLight = null, aimRing = null;
   let lastAtkSfx = 0;
   const stats = { shots: { blade: 0, rifle: 0, shotgun: 0, launcher: 0, tesla: 0 }, kills: 0, damage: 0, built: 0 };
@@ -4301,6 +4339,17 @@ MW.Defense = (() => {
       depthWrite: false, blending: THREE.AdditiveBlending }));
     glow.scale.set(1.5, 1.5, 1); glow.position.y = 1.1; g.add(glow);
     parts.glow = glow;
+    /* 피격 발광에 쓸 재질 목록을 미리 캐시 — 예전에는 매 프레임 적마다 traverse 로
+       씬그래프를 훑었고(웨이브 8 = 적 22마리 × 수십 노드), 공용 재질까지 건드렸다. */
+    const flashMats = [];
+    g.traverse((o) => {
+      const m = o.material;
+      if (!m || !m.emissive || typeof m.emissiveIntensity !== 'number') return;
+      if (m === MAT.metal || m === MAT.lightMetal || m === MAT.skin || m === MAT.pants) return;
+      if (m.emissive.getHex() === 0) return;
+      flashMats.push({ m, base: m.emissiveIntensity });
+    });
+    parts.flashMats = flashMats;
     g.userData.parts = parts;
     return g;
   }
@@ -4348,10 +4397,8 @@ MW.Defense = (() => {
   function start(seed, opts) {
     stop();
     ended = false;
-    host = !MW.state.room || MW.state.room.host_id === MW.state.me.id || (opts && opts.solo);
-    if (!host && MW.state.room) {
-      host = false;
-    }
+    session++;
+    host = !!(!MW.state.room || MW.state.room.host_id === MW.state.me.id || (opts && opts.solo));
     weapon = (MW.state.prefWeapon && WEAPONS[MW.state.prefWeapon]) ? MW.state.prefWeapon : 'rifle';
     stats.shots = { blade: 0, rifle: 0, shotgun: 0, launcher: 0, tesla: 0 };
     stats.kills = 0; stats.damage = 0; stats.built = 0;
@@ -4433,6 +4480,8 @@ MW.Defense = (() => {
 
   function stop() {
     running = false;
+    endTimers.forEach((t) => clearTimeout(t)); endTimers = [];
+    clearTimeout(showPhase._t);
     MW.onGameChat = null;
     MW.onHostChange = null;
     MW.Touch.stop();
@@ -4469,9 +4518,17 @@ MW.Defense = (() => {
     }
     const fire = $('#btn-fire');
     fire.textContent = '🔫';
-    fire.onpointerdown = (e) => { e.preventDefault(); input.hold = true; fire.classList.add('dim'); };
-    const up = (e) => { if (e) e.preventDefault(); input.hold = false; fire.classList.remove('dim'); };
-    fire.onpointerup = up; fire.onpointercancel = up; fire.onpointerleave = up;
+    /* 눌림은 포인터 캡처로 붙잡는다 — 손가락이 버튼 테두리를 살짝 벗어나도 사격이 끊기지 않게.
+       아주 짧은 탭(한 프레임보다 짧음)도 반드시 한 발 나가도록 firing 래치를 같이 세운다. */
+    fire.onpointerdown = (e) => {
+      if (e) { e.preventDefault(); try { fire.setPointerCapture(e.pointerId); } catch (_) {} }
+      input.hold = true; firing = true; fire.classList.add('dim');
+    };
+    const up = (e) => {
+      if (e) { try { if (fire.hasPointerCapture && fire.hasPointerCapture(e.pointerId)) fire.releasePointerCapture(e.pointerId); } catch (_) {} }
+      input.hold = false; fire.classList.remove('dim');
+    };
+    fire.onpointerup = up; fire.onpointercancel = up; fire.onlostpointercapture = up; fire.onpointerleave = up; fire.oncontextmenu = (e) => e.preventDefault();
 
     /* 짧은 탭 = 포탑 설치 (빌드 모드일 때) */
     const layer = document.getElementById('touch-catch');
@@ -4767,15 +4824,17 @@ MW.Defense = (() => {
   function killEnemy(e, byId) {
     if (e.dead) return;
     e.dead = true;
-    scene.remove(e.g);
-    deathBurst(e);
+    /* 목록에서 먼저 뺀다 — 연출/보상/네트워크 어느 것이 실패해도
+       '죽었는데 목록에 남은' 적 때문에 웨이브가 영원히 안 끝나는 일이 없도록 */
+    enemies = enemies.filter((x) => x !== e);
+    try { scene.remove(e.g); } catch (err) {}
     stats.kills++;
+    try { deathBurst(e); } catch (err) {}
     if (host) {
       const n = ENEMY[e.type].score;
-      awardGold(byId, n);
+      try { awardGold(byId, n); } catch (err) {}
       MW.Net.send('game', { t: 'fx', kind: 'kill', x: +e.x.toFixed(1), z: +e.z.toFixed(1), type: e.type });
     }
-    enemies = enemies.filter((x) => x !== e);
     if (e.type === 'boss') { MW.toast('💥 보스 처치!'); $('#boss-bar').classList.add('hidden'); }
     updateBuildBar();
   }
@@ -4979,7 +5038,8 @@ MW.Defense = (() => {
     }
 
     weaponCd = Math.max(0, weaponCd - dt);
-    if ((input.hold || firing) && !self.down) { fire(); }
+    if ((input.hold || firing) && !self.down && !ended) { fire(); }
+    firing = false;   /* 탭 래치는 한 번만 소비 */
     recoil = Math.max(0, recoil - dt * 4.2);
 
     const ent = players.get(self.id);
@@ -5040,12 +5100,13 @@ MW.Defense = (() => {
 
   /* ───────────────── 적 업데이트 (호스트) ───────────────── */
   function hostTick(dt) {
+    if (ended) return;
     if (phase === 'prep') {
       waveTimer -= dt;
       if (waveTimer <= 0) startWave();
     } else if (phase === 'fight') {
       fightTimer += dt;
-      const alive = enemies.length;
+      const alive = enemies.reduce((n, e) => n + (e.dead ? 0 : 1), 0);
       if (!alive && !spawnQueue.length && fightTimer > 1.1) endWave();
     }
     // 스폰 큐
@@ -5115,8 +5176,15 @@ MW.Defense = (() => {
         if (parts.body) parts.body.scale.y = 1 + Math.sin(sp * 2) * .03;
         if (parts.aura) parts.aura.rotation.z += dt * 1.6;
       }
-      if (e.flash > 0) e.g.traverse((o) => { if (o.material && o.material.emissiveIntensity !== undefined) o.material.emissiveIntensity = 1.6; });
-      else if (e.type !== 'boss') e.g.traverse((o) => { if (o.material && o.material.emissiveIntensity !== undefined && o.material.emissiveIntensity > .3) o.material.emissiveIntensity = .22; });
+      /* 피격 섬광: 상태가 바뀔 때만 재질 값을 쓴다 */
+      const fm = parts && parts.flashMats;
+      if (fm && fm.length) {
+        const on = e.flash > 0;
+        if (on !== !!e.flashOn) {
+          e.flashOn = on;
+          for (const f of fm) f.m.emissiveIntensity = on ? 1.6 : f.base;
+        }
+      }
     }
     // 원격 친구 부활 처리
     for (const [id, p] of players) {
@@ -5168,6 +5236,7 @@ MW.Defense = (() => {
   }
 
   function startWave() {
+    if (ended || phase === 'over') return;
     wave++;
     phase = 'fight';
     fightTimer = 0;
@@ -5190,17 +5259,21 @@ MW.Defense = (() => {
     updateBuildBar();
   }
   function endWave() {
-    phase = 'prep';
-    waveTimer = 10;
     const bonus = 45 + wave * 12;
     gold += bonus;
     updateBuildBar();
     MW.Net.send('game', { t: 'bonus', n: bonus });
-    showPhase('웨이브 클리어! 🎉', `코인 +${bonus} · 10초 뒤 다음 웨이브`);
     MW.audio.waveClear();
-    if (wave >= WIN_WAVE) endGame(true);
+    /* 마지막 웨이브를 지켜냈다 → 승리. 여기서 전장을 멈춘다.
+       (예전엔 prep 으로 돌아가 9웨이브가 또 시작됐고, 그 순간부터 사격이 막혀
+        "8웨이브부터 이상하고 총을 못 쏜다"가 됐다.) */
+    if (wave >= WIN_WAVE) { phase = 'over'; endGame(true); return; }
+    phase = 'prep';
+    waveTimer = 10;
+    showPhase('웨이브 클리어! 🎉', `코인 +${bonus} · 10초 뒤 다음 웨이브`);
   }
   function showPhase(big, sub) {
+    if (ended) return;                 /* 결과 화면을 덮어쓰지 않는다 */
     const el = $('#hud-center');
     el.classList.remove('hidden');
     el.innerHTML = `<div class="big">${big}</div><div class="sub">${sub}</div>`;
@@ -5208,6 +5281,13 @@ MW.Defense = (() => {
     showPhase._t = setTimeout(() => {
       if (running && !ended) el.classList.add('hidden');
     }, 2400);
+  }
+  /* 결과 화면에서 바로 다시 시작 — 방이면 친구들에게도 알린다 */
+  function restart() {
+    const room = MW.state.room;
+    clearTimeout(showPhase._t);
+    if (room) { try { MW.Net.send('game', { t: 'restart', by: MW.state.me.id }); } catch (e) {} }
+    start(Date.now() % 99999);
   }
 
   /* ───────────────── 원격 ───────────────── */
@@ -5240,6 +5320,8 @@ MW.Defense = (() => {
   function onHostMsg(msg) {
     if (!running || !msg) return;
     if (msg.t === 'abort') { MW.toast('방장이 게임을 마쳤어'); MW.gameAborted(); return; }
+    if (msg.t === 'restart') { MW.toast('🔁 방장이 다시 시작했어!'); restart(); return; }
+    if (msg.t === 'over') { if (!ended) endGame(!!msg.win); return; }
     if (msg.t === 'dst' && msg.s) {
       const s = msg.s;
       lastDst = nowS();
@@ -5499,12 +5581,12 @@ MW.Defense = (() => {
   function render(dt) {
     if (!running) return;
     dt = Math.min(dt, .05);
-    updateSelf(dt);
+    if (!ended) updateSelf(dt);
     updateRemote(dt);
     updateCore(dt);
     updateRockets(dt);
     updateFx(dt);
-    if (host) {
+    if (host && !ended) {
       hostTick(dt);
       tState += dt;
       if (tState > .1) { tState = 0; sendHostState(); }
@@ -5567,17 +5649,34 @@ MW.Defense = (() => {
   function endGame(win) {
     if (ended) return;
     ended = true;
+    phase = 'over';
+    spawnQueue = [];
+    /* 결과 화면 뒤에서 적이 계속 몰려오지 않도록 전장을 정리한다 */
+    if (win) {
+      enemies.forEach((e) => { try { scene.remove(e.g); } catch (err) {} });
+      enemies = [];
+      if (coreBits) { coreBits.crystalMat.emissiveIntensity = 2.2; coreBits.halo.intensity = 3.2; }
+      if (core) { spawnRing(0, 0, 0x7BFFB2, 9); spawnParticles(0, 1.2, 0, 0x7BFFB2, 24, .9, 8, .16); }
+    }
+    $('#boss-bar').classList.add('hidden');
+    $('#hud-center').classList.remove('hidden');
+    if (host && MW.state.room) { try { MW.Net.send('game', { t: 'over', win: !!win }); } catch (e) {} }
     const el = $('#hud-center');
-    el.classList.remove('hidden');
     el.innerHTML = `<div class="big" style="color:${win ? '#7BFFB2' : '#FF6B6B'}">${win ? '🛡️ 코어 방어 성공!' : '💥 코어 파괴…'}</div>
-      <div class="sub">웨이브 ${wave} · 처치 ${stats.kills} · 내 코인 ${gold}</div>`;
+      <div class="sub">${win ? '8웨이브 완파! ' : ''}웨이브 ${wave} · 처치 ${stats.kills} · 내 코인 ${gold}</div>`;
+    const sess = session;
     MW.audio.tone(win ? 620 : 150, .6, win ? 'sine' : 'sawtooth', .18, win ? 280 : -70);
     if (win) MW.audio.waveClear();
-    setTimeout(() => {
-      if (!ended) return;
-      el.innerHTML += `<div style="margin-top:14px;pointer-events:auto"><button id="df-again" class="btn-primary" style="max-width:230px;margin:0 auto">로비로 돌아가기</button></div>`;
-      const b = $('#df-again'); if (b) b.onclick = () => MW.quitGame();
-    }, 1400);
+    endTimers.push(setTimeout(() => {
+      if (!ended || session !== sess) return;
+      const box = document.createElement('div');
+      box.style.cssText = 'margin-top:14px;pointer-events:auto;display:flex;gap:8px;justify-content:center';
+      box.innerHTML = `<button id="df-retry" class="btn-primary" style="max-width:150px">🔁 다시 도전</button>
+        <button id="df-again" class="btn-primary" style="max-width:150px;opacity:.8">로비로</button>`;
+      el.appendChild(box);
+      const r = $('#df-retry'); if (r) r.onclick = () => restart();
+      const b2 = $('#df-again'); if (b2) b2.onclick = () => MW.quitGame();
+    }, 1400));
   }
 
   function showHelp() {
@@ -5620,10 +5719,14 @@ MW.Defense = (() => {
     debugAddGold: (n) => { gold += n; updateBuildBar(); },
     debugSpawn: (type, n) => { const e = spawnEnemy(type || 'grunt', n); return e.n; },
     debugWave: (n) => { wave = n; phase = 'prep'; waveTimer = .1; },
+    debugState: () => ({ host, running, ended, phase, wave, waveTimer: +waveTimer.toFixed(2),
+      fightTimer: +fightTimer.toFixed(2), enemies: enemies.length, queue: spawnQueue.length,
+      hold: input.hold, firing, cd: +weaponCd.toFixed(2), weapon }),
     debugKillAll: () => { enemies.slice().forEach((e) => killEnemy(e, self.id)); },
     debugPlace: (type, x, z) => { addTurret({ id: 't' + Date.now().toString(36), type: type || 'mg', x: x || 8, z: z || 0, lvl: 1 }); return true; },
     debugBuild: (type) => { setBuild(type || 'mg'); placeGhost(); return true; },
     debugFire: (w) => { if (w) selectWeapon(w); weaponCd = 0; fire(); return stats.shots[weapon]; },
+    restart,
     debugAim: (x, z) => { aimYaw = Math.atan2(x - self.pos.x, z - self.pos.z); },
     debugFloor: (v) => { let n = 0; scene.traverse((o) => { if (o.userData && o.userData.floor) { o.visible = v !== false; n++; } }); return n; },
     debugLanes: (v) => { let n = 0; scene.traverse((o) => { if (o.userData && o.userData.lane) { o.visible = v !== false; n++; } }); return n; },
@@ -5650,6 +5753,8 @@ MW.Defense = (() => {
     get playerIds() { return Array.from(players.keys()); },
     get enemyList() { return enemies.map((e) => [e.n, e.type, r2(e.x), r2(e.z), Math.round(e.hp)]); },
     get phase() { return phase; },
+    get ended() { return ended; },
+    get spawnQueue() { return spawnQueue.length; },
     get wave() { return wave; },
     get weaponIds() { return WORDER.slice(); },
     get coreHp() { return coreHp; },
