@@ -8336,8 +8336,12 @@ window.__GAMES__ = [
         }
         S.joined = true;
         renderAll();
-        if (S.status === 'playing' && m.status === 'playing' && S.gid) beginRound(S.seed || m.seed, Math.max(Date.now() + 700, +m.startAt || 0));
-        else if (m.status === 'lobby') S.status = 'lobby';
+        /* 이미 시작된 방에 들어왔으면 같은 라운드에 바로 합류 */
+        if (m.status === 'playing' && S.gid) {
+          S.status = 'playing';
+          if (!S.seed) beginRound(+m.seed || 1, Math.max(Date.now() + 1200, +m.startAt || 0));
+          else renderHud();
+        } else if (m.status === 'lobby') S.status = 'lobby';
         break;
       case 'deny':
         if (m.reason === 'full') { toast('방이 꽉 찼어 (최대 ' + S.max + '명)'); }
