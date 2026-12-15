@@ -4037,6 +4037,9 @@ window.__GAMES__ = [
       w.__PGTUT = w.__PGTUT || { v: 1 };
       w.__PGTUT.on = !!on;
       w.__PGTUT.gid = current.gid;
+      /* 튜토리얼이 끝난 뒤에는 확실히 꺼 둔다 — 게임이 새로 만든 전역이
+         없더라도 이 값 하나로 목숨 감소가 원래대로 돌아온다 */
+      if (!on) { try { delete w.__PGTUT; w.__PGTUT = { v: 1, on: false, gid: current.gid }; } catch (e2) { } }
     } catch (e) { }
   }
   function tutSessionStart(g) {
@@ -6036,8 +6039,13 @@ window.__GAMES__ = [
   }
 
   function gsavePrelude(g) {
+    /* 목숨 무한 보호는 '지금 튜토리얼이 실제로 열려 있는 동안'에만 켜야 한다.
+       예전에는 '아직 튜토리얼을 끝낸 적 없는 게임'이라는 이유로 켜 두어서,
+       튜토리얼이 자동으로 뜨지 않는 일반 플레이(기플레이어·✕로 닫은 뒤·
+       완료 직후 재시작)에서도 목숨·HP·하트가 줄지 않았다.
+       → 튜토리얼 세션이 살아 있을 때(tutActive)만 true, 그 외에는 언제나 false. */
     var tut = false;
-    try { tut = !tutSeen(g.id); } catch (e) { tut = false; }
+    try { tut = tutActive(g.id); } catch (e) { tut = false; }
     var cfg = { id: g.id, prefix: prefixOf(g), seed: gsaveSeed(g), tut: tut };
     var json = JSON.stringify(cfg).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     return '<script>(' + PGB.toString() + ')(' + json + ');<\/script>';
