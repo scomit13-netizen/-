@@ -1317,11 +1317,13 @@ body.fs-wide .recent-rail{margin-left:-12px;margin-right:-12px;padding-left:12px
 .mp-waitbox span{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.12em}
 
 /* ── 게임 화면 위 실시간 HUD (겹침 0 · 컴팩트) ── */
+/* 접힌 HUD·카운트다운·순위표는 `visibility:hidden` 으로 완전히 빼 둔다.
+   opacity:0 만으로는 히트테스트에 남아 게임 iframe 의 탭을 삼킨다. */
 .mp-hud{position:absolute;left:50%;top:6px;transform:translate(-50%,-120%);z-index:40;
   display:flex;align-items:flex-start;gap:5px;width:max-content;max-width:calc(100% - 10px);
-  pointer-events:none;transition:transform .32s var(--slide),opacity .2s;opacity:0}
+  pointer-events:none;transition:transform .32s var(--slide),opacity .2s;opacity:0;visibility:hidden}
 .stage-wrap{position:relative}
-.mp-hud.on{transform:translate(-50%,0);opacity:1}
+.mp-hud.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 .mp-hud-tag{pointer-events:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px;
   border-radius:999px;border:1px solid rgba(122,92,255,.5);background:rgba(12,14,26,.78);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#E7E2FF;font-size:10px;font-weight:900;cursor:pointer}
@@ -1350,19 +1352,21 @@ body.fs-wide .recent-rail{margin-left:-12px;margin-right:-12px;padding-left:12px
 /* 시작 카운트다운 */
 .mp-count{position:absolute;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:2px;
   background:rgba(4,6,12,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
-  opacity:0;pointer-events:none;transition:opacity .18s}
-.mp-count.on{opacity:1}
+  opacity:0;pointer-events:none;visibility:hidden;transition:opacity .18s}
+.mp-count.on{opacity:1;pointer-events:auto;visibility:visible}
 .mp-count b{font-size:64px;font-weight:900;color:#fff;letter-spacing:-.04em;
   text-shadow:0 0 40px rgba(122,92,255,.9);font-variant-numeric:tabular-nums}
 .mp-count small{font-size:12px;font-weight:800;color:#C9C2FF}
 
 /* 최종 순위표 */
 .mp-layer{position:absolute;inset:0;z-index:50;pointer-events:none}
-.mp-layer>*{pointer-events:auto}
+/* 자식은 기본적으로 탭을 받지 않는다 — 보이는 상태(.on)일 때만 받는다.
+   (예전 `pointer-events:auto` 는 숨은 카운트다운이 게임 화면 전체를 덮어 탭을 먹었다) */
+.mp-layer>*{pointer-events:none}
 .mp-res{position:absolute;inset:0;z-index:70;display:grid;place-items:center;padding:16px;
   background:rgba(4,6,12,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  opacity:0;pointer-events:none;transition:opacity .22s}
-.mp-res.on{opacity:1;pointer-events:auto}
+  opacity:0;pointer-events:none;visibility:hidden;transition:opacity .22s}
+.mp-res.on{opacity:1;pointer-events:auto;visibility:visible}
 .mp-rescard{width:min(360px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:20px;
   background:linear-gradient(180deg,#171B33,#0B0E1A);border:1px solid var(--line-2);
   box-shadow:0 30px 80px -30px #000}
