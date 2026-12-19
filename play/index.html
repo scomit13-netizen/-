@@ -8,6 +8,394 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>포켓 멀티월드 · 1~5인 공포 탈출 &amp; 협동 디펜스</title>
+<script>window.__PCA_CFG__ = { id: "multiplayer-hub", gun: true, hideGun: true };
+/* pc_auto.js — PC·노트북 / 모바일(터치) 자동 인식 + 입력 보완 (전 게임 공용)
+   · 별도 전환 버튼 없이 기기·입력에 따라 PC 모드 / 터치 모드를 스스로 바꾼다.
+   · PC 모드: 가상 조이스틱·큰 터치 버튼을 최소화(키보드가 있는 게임은 거의 숨김),
+              작은 키보드 조작 힌트를 띄우고, 창 포커스를 바로 잡는다.
+   · 터치 모드: 기존 모바일 UI 그대로.
+   · 터치스크린 노트북: 마우스·키보드를 쓰면 PC 모드, 손가락으로 만지면 터치 모드.
+   · 총 쏘는 게임: 모바일은 오토샷 ON/OFF 토글, PC는 잠금 OFF(라이벌과 같은 규칙).
+   전역: window.PCA { mode, isPC, isTouch, onMode, autoShootOn, setAutoShoot, ... } */
+(function (root, doc) {
+  'use strict';
+  if (!root || !doc) return;
+  if (root.__PCA_LOADED__) return;
+  root.__PCA_LOADED__ = true;
+  try { root.PCA_AUTO = { v: 1 }; } catch (e0) { }
+
+  var cfg = root.__PCA_CFG__ || {};
+  var gid = String(cfg.id || '');
+  var origAdd = root.EventTarget && root.EventTarget.prototype && root.EventTarget.prototype.addEventListener;
+  var ORIG_ADD = origAdd || function (t, ty, fn, o) { try { t.addEventListener(ty, fn, o); } catch (e) { } };
+
+  /* ------------------------------------------------------------ 게임별 힌트 */
+  var HINTS = {
+    'mega-city': 'WASD/방향키 이동 · Q/E/F 재난 대응 · 1~3 건설 · 마우스 클릭/드래그 · P 정지',
+    'quake-escape': 'WASD/방향키 이동 · Space 점프 · Shift 대시 · E 구조 · Q 실드 · P 정지',
+    'meteor-defense': '마우스 클릭으로 요격 · WASD/방향키 시점 · 1~3 · Q/E/F · P 정지',
+    'skyscraper-fire': 'WASD/방향키 이동 · Space 호스/도끼 · Shift · E/F · Q/C · 마우스 클릭',
+    'tsunami-survival': 'A/D(←→) 이동 · Space/W 점프 · Shift 질주 · E/F 그래플 · P 정지',
+    'volcano-escape': 'WASD/방향키 이동 · Space 점프 · Shift 대시 · E 구조신호 · Q 실드 · P 정지',
+    'hospital-tycoon': '마우스 클릭/드래그 · 1~3 · WASD 시점 · P 정지',
+    'dragon-rider': 'WASD/방향키 비행 · Space/J 화염구 · K 브레스 · L 궁극기 · Shift 대시',
+    'space-colony': '마우스 클릭/드래그 · WASD 시점 · 1~3 · Q/E · P 정지',
+    'dino-park': '마우스 클릭/드래그 · 1~3 · WASD 시점 · P 정지',
+    'rail-tycoon': '마우스 클릭/드래그 · WASD 시점 · 1~3 · Q/E · P 정지',
+    'tornado-rampage': 'WASD/방향키 이동 · Shift 대시 · Space · E 기술 · P 정지',
+    'stealth-spy': 'WASD/방향키 이동 · Shift 은신 · E/F · Q · Space · P 정지',
+    'snowboard-extreme': 'A/D 또는 ←→ 조향 · Space 점프 · Shift 부스터 · Z/X/F 트릭 · P 정지',
+    'apache-gunship': 'WASD/방향키 비행 · 마우스 조준 · Space/클릭 기관총 · F 미사일 · Q 플레어 · Shift 부스트',
+    'ufo-invasion': 'WASD/방향키 이동 · Space 빔 · Shift 대시 · P 정지',
+    'boxing-champ': 'A/D 위빙 · J 잽 · K 훅 · L 어퍼 · Space/Shift 가드 · P 정지',
+    'shark-survival': 'WASD/방향키 이동 · Shift 부스트 · P 정지',
+    'logic-atelier': '마우스 클릭/드래그 · 방향키 이동 · F 칠하기 · X 표시 · H 힌트',
+    'alchemy-pipe': '마우스 클릭/드래그 · 방향키 선택 · Enter 확인 · Esc 뒤로',
+    'cipher-escape': '마우스 클릭 · 숫자/문자 입력 · Enter 확인 · Esc 뒤로',
+    'prism-logic': '마우스 클릭으로 거울 회전 · 드래그 · Esc 뒤로',
+    'catapult-crash': '마우스로 당겨서 발사 · 드래그 조준',
+    'ninja-parkour': 'A/D(←→) 이동 · Space 점프 · Shift 질주 · J 참격 · K 벽타기 · P 정지',
+    'street-fighter': 'A/D 이동 · W 점프 · S 웅크리기 · J/K/L 공격 · Enter · P 정지',
+    'park-tycoon': '마우스 클릭/드래그 · 휠 확대/축소 · Esc 뒤로',
+    'burger-tycoon': '마우스 클릭 · Esc 뒤로',
+    'idle-rpg': '마우스 클릭 · 자동 사냥 · Esc 뒤로',
+    'cat-war': '마우스 클릭 · Space/Enter · Esc 뒤로',
+    'watermelon-merge': '마우스 드래그/클릭 · Esc 뒤로',
+    'fruit-slice': '마우스로 드래그해 과일 베기 · Esc 뒤로',
+    'rhythm-tap': 'D F J K 또는 마우스 클릭 · Enter 시작 · P 정지',
+    'brick-breaker': '마우스/방향키로 패들 이동 · Space 발사 · P 정지',
+    'jelly-stack': '마우스 클릭/드래그 · Space/방향키 · Esc 뒤로',
+    'donbeorak-clicker': '마우스 클릭 · Enter · Esc 뒤로',
+    'gem-miner': '마우스 클릭 · Space 캐기 · Esc 뒤로',
+    'space-idle': '마우스 클릭 · ←→ 이동 · 1/4 스킬 · Esc 뒤로',
+    'vampire-survivor': 'WASD/방향키 이동 · Esc 일시정지',
+    'card-dungeon': '마우스 클릭으로 카드 선택 · 1~9 · Enter 턴 종료',
+    'neon-2048': '방향키/WASD 밀기 · Z 되돌리기 · B 폭탄 · D 더블 · Esc 정지',
+    'minesweeper-pro': '마우스 왼쪽 열기 · 오른쪽 클릭 깃발 · Esc 뒤로',
+    'fishing-legend': '마우스 클릭/타이밍 · Space · Esc 뒤로',
+    'archery-master': '마우스로 당겨서 발사 · 드래그 조준 · Esc 뒤로',
+    'geometry-dash': 'Space/↑/클릭으로 점프 · Esc 일시정지',
+    'neon-tetris': '←→ 이동 · ↑ 회전 · ↓ 소프트드롭 · Space 하드드롭 · P 정지',
+    'stickman-arena': 'WASD/방향키 이동 · Space 점프 · Shift 대시 · J/K 공격 · 마우스',
+    'fc-soccer': 'WASD/방향키 이동 · Space 패스/슈팅 · Shift 대시 · Esc 정지',
+    'lab-escape': 'WASD 이동 · 마우스 시점 · 클릭/Space 사격 · E 상호작용 · Shift 질주 · F 손전등'
+  };
+  var GUN_IDS = {
+    'apache-gunship': 1, 'dragon-rider': 1, 'lab-escape': 1,
+    'multiplayer-hub': 1
+  };
+  var DEFAULT_HINT = 'WASD/방향키 · Space/Enter · 마우스 클릭/드래그 · Esc 뒤로';
+  var hintText = cfg.hint || HINTS[gid] || DEFAULT_HINT;
+  var isGun = !!(cfg.gun || GUN_IDS[gid] || root.__PCA_GUN__);
+
+  /* ------------------------------------------------------------ 모드 판정 */
+  function initialMode() {
+    var mq = false;
+    try { mq = !!(root.matchMedia && root.matchMedia('(hover: hover) and (pointer: fine)').matches); } catch (e) { }
+    var touchable = ('ontouchstart' in root) || (root.navigator && root.navigator.maxTouchPoints > 0);
+    var small = (root.innerWidth || 0) < 1024;
+    if (mq && !(touchable && small)) return 'pc';
+    if (!touchable) return 'pc';
+    return 'touch';
+  }
+  var mode = initialMode();
+  var listeners = [];
+  function modeClass() {
+    var h = doc.documentElement, b = doc.body;
+    if (!h) return;
+    var pc = mode === 'pc';
+    h.classList.toggle('pca-pc', pc);
+    h.classList.toggle('pca-touch', !pc);
+    h.setAttribute('data-pca-mode', mode);
+    if (b) {
+      b.classList.toggle('pca-pc', pc);
+      b.classList.toggle('pca-touch', !pc);
+    }
+    try { root.dispatchEvent(new CustomEvent('pca:mode', { detail: { mode: mode, pc: pc } })); } catch (e) { }
+  }
+  function setMode(m, why) {
+    if (m !== 'pc' && m !== 'touch') return;
+    if (m === mode) return;
+    mode = m;
+    modeClass();
+    updateAll();
+    for (var i = 0; i < listeners.length; i++) { try { listeners[i](mode); } catch (e) { } }
+  }
+
+  /* --------------------------------------------------- 리스너 기록(키보드/터치 감지) */
+  var keyAdds = 0;
+  var types = null;
+  try { types = new WeakMap(); } catch (e) { types = null; }
+  function recTypes(el) {
+    if (!types || !el) return null;
+    var m = types.get(el);
+    if (!m) { m = {}; types.set(el, m); }
+    return m;
+  }
+  if (origAdd) {
+    try {
+      root.EventTarget.prototype.addEventListener = function (type, fn, opts) {
+        if (type === 'keydown' || type === 'keyup') keyAdds++;
+        if (types && this && typeof this === 'object') {
+          var m = recTypes(this);
+          if (m) m[String(type)] = (m[String(type)] || 0) + 1;
+        }
+        return origAdd.apply(this, arguments);
+      };
+    } catch (e) { }
+  }
+  function hasKeys() { return keyAdds > 0; }
+
+  /* ------------------------------------------------------ 터치 전용 입력 → 마우스 폴백 */
+  /* 터치 이벤트만 듣는 옛 게임도 마우스로 누르면 같은 터치 이벤트가 가도록 한다.
+     (게임이 pointerdown/mousedown 을 이미 쓰면 건드리지 않는다) */
+  function pathHasMouseListener(el) {
+    if (!types) return false;
+    var n = el;
+    while (n) {
+      var m = types.get(n);
+      if (m && (m.pointerdown || m.mousedown || m.pointermove || m.mousemove)) return true;
+      if (n === doc || n === root) break;
+      n = n.parentNode;
+    }
+    var mw = types.get(doc), ww = types.get(root);
+    if ((mw && (mw.pointerdown || mw.mousedown)) || (ww && (ww.pointerdown || ww.mousedown))) return true;
+    return false;
+  }
+  function makeTouchEvt(type, x, y, id) {
+    var ev;
+    try { ev = new Event(type, { bubbles: true, cancelable: true }); } catch (e) { return null; }
+    var t = { identifier: id == null ? 1 : id, clientX: x, clientY: y, pageX: x + (root.scrollX || 0), pageY: y + (root.scrollY || 0), screenX: x, screenY: y };
+    try {
+      Object.defineProperty(ev, 'touches', { get: function () { return type === 'touchend' || type === 'touchcancel' ? [] : [t]; } });
+      Object.defineProperty(ev, 'changedTouches', { get: function () { return [t]; } });
+      Object.defineProperty(ev, 'targetTouches', { get: function () { return type === 'touchend' || type === 'touchcancel' ? [] : [t]; } });
+    } catch (e2) { }
+    return ev;
+  }
+  var aliasEl = null, aliasId = 1;
+  function onDocPointerDown(e) {
+    if (mode === 'pc') { /* PC 모드로 전환 */ if (!e || e.pointerType !== 'touch') setMode('pc'); }
+    if (!e || e.pointerType === 'touch') return;
+    if (e.button !== 0) return;
+    var el = e.target;
+    if (!types || !el) return;
+    var n = el, hit = null;
+    while (n) {
+      var m = types.get(n);
+      if (m && m.touchstart) { hit = n; break; }
+      if (n === doc || n === root) break;
+      n = n.parentNode;
+    }
+    if (!hit) return;
+    if (pathHasMouseListener(hit)) return;
+    aliasEl = hit;
+    try { hit.dispatchEvent(makeTouchEvt('touchstart', e.clientX, e.clientY, aliasId)); } catch (err) { }
+  }
+  function onDocPointerMove(e) {
+    if (!aliasEl || !e || e.pointerType === 'touch') return;
+    try { aliasEl.dispatchEvent(makeTouchEvt('touchmove', e.clientX, e.clientY, aliasId)); } catch (err) { }
+  }
+  function onDocPointerUp(e) {
+    if (!aliasEl || !e || e.pointerType === 'touch') return;
+    var el = aliasEl; aliasEl = null;
+    try { el.dispatchEvent(makeTouchEvt('touchend', e.clientX, e.clientY, aliasId)); } catch (err) { }
+  }
+
+  /* ------------------------------------------------------------- PC/터치 스타일 */
+  var STYLE = ''
+    + '.pca-tui{transition:opacity .22s ease,transform .22s ease}'
+    + 'html.pca-pc.pca-has-keys .pca-tui{opacity:.10!important;pointer-events:none!important}'
+    + 'html.pca-pc:not(.pca-has-keys) .pca-tui{opacity:.42!important}'
+    + 'html.pca-pc #pcaHint{display:flex!important}'
+    + 'html.pca-pc.pca-has-keys #pcaHint{left:auto;right:12px;bottom:10px;transform:none}'
+    + 'html.pca-touch #pcaHint{display:none!important}'
+    + '#pcaHint{display:none;position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);'
+    + 'z-index:2147483000;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:5px 12px;border-radius:999px;'
+    + 'background:rgba(8,10,18,.62);border:1px solid rgba(255,255,255,.14);color:rgba(235,238,250,.82);'
+    + 'font:700 11px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;letter-spacing:-.01em;'
+    + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:.72;'
+    + '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}'
+    + '#pcaHint b{color:#fff;font-weight:900;margin-right:2px}'
+    + '#pcaHint.pca-flash{animation:pcaHintFlash 2.2s ease}'
+    + '#pcaHint.pca-dim{opacity:.28}'
+    + '@keyframes pcaHintFlash{0%{opacity:1}100%{opacity:.72}}'
+    + '#pcaAuto{display:none;position:fixed;left:50%;bottom:calc(44px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);'
+    + 'z-index:2147483001;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;cursor:pointer;'
+    + 'font:800 11.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;letter-spacing:-.01em;'
+    + 'color:#eaf3ff;background:rgba(16,22,36,.86);border:1px solid rgba(120,190,255,.45);'
+    + 'box-shadow:0 6px 18px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;user-select:none}'
+    + 'html.pca-touch #pcaAuto{left:auto;right:10px;top:calc(104px + env(safe-area-inset-top,0px));bottom:auto;transform:none;padding:6px 10px;font-size:11px}'
+    + 'html.pca-pc #pcaAuto{display:flex;cursor:not-allowed;color:rgba(220,228,244,.62);background:rgba(16,20,30,.72);border-color:rgba(255,255,255,.16);box-shadow:none}'
+    + 'html.pca-touch #pcaAuto.pca-on{display:flex;color:#0b1a10;background:linear-gradient(180deg,#8ef0b4,#4fd989);border-color:rgba(255,255,255,.5)}'
+    + 'html.pca-touch #pcaAuto.pca-off{display:flex;color:#ffe3e3;background:rgba(40,16,18,.86);border-color:rgba(255,120,120,.38)}'
+    + 'html.pca-touch #pcaAuto.pca-gunoff{display:none}';
+  var styleEl = null;
+  function injectStyle() {
+    if (styleEl || !doc.head) return;
+    try {
+      styleEl = doc.createElement('style');
+      styleEl.id = 'pcaStyle';
+      styleEl.textContent = STYLE;
+      doc.head.appendChild(styleEl);
+    } catch (e) { }
+  }
+
+  var TUI_SEL = '#joyZone,#joy,#joyBase,#joyKnob,#joyIdle,#joyWrap,#stick,#stickBase,#stickKnob,#dpad,#dpadWrap,'
+    + '.joystick,.joy-zone,.joyZone,.abtn,#actions,#actions .abtn,.act-btn,.touch-right,.touch-left,.mobile-only,'
+    + '#bJump,#bFire,#bDash,#bGun,#bBoost,#bMissile,#bFlare,#bRoll,#bBrake,#bBreath,#bUlt,'
+    + '#btnJump,#btnDash,#btnSignal,#btnShield,#btnBoost,#btnLeft,#btnRight,#btnGrab,#btnSprint,#btnFire,'
+    + '#btnGuard,#btnWeaveL,#btnWeaveR,#btnJab,#btnHook,#btnUpper,#btnKick,#btnBlock,#btnAttack,#btnSkill,'
+    + '.abtn-wrap,.action-btns,.actions,.touch-btns,.ctrl-btns';
+  function markTUI() {
+    try {
+      var list = doc.querySelectorAll(TUI_SEL);
+      for (var i = 0; i < list.length; i++) {
+        if (!list[i].classList.contains('pca-tui')) list[i].classList.add('pca-tui');
+      }
+    } catch (e) { }
+  }
+
+  /* ------------------------------------------------------------------ 힌트 UI */
+  var hintEl = null, autoBtn = null;
+  function ensureHint() {
+    if (hintEl || !doc.body) return;
+    try {
+      hintEl = doc.createElement('div');
+      hintEl.id = 'pcaHint';
+      hintEl.setAttribute('aria-hidden', 'true');
+      hintEl.innerHTML = '<b>⌨</b><span></span>';
+      hintEl.lastChild.textContent = hintText;
+      doc.body.appendChild(hintEl);
+    } catch (e) { }
+  }
+  function flashHint() {
+    if (!hintEl) return;
+    try {
+      hintEl.classList.remove('pca-flash');
+      void hintEl.offsetWidth;
+      hintEl.classList.add('pca-flash');
+    } catch (e) { }
+  }
+
+  /* -------------------------------------------------------------- 오토샷 토글 */
+  var AUTO_KEY = 'pca_autoshoot_v1';
+  var pref = true;
+  try { var sv = root.localStorage.getItem(AUTO_KEY); if (sv === '0') pref = false; else if (sv === '1') pref = true; } catch (e) { }
+  var gunActive = !cfg.hideGun;
+  function savePref() { try { root.localStorage.setItem(AUTO_KEY, pref ? '1' : '0'); } catch (e) { } }
+  function ensureAutoBtn() {
+    if (autoBtn || !doc.body || !isGun) return;
+    try {
+      autoBtn = doc.createElement('button');
+      autoBtn.id = 'pcaAuto';
+      autoBtn.type = 'button';
+      autoBtn.setAttribute('aria-label', '오토샷 설정');
+      doc.body.appendChild(autoBtn);
+      autoBtn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (mode === 'pc') return;         /* PC는 잠금 */
+        pref = !pref; savePref(); updateAutoBtn();
+        try { root.dispatchEvent(new CustomEvent('pca:autoshoot', { detail: { on: pref } })); } catch (er) { }
+      });
+      ORIG_ADD.call(autoBtn, 'pointerdown', function (e) { e.stopPropagation(); }, true);
+    } catch (e) { }
+  }
+  function updateAutoBtn() {
+    if (!autoBtn) return;
+    if (mode === 'pc') {
+      autoBtn.className = 'pca-lock';
+      autoBtn.textContent = '🔒 오토샷 PC 잠금';
+      autoBtn.title = 'PC·노트북에서는 직접 사격합니다 (Space/클릭)';
+      autoBtn.setAttribute('aria-disabled', 'true');
+    } else {
+      autoBtn.className = pref ? 'pca-on' : 'pca-off';
+      autoBtn.textContent = pref ? '🎯 오토샷 ON' : '오토샷 OFF';
+      autoBtn.title = '눌러서 오토샷 켜기/끄기';
+      autoBtn.removeAttribute('aria-disabled');
+    }
+    autoBtn.style.display = gunActive ? '' : 'none';
+  }
+
+  function updateAll() {
+    modeClass();
+    markTUI();
+    updateAutoBtn();
+  }
+
+  /* --------------------------------------------------------------- 공개 API */
+  var PCA = root.PCA = root.PCA || {};
+  PCA.version = 1;
+  PCA.isPC = function () { return mode === 'pc'; };
+  PCA.isTouch = function () { return mode === 'touch'; };
+  PCA.getMode = function () { return mode; };
+  PCA.onMode = function (fn) { if (typeof fn === 'function') listeners.push(fn); };
+  PCA.autoShootPref = function () { return pref; };
+  PCA.setAutoShoot = function (v) { pref = !!v; savePref(); updateAutoBtn(); };
+  PCA.autoShootOn = function () { return mode === 'touch' && pref; };
+  PCA.setGunActive = function (v) { gunActive = !!v; updateAutoBtn(); };
+  PCA.showGun = function (v) { PCA.setGunActive(v); };
+  PCA.hasKeys = hasKeys;
+  PCA.hint = hintText;
+
+  /* ------------------------------------------------------------- 이벤트 연결 */
+  function bind() {
+    try {
+      ORIG_ADD.call(root, 'keydown', function (e) {
+        if (mode !== 'pc') setMode('pc', 'key');
+        else { modeClass(); }
+        /* 게임 키로 페이지가 스크롤되지 않게 (입력칸은 예외) */
+        var t = e.target || {};
+        var tag = String(t.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || t.isContentEditable) return;
+        if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          /* 게임 리스너가 preventDefault 하지 않아도 스크롤만 막는다 */
+          if (e.cancelable) e.preventDefault();
+        }
+      }, true);
+      ORIG_ADD.call(root, 'pointerdown', function (e) {
+        if (e.pointerType === 'touch') setMode('touch', 'touch');
+        else if (e.pointerType === 'mouse' || e.pointerType === 'pen') setMode('pc', 'mouse');
+      }, true);
+      ORIG_ADD.call(root, 'touchstart', function () { setMode('touch', 'touch'); }, { capture: true, passive: true });
+      ORIG_ADD.call(doc, 'pointerdown', onDocPointerDown, true);
+      ORIG_ADD.call(doc, 'pointermove', onDocPointerMove, true);
+      ORIG_ADD.call(doc, 'pointerup', onDocPointerUp, true);
+      ORIG_ADD.call(doc, 'pointercancel', onDocPointerUp, true);
+      try {
+        var mq = root.matchMedia && root.matchMedia('(hover: hover) and (pointer: fine)');
+        if (mq && mq.addEventListener) mq.addEventListener('change', function () { /* 실제 입력으로 판정 유지 */ });
+      } catch (e) { }
+      ORIG_ADD.call(root, 'blur', function () { aliasEl = null; });
+    } catch (e) { }
+  }
+
+  function boot() {
+    injectStyle();
+    modeClass();
+    ensureHint();
+    ensureAutoBtn();
+    markTUI();
+    updateAutoBtn();
+    try {
+      var mo = new MutationObserver(function () { markTUI(); });
+      mo.observe(doc.documentElement, { childList: true, subtree: true });
+    } catch (e) { }
+    setTimeout(markTUI, 600);
+    setTimeout(function () {
+      if (hasKeys()) { doc.documentElement.classList.add('pca-has-keys'); if (doc.body) doc.body.classList.add('pca-has-keys'); }
+      updateAll();
+    }, 1200);
+    setTimeout(function () { if (hintEl) hintEl.classList.add('pca-dim'); }, 6500);
+    /* 게임에 바로 키보드 포커스 (iframe 안에서도) */
+    setTimeout(function () { try { root.focus(); } catch (e) { } }, 30);
+  }
+
+  bind();
+  if (doc.body) boot();
+  else ORIG_ADD.call(doc, 'DOMContentLoaded', boot, { once: true });
+})(typeof window !== 'undefined' ? window : this, typeof document !== 'undefined' ? document : this.document);
+</script>
 <style>:root{
   --bg:#07090F; --bg2:#0C1018; --panel:#111726; --panel2:#161E30;
   --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
@@ -4467,6 +4855,7 @@ MW.Defense = (() => {
     $('#screen-game').classList.add('def');
     $('#btn-fire').classList.remove('hidden');
     $('#btn-fire').textContent = '🔫';
+    try { if (window.PCA && window.PCA.setGunActive) window.PCA.setGunActive(true); } catch (e) { }
     $('#btn-act').classList.add('hidden');
     $('#hp-txt').textContent = '100';
     updateWeaponBar();
@@ -4504,6 +4893,7 @@ MW.Defense = (() => {
     $('#weapon-bar').classList.add('hidden');
     $('#boss-bar').classList.add('hidden');
     $('#def-hud').classList.add('hidden');
+    try { if (window.PCA && window.PCA.setGunActive) window.PCA.setGunActive(false); } catch (e) { }
     if (ghost) { try { scene.remove(ghost); } catch (e) {} ghost = null; }
     if (renderer) { try { renderer.dispose(); } catch (e) {} renderer = null; }
     scene = null; camera = null; players.clear(); enemies = []; turrets = []; rockets = []; fx = [];
@@ -5053,7 +5443,9 @@ MW.Defense = (() => {
     }
 
     weaponCd = Math.max(0, weaponCd - dt);
-    if ((input.hold || firing) && !self.down && !ended) { fire(); }
+    /* 모바일(터치) 오토샷 — PC·노트북에서는 라이벌처럼 잠금 OFF (PCA.autoShootOn) */
+    const autoOn = !!(!self.down && !ended && window.PCA && window.PCA.autoShootOn && window.PCA.autoShootOn());
+    if ((input.hold || firing || autoOn) && !self.down && !ended) { fire(); }
     firing = false;   /* 탭 래치는 한 번만 소비 */
     recoil = Math.max(0, recoil - dt * 4.2);
 
