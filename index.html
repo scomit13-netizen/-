@@ -569,7 +569,7 @@ body.home-behind{overflow:hidden}
 .sheet-bd.closing .sheet{animation:sheetOut .19s cubic-bezier(.4,0,.7,1) both}
 @keyframes sheetIn{from{opacity:0;transform:translate3d(0,34px,0) scale(.965)}to{opacity:1;transform:none}}
 @keyframes sheetOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,26px,0) scale(.975)}}
-.sheet-head{display:flex;align-items:flex-start;gap:13px;padding:21px 21px 15px}
+.sheet-head{flex:0 0 auto;display:flex;align-items:flex-start;gap:13px;padding:21px 21px 15px}
 .sheet-ico{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
   background:linear-gradient(150deg,rgba(123,107,255,.42),rgba(255,77,157,.22));
   border:1px solid rgba(156,139,255,.4);color:#fff;
@@ -583,7 +583,7 @@ body.home-behind{overflow:hidden}
   display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,transform .25s var(--spring)}
 .sheet-x:hover{background:rgba(255,255,255,.14);color:#fff;transform:rotate(90deg)}
 .sheet-x .ic{width:16px;height:16px}
-.sheet-body{padding:0 21px 8px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+.sheet-body{flex:1 1 auto;min-height:0;padding:0 21px 8px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   touch-action:pan-y;scroll-behavior:smooth;overscroll-behavior-y:contain}
 .sheet-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 16px}
 .sstat{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
@@ -607,7 +607,7 @@ body.home-behind{overflow:hidden}
 .slist .nm{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#E9ECFA}
 .slist .st{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
 .slist .st.ok{color:#4BE0AE}
-.sheet-foot{padding:12px 21px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);
+.sheet-foot{flex:0 0 auto;padding:12px 21px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);
   background:rgba(9,12,21,.85);display:flex;gap:9px;align-items:center;justify-content:center}
 .sheet-foot .btn{flex:0 0 auto;min-width:136px;height:41px;border-radius:13px;
   background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-color:rgba(255,255,255,.13);color:var(--sub)}
@@ -1532,8 +1532,10 @@ body.home-behind .lobby-fx{opacity:.35}
   border-color:rgba(255,205,120,.55)!important;font-size:20px}
 .sheet-bd.show .sheet-ico{animation:icoPop .55s var(--spring) both}
 @keyframes icoPop{0%{transform:scale(.5) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:none;opacity:1}}
-.patch-filters{display:flex;gap:7px;padding:0 21px 12px;overflow-x:auto;scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+/* 필터 바는 줄바꿈으로 모두 보여 준다 — 가로 스크롤·세로 압축으로 칩이 잘리거나
+   아래 타임라인과 겹치지 않게 flex:0 0 auto 로 높이를 고정한다 */
+.patch-filters{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:7px;row-gap:7px;
+  padding:2px 21px 14px;overflow:visible;touch-action:manipulation}
 .patch-filters::-webkit-scrollbar{display:none}
 .pn-chip{flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));color:var(--sub);
@@ -1545,7 +1547,7 @@ body.home-behind .lobby-fx{opacity:.35}
   background:linear-gradient(180deg,var(--chip-1),var(--chip-2) 62%,var(--chip-3));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 24px -12px var(--chip-shadow)}
 .pn-chip .pn-n{font-size:10px;font-weight:900;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
-.patch-body{padding-top:2px;scroll-behavior:smooth}
+.patch-body{padding-top:14px;scroll-padding-top:6px;scroll-behavior:smooth}
 .pn-card{position:relative;padding:0 0 20px 20px;margin-left:6px;border-left:2px solid rgba(255,255,255,.09);
   animation:cardIn .45s var(--slide) both;animation-delay:calc(var(--i,0) * 45ms)}
 .pn-card:last-child{border-left-color:transparent;padding-bottom:4px}
@@ -1579,14 +1581,14 @@ body.home-behind .lobby-fx{opacity:.35}
 .patch-ver{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em}
 
 /* ── 미션 & 업적 시트 ── */
-.quest-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin:0 21px 12px;
+.quest-tabs{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin:0 21px 12px;
   border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
 .quest-tab{height:38px;border:0;border-radius:10px;background:transparent;color:var(--sub);
   font-size:13px;font-weight:900;letter-spacing:-.02em;cursor:pointer;transition:background .22s,color .2s,transform .24s var(--spring)}
 .quest-tab:active{transform:scale(.97)}
 .quest-tab.on{background:linear-gradient(180deg,var(--chip-1),var(--chip-2));color:#fff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 8px 18px -12px var(--chip-shadow)}
-.quest-body{display:flex;flex-direction:column;gap:10px}
+.quest-body{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .q-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 2px}
 .q-stat{padding:9px 10px;border-radius:13px;border:1px solid rgba(255,255,255,.09);
   background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
@@ -1711,7 +1713,7 @@ body.home-behind .lobby-fx{opacity:.35}
   .lh-new{right:-3px;top:-6px;height:16px;font-size:8px;padding:0 5px}
   .q-summary{grid-template-columns:repeat(2,1fr)}
   .q-achgrid{grid-template-columns:1fr}
-  .patch-filters{padding:0 17px 10px}
+  .patch-filters{padding:2px 17px 12px}
   .quest-tabs{margin:0 17px 10px}
   .q-item{padding:10px;gap:9px;border-radius:15px}
   .q-ico{width:38px;height:38px;border-radius:12px;font-size:18px}
@@ -1726,6 +1728,21 @@ body.home-behind .lobby-fx{opacity:.35}
   .lh-btn-tx{letter-spacing:-.04em}
   .q-item{flex-wrap:wrap}
   .q-claim{width:100%}
+}
+/* ── 짧은 가로 화면(폰 가로 회전): 시트 여백을 줄여 본문이 넉넉히 보이게 ── */
+@media (max-height:560px){
+  .sheet-bd{padding:8px}
+  .sheet{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+  .sheet-head{padding:11px 16px 9px;gap:10px}
+  .sheet-ico{width:36px;height:36px;border-radius:12px}
+  .sheet-head h2{font-size:15px}
+  .sheet-head p{font-size:11px}
+  .patch-filters{padding:2px 16px 10px}
+  .quest-tabs{margin:0 16px 10px}
+  .sheet-body{padding-left:16px;padding-right:16px;padding-bottom:6px}
+  .sheet-body.patch-body{padding-top:12px}
+  .sheet-foot{padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+  .sheet-foot .btn{height:36px}
 }
 @media (prefers-reduced-motion:reduce){
   .lobby-fx{display:none}
@@ -7564,6 +7581,7 @@ window.__GAMES__ = [
   function mount(g) {
     stage.innerHTML = '';
     stage.classList.remove('ready');
+    landScale = 1; landCanvasSig = '';
     stopCoach();
     /* 튜토리얼이 '저절로' 뜰 게임인지 — 게임이 첫 세이브를 쓰기 전에 판단해야 한다 */
     var autoTut = false;
@@ -7599,6 +7617,9 @@ window.__GAMES__ = [
       /* 👥 멀티: 게임 안에 점수·상태 브리지를 심는다 (1~5인 HUD 동기화) */
       try { if (window.PocketMP && window.PocketMP.attach) window.PocketMP.attach(f, g); } catch (e) { }
       startCoach(g, f, autoTut);
+      /* 첫 화면이 가로(짧은 높이)에서 넘치면 바로 맞춤 — 게임을 연 채로 가로 화면이었어도 잘리지 않는다 */
+      setTimeout(function () { if (current && current.frame === f) { try { fitFrame(true); } catch (e) { } } }, 60);
+      setTimeout(function () { if (current && current.frame === f) { try { fitFrame(true); } catch (e) { } } }, 700);
       setTimeout(function () { collect(g.id); }, 350);
       setTimeout(function () { collect(g.id); }, 1600);
     });
@@ -7835,10 +7856,155 @@ window.__GAMES__ = [
      · 게임 iframe 안에 resize 를 알려 주기만 한다. 게임의 캔버스·HUD 가
        새 가로/세로에 맞춰 다시 배치되고, 진행 상황·점수·판은 그대로 이어진다. */
   var resizeTimer = null, resizeRaf = 0, lastW = 0, lastH = 0, lastNudge = 0;
+  /* ---------------------------------------------- 가로(짧은 높이) 화면 맞춤
+     폰을 가로로 돌리면 게임 iframe 은 새 크기(예: 844×330)가 되지만, 일부 게임은
+     회전 전 크기에 묶인 캔버스(예: 인라인 width:412px)나 더 큰 레이아웃을 그대로
+     들고 있어 아래 UI 가 화면 밖으로 잘리고 스크롤도 되지 않는다.
+     · 게임을 다시 열지 않으므로(reset 없음) 판·점수·진행은 그대로 두고,
+     · 뷰포트 밖으로 넘친 캔버스는 인라인 크기를 풀어 새 크기로 다시 그리게 하며
+       (한 번만 — 같은 회전 크기에서 반복하지 않는다),
+     · 그래도 내용이 넘치면 게임을 더 큰 가상 뷰포트에 그린 뒤 CSS scale 로 현재
+       가로 화면 안에 통째로 담는다(축소/맞춤). 스크롤이 막힌 게임도 잘리지 않는다. */
+  var landScale = 1, landCanvasSig = '';
+  function shortLandscape() {
+    return window.innerWidth > window.innerHeight && window.innerHeight <= 560;
+  }
+  function gameResize(f, w, h) {
+    var win = null;
+    try { win = f.contentWindow; } catch (e) { win = null; }
+    if (!win) return;
+    /* 게임이 스스로 크기를 다시 계산하도록 resize 를 그대로 전달한다 */
+    try { win.dispatchEvent(new win.Event('resize')); } catch (e) { }
+    try { win.postMessage({ t: 'pg.resize', w: w, h: h, vw: window.innerWidth, vh: window.innerHeight }, '*'); } catch (e) { }
+    /* 게임이 노출하는 훅이 있으면 그것도 불러 준다(있으면 더 정확하게 재배치) */
+    try { if (typeof win.__pgOnResize === 'function') win.__pgOnResize(w, h); } catch (e) { }
+  }
+  function clearLandFit(f) {
+    landScale = 1;
+    if (!f) return;
+    if (f.__landFit) {
+      f.__landFit = 0;
+      f.style.width = '100%';
+      f.style.height = '100%';
+      f.style.transform = '';
+      f.style.transformOrigin = '';
+    }
+  }
+  function inScroller(e, body, win) {
+    var p = e.parentElement;
+    while (p && p !== body) {
+      var cs = null; try { cs = win.getComputedStyle(p); } catch (err) { cs = null; }
+      if (cs) {
+        var sy = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && p.scrollHeight > p.clientHeight + 2;
+        var sx = (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 2;
+        if (sy || sx) return true;
+      }
+      p = p.parentElement;
+    }
+    return false;
+  }
+  /* 회전 전 크기에 고정된(인라인 px 크기) 캔버스가 뷰포트를 넘으면 크기를 풀어 준다.
+     resize 핸들러가 있는 게임(예: 냥코 대전쟁)은 다음 resize 에서 새 크기로 다시 그린다. */
+  function repairStaleCanvas(rec, doc, win) {
+    var sig = rec.gid + ':' + window.innerWidth + 'x' + window.innerHeight;
+    if (landCanvasSig === sig) return false;
+    landCanvasSig = sig;
+    var cvs = null, fixed = false;
+    try { cvs = doc.querySelectorAll('canvas'); } catch (e) { return false; }
+    var vw = win.innerWidth || 0, vh = win.innerHeight || 0;
+    for (var i = 0; i < cvs.length; i++) {
+      var c = cvs[i], r = null, cs = null;
+      try { r = c.getBoundingClientRect(); cs = win.getComputedStyle(c); } catch (e) { continue; }
+      if (!r || r.width < 2 || r.height < 2) continue;
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none')) continue;
+      if (r.right <= 2 || r.left >= vw - 2) continue;             /* 화면 밖 장식용 캔버스는 건드리지 않는다 */
+      if (r.right <= vw + 1 && r.bottom <= vh + 1 && r.top >= -1 && r.left >= -1) continue;
+      try { if (inScroller(c, doc.body, win)) continue; } catch (e) { }
+      var inl = '';
+      try { inl = c.getAttribute('style') || ''; } catch (e) { }
+      if (!/width\s*:/.test(inl) && !/height\s*:/.test(inl)) continue;
+      try {
+        c.style.removeProperty('width');
+        c.style.removeProperty('height');
+        fixed = true;
+      } catch (e) { }
+    }
+    return fixed;
+  }
+  /* 게임 문서에서 '화면 밖으로 잘려 스크롤로도 닿지 않는' 내용의 최대 하단·우단을 잰다.
+     스크롤 컨테이너 안의 내용은 그 컨테이너 자체의 위치만 본다(안에서는 스크롤 가능). */
+  function measureGameOverflow(doc, win) {
+    var vw = win.innerWidth || 0, vh = win.innerHeight || 0;
+    if (!vw || !vh || !doc || !doc.body) return null;
+    var body = doc.body, needH = 0, needW = 0;
+    var all = body.querySelectorAll('*');
+    function isScroller(e) {
+      var cs = null; try { cs = win.getComputedStyle(e); } catch (err) { return false; }
+      if (!cs) return false;
+      var sy = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 2;
+      var sx = (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && e.scrollWidth > e.clientWidth + 2;
+      return sy || sx;
+    }
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i], tag = e.tagName, meaningful = false;
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'CANVAS' || tag === 'svg') meaningful = true;
+      else if (e.getAttribute && (e.getAttribute('role') === 'button' || e.hasAttribute('onclick'))) meaningful = true;
+      else {
+        for (var n = e.firstChild; n; n = n.nextSibling) {
+          if (n.nodeType === 3 && /\S/.test(n.nodeValue)) { meaningful = true; break; }
+        }
+      }
+      if (!meaningful) { try { if (isScroller(e)) meaningful = true; } catch (err) { } }
+      if (!meaningful) continue;
+      try { if (inScroller(e, body, win)) continue; } catch (err) { }
+      var cs = null; try { cs = win.getComputedStyle(e); } catch (err) { continue; }
+      if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0' || cs.pointerEvents === 'none') continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) continue;
+      if (r.right <= 4 || r.left >= vw - 4) continue;      /* 가로로 화면 밖(슬라이드 드로어 등)은 제외 */
+      if (r.bottom > needH) needH = r.bottom;
+      if (r.top < vh && r.bottom > 0 && r.right > needW) needW = r.right;
+    }
+    return { vw: vw, vh: vh, needW: Math.ceil(needW), needH: Math.ceil(needH), over: (needH > vh + 2) || (needW > vw + 2) };
+  }
+  function fitLandscape(rec) {
+    var f = rec.frame, doc = null, win = null;
+    try { doc = f.contentDocument; win = f.contentWindow; } catch (e) { return; }
+    if (!doc || !doc.body || !win) return;
+    /* 1) 이전 축소를 풀고 새 가로 크기로 게임을 다시 배치한다 */
+    clearLandFit(f);
+    var sw = Math.round(stage.clientWidth), sh = Math.round(stage.clientHeight);
+    gameResize(f, sw, sh);
+    var repaired = false;
+    try { repaired = repairStaleCanvas(rec, doc, win); } catch (e) { }
+    if (repaired) gameResize(f, sw, sh);
+    /* 2) 잘린 내용이 있으면 가상 뷰포트를 키워 화면 안에 통째로 담는다(최대 3회 보정) */
+    var total = 1;
+    for (var it = 0; it < 3; it++) {
+      var m = null;
+      try { m = measureGameOverflow(doc, win); } catch (e) { m = null; }
+      if (!m || !m.over) break;
+      var k = Math.min(m.vw / Math.max(1, m.needW), m.vh / Math.max(1, m.needH));
+      if (!(k > 0)) break;
+      k = Math.min(k, 0.985);
+      total = Math.max(0.5, total * k);
+      f.__landFit = 1;
+      f.style.width = (100 / total).toFixed(3) + '%';
+      f.style.height = (100 / total).toFixed(3) + '%';
+      f.style.transformOrigin = '0 0';
+      f.style.transform = 'scale(' + total.toFixed(4) + ')';
+      gameResize(f, Math.round(sw / total), Math.round(sh / total));
+      if (total <= 0.5) break;
+    }
+    landScale = total;
+  }
   function fitFrame(quiet) {
     var rec = current;
     if (!rec || !rec.frame) return false;
     var f = rec.frame, w = 0, h = 0;
+    var land = shortLandscape();
+    clearLandFit(f);
+    if (!land) landCanvasSig = '';
     try {
       var r = f.getBoundingClientRect();
       w = Math.round(r.width); h = Math.round(r.height);
@@ -7848,12 +8014,14 @@ window.__GAMES__ = [
     }
     var win = null;
     try { win = f.contentWindow; } catch (e) { win = null; }
-    if (win) {
-      /* 게임이 스스로 크기를 다시 계산하도록 resize 를 그대로 전달한다 */
-      try { win.dispatchEvent(new win.Event('resize')); } catch (e) { }
-      try { win.postMessage({ t: 'pg.resize', w: w, h: h, vw: window.innerWidth, vh: window.innerHeight }, '*'); } catch (e) { }
-      /* 게임이 노출하는 훅이 있으면 그것도 불러 준다(있으면 더 정확하게 재배치) */
-      try { if (typeof win.__pgOnResize === 'function') win.__pgOnResize(w, h); } catch (e) { }
+    if (win) gameResize(f, w, h);
+    if (land) { try { fitLandscape(rec); } catch (e) { } }
+    else {
+      /* 세로 화면으로 돌아올 때도, 회전 전 크기에 묶인 캔버스가 있으면 풀어 준다 */
+      try {
+        var doc0 = f.contentDocument;
+        if (doc0 && doc0.body && win && repairStaleCanvas(rec, doc0, win)) gameResize(f, w, h);
+      } catch (e) { }
     }
     lastW = w; lastH = h; lastNudge = Date.now();
     if (!quiet && coach) { try { coach.nudge && coach.nudge(); } catch (e) { } }
@@ -8543,11 +8711,13 @@ window.__GAMES__ = [
     /* 지금 열린 게임·프레임 상태 (회전·게임 홈 검증용) */
     view: function () {
       if (!current) return null;
-      var f = current.frame, r = null;
+      var f = current.frame, r = null, iw = 0, ih = 0;
       try { r = f.getBoundingClientRect(); } catch (e) { r = null; }
+      try { iw = f.contentWindow.innerWidth || 0; ih = f.contentWindow.innerHeight || 0; } catch (e) { iw = 0; ih = 0; }
       return {
         gid: current.gid, startedAt: current.startedAt, tut: !!current.tut,
-        w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0
+        w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0,
+        scale: landScale, iw: iw, ih: ih
       };
     },
     gameHome: goGameHome,
