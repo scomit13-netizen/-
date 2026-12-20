@@ -45,7 +45,7 @@
     'tornado-rampage': 'WASD/방향키 이동 · Shift 대시 · Space · E 기술 · P 정지',
     'stealth-spy': 'WASD/방향키 이동 · Shift 은신 · E/F · Q · Space · P 정지',
     'snowboard-extreme': 'A/D 또는 ←→ 조향 · Space 점프 · Shift 부스터 · Z/X/F 트릭 · P 정지',
-    'apache-gunship': 'WASD/방향키 비행 · 마우스 조준 · Space/클릭 기관총 · F 미사일 · Q 플레어 · Shift 부스트',
+    'apache-gunship': 'WASD/방향키 비행 · 정면 고정 사격 · Space/클릭 기관총 · F 미사일 · Q 플레어 · Shift 부스트',
     'ufo-invasion': 'WASD/방향키 이동 · Space 빔 · Shift 대시 · P 정지',
     'boxing-champ': 'A/D 위빙 · J 잽 · K 훅 · L 어퍼 · Space/Shift 가드 · P 정지',
     'shark-survival': 'WASD/방향키 이동 · Shift 부스트 · P 정지',
@@ -311,7 +311,7 @@
     } else {
       autoBtn.className = pref ? 'pca-on' : 'pca-off';
       autoBtn.textContent = pref ? '🎯 오토샷 ON' : '오토샷 OFF';
-      autoBtn.title = '눌러서 오토샷 켜기/끄기';
+      autoBtn.title = '눌러서 오토샷 켜기/끄기 — 목표물을 바라볼 때만 자동 발사';
       autoBtn.removeAttribute('aria-disabled');
     }
     autoBtn.style.display = gunActive ? '' : 'none';
@@ -5211,6 +5211,19 @@ MW.Defense = (() => {
     }
     return best ? { e: best, t: bestT } : null;
   }
+  /* 정면 조준 콘 안에 실제 적이 있을 때만 참 — 오토샷이 빈 공간에 쏘지 않게 한다 */
+  function hasAimTarget() {
+    if (!self || self.down || ended || !enemies.length) return false;
+    const w = WEAPONS[weapon], p = self.pos;
+    if (w.kind === 'melee') return enemiesInCone(p.x, p.z, aimYaw, w.range, w.arc).length > 0;
+    const d = new THREE.Vector3(Math.sin(aimYaw), 0, Math.cos(aimYaw));
+    const origin = new THREE.Vector3(p.x, 1.2, p.z);
+    if (w.kind === 'hitscan') return !!enemyNearRay(origin, d, w.range, 1.0);
+    if (w.kind === 'pellets') return !!enemyNearRay(origin, d, w.range, 1.15);
+    if (w.kind === 'rocket') return !!enemyNearRay(origin, d, w.range, 1.2);
+    if (w.kind === 'chain') return enemiesInCone(p.x, p.z, aimYaw, w.range, 0.50).length > 0;
+    return false;
+  }
   function damageEnemy(e, dmg, opts) {
     if (!e || e.dead) return;
     dmg = Math.round(dmg);
@@ -5443,9 +5456,10 @@ MW.Defense = (() => {
     }
 
     weaponCd = Math.max(0, weaponCd - dt);
-    /* 모바일(터치) 오토샷 — PC·노트북에서는 라이벌처럼 잠금 OFF (PCA.autoShootOn) */
+    /* 모바일(터치) 오토샷 — PC·노트북에서는 라이벌처럼 잠금 OFF (PCA.autoShootOn)
+       정면 조준 콘 안에 실제 적이 있을 때만 자동 발사한다. */
     const autoOn = !!(!self.down && !ended && window.PCA && window.PCA.autoShootOn && window.PCA.autoShootOn());
-    if ((input.hold || firing || autoOn) && !self.down && !ended) { fire(); }
+    if ((input.hold || firing || (autoOn && hasAimTarget())) && !self.down && !ended) { fire(); }
     firing = false;   /* 탭 래치는 한 번만 소비 */
     recoil = Math.max(0, recoil - dt * 4.2);
 
@@ -6124,7 +6138,9 @@ MW.Defense = (() => {
     debugWave: (n) => { wave = n; phase = 'prep'; waveTimer = .1; },
     debugState: () => ({ host, running, ended, phase, wave, waveTimer: +waveTimer.toFixed(2),
       fightTimer: +fightTimer.toFixed(2), enemies: enemies.length, queue: spawnQueue.length,
-      hold: input.hold, firing, cd: +weaponCd.toFixed(2), weapon }),
+      hold: input.hold, firing, cd: +weaponCd.toFixed(2), weapon,
+      autoTarget: hasAimTarget(), aimYaw: +aimYaw.toFixed(3) }),
+    debugAutoTarget: () => hasAimTarget(),
     debugKillAll: () => { enemies.slice().forEach((e) => killEnemy(e, self.id)); },
     debugPlace: (type, x, z) => { addTurret({ id: 't' + Date.now().toString(36), type: type || 'mg', x: x || 8, z: z || 0, lvl: 1 }); return true; },
     debugBuild: (type) => { setBuild(type || 'mg'); placeGhost(); return true; },
