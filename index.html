@@ -1824,6 +1824,159 @@ html.pcmode .sheet-body::-webkit-scrollbar-thumb,html.pcmode .patch-body::-webki
 @media (min-width:1100px) and (max-width:1599px){
   html.pcmode .wrap{max-width:1320px}
 }
+
+/* ============================================================ 📝 건의함 (수정 요청 · 버그 제보) */
+.lh-btn.lh-fb{background:linear-gradient(180deg,rgba(255,120,180,.24),rgba(255,170,110,.10));
+  border-color:rgba(255,150,190,.42);color:#FFE0EC;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 24px -16px rgba(255,110,170,.85)}
+.lh-btn.lh-fb:hover{background:linear-gradient(180deg,rgba(255,130,190,.36),rgba(255,180,120,.16));color:#fff}
+.tb-btn.tb-fb{padding:0 10px;color:#FFE0EC;border-color:rgba(255,120,180,.34);
+  background:linear-gradient(180deg,rgba(255,120,180,.24),rgba(255,90,150,.10))}
+.tb-btn.tb-fb span[aria-hidden]{font-size:14px;line-height:1}
+.tb-btn.tb-fb:hover{background:rgba(255,110,170,.3)}
+@media (max-width:431px){.tb-btn.tb-fb{padding:0 9px}.tb-btn.tb-fb .tb-fb-txt{display:none}}
+@media (max-height:430px){.tb-btn.tb-fb .tb-fb-txt{display:none}}
+@media (max-width:400px){.topbar{gap:6px}}
+
+.fb-sheet{max-width:640px}
+.sheet-ico.fb-ico{background:linear-gradient(150deg,rgba(255,120,180,.5),rgba(255,196,90,.28))!important;
+  border-color:rgba(255,160,200,.55)!important;font-size:20px}
+.fb-tabs{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin:0 21px 12px;
+  border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.fb-tab{height:38px;min-width:0;border:0;border-radius:10px;background:transparent;color:var(--sub);
+  font-size:13px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  transition:background .22s,color .2s,transform .24s var(--spring)}
+.fb-tab:active{transform:scale(.97)}
+.fb-tab.on{background:linear-gradient(180deg,var(--chip-1),var(--chip-2));color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 8px 18px -12px var(--chip-shadow)}
+.fb-tab-n{min-width:20px;height:18px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:900;background:rgba(255,255,255,.14);color:#fff;font-variant-numeric:tabular-nums}
+.fb-tab.on .fb-tab-n{background:rgba(0,0,0,.24)}
+.fb-body{padding-top:2px;padding-bottom:12px}
+.fb-pane{display:flex;flex-direction:column;gap:12px;min-width:0}
+.fb-pane[hidden]{display:none}
+.fb-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fb-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:900;
+  letter-spacing:-.01em;color:#D5DAF2}
+.fb-label small{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.fb-cats{display:flex;flex-wrap:wrap;gap:7px}
+.fb-catpill{flex:0 0 auto;height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));color:var(--sub);
+  font-size:12px;font-weight:800;letter-spacing:-.01em;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:transform .22s var(--spring),background .2s,color .2s,border-color .2s,box-shadow .2s}
+.fb-catpill:hover{color:#fff;border-color:rgba(255,255,255,.24);transform:translateY(-1px)}
+.fb-catpill:active{transform:scale(.95)}
+.fb-catpill[aria-checked="true"]{color:#fff;border-color:rgba(255,255,255,.34);
+  background:linear-gradient(180deg,var(--chip-1),var(--chip-2) 62%,var(--chip-3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 24px -12px var(--chip-shadow)}
+.fb-input{width:100%;min-width:0;height:44px;padding:0 13px;border-radius:13px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(4,7,15,.5);color:#F3F5FF;font-size:13px;font-weight:700;font-family:inherit;outline:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .2s,box-shadow .2s,background .2s}
+.fb-input::placeholder{color:rgba(190,196,220,.45);font-weight:600}
+.fb-input:focus{border-color:rgba(255,140,190,.75);box-shadow:0 0 0 3px rgba(255,130,180,.18);background:rgba(4,7,15,.72)}
+.fb-select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23C9CFE8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:14px}
+.fb-select option{background:#12162a;color:#F3F5FF}
+.fb-textarea{height:auto;min-height:104px;padding:11px 13px;line-height:1.55;resize:vertical;display:block}
+.fb-msg{padding:10px 12px;border-radius:12px;font-size:12px;font-weight:800;line-height:1.5;
+  background:rgba(255,77,157,.12);border:1px solid rgba(255,77,157,.36);color:#FFC0DA;word-break:keep-all}
+.fb-msg[hidden]{display:none}
+.fb-msg.ok{background:rgba(55,224,166,.12);border-color:rgba(55,224,166,.34);color:#9CF3D9}
+.fb-write-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.fb-savehint{flex:1 1 160px;min-width:0;font-size:11px;font-weight:700;line-height:1.45;color:var(--muted);word-break:keep-all}
+.fb-submit{flex:0 0 auto;height:46px;padding:0 20px;border-radius:14px;border:1px solid rgba(255,255,255,.24);
+  background:linear-gradient(180deg,#FF8FB8,#FF4F8E);color:#fff;font-size:13.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 28px -12px rgba(255,80,140,.85);
+  transition:transform .22s var(--spring),filter .2s}
+.fb-submit:hover{filter:brightness(1.08)}
+.fb-submit:active{transform:scale(.96)}
+.fb-submit[disabled]{opacity:.6;cursor:default;filter:none}
+.fb-filters{display:flex;flex-direction:column;gap:7px;flex:0 0 auto;padding-bottom:12px;min-width:0}
+.fb-frow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
+.fb-chip{flex:0 0 auto;height:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));color:var(--sub);
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:transform .22s var(--spring),background .2s,color .2s,border-color .2s,box-shadow .2s}
+.fb-chip:hover{color:#fff;border-color:rgba(255,255,255,.24)}
+.fb-chip:active{transform:scale(.95)}
+.fb-chip[aria-selected="true"],.fb-chip[aria-pressed="true"]{color:#fff;border-color:rgba(255,255,255,.34);
+  background:linear-gradient(180deg,var(--chip-1),var(--chip-2) 62%,var(--chip-3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px var(--chip-shadow)}
+.fb-chip .fb-n{font-size:10px;font-weight:900;opacity:.72;font-variant-numeric:tabular-nums}
+.fb-gamesel{flex:1 1 150px;width:auto;height:34px;font-size:12px;border-radius:11px}
+.fb-refresh{padding:0 10px}
+.fb-net{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:12px;font-size:11.5px;font-weight:700;
+  line-height:1.45;word-break:keep-all;background:rgba(255,196,90,.10);border:1px solid rgba(255,196,90,.26);color:#FFE2B0;margin-bottom:10px}
+.fb-net[hidden]{display:none}
+.fb-list{display:flex;flex-direction:column;gap:9px}
+.fb-card{position:relative;padding:12px 13px;border-radius:16px;border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;gap:7px;min-width:0;
+  animation:cardIn .4s var(--slide) both}
+.fb-card.is-new{animation:cardIn .4s var(--slide) both,fbNew 1.5s ease both}
+@keyframes fbNew{0%{border-color:rgba(255,150,190,.9);box-shadow:0 0 0 2px rgba(255,150,190,.5),0 0 28px -4px rgba(255,120,180,.75)}
+  100%{border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}}
+.fb-card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.fb-badge{flex:0 0 auto;height:22px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;border:1px solid transparent}
+.fb-badge.c-bug{background:rgba(255,90,120,.16);color:#FFA8B8;border-color:rgba(255,90,120,.34)}
+.fb-badge.c-fix{background:rgba(62,220,255,.14);color:#9EEAFF;border-color:rgba(62,220,255,.3)}
+.fb-badge.c-idea{background:rgba(255,216,107,.14);color:#FFE6A8;border-color:rgba(255,216,107,.32)}
+.fb-badge.c-etc{background:rgba(160,140,255,.18);color:#CFC6FF;border-color:rgba(140,125,255,.36)}
+.fb-badge.st-open{background:rgba(62,220,255,.12);color:#9EEAFF;border-color:rgba(62,220,255,.28)}
+.fb-badge.st-checking{background:rgba(255,196,90,.16);color:#FFE0A8;border-color:rgba(255,196,90,.36)}
+.fb-badge.st-done{background:rgba(55,224,166,.16);color:#8FF3D3;border-color:rgba(55,224,166,.36)}
+.fb-badge.fb-wait{background:rgba(255,255,255,.08);color:#C6CBE4;border-color:rgba(255,255,255,.18)}
+.fb-badge.fb-mine{background:rgba(255,120,180,.16);color:#FFC0DC;border-color:rgba(255,120,180,.36)}
+.fb-time{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.fb-card-title{margin:0;font-size:13.5px;font-weight:900;letter-spacing:-.025em;color:#fff;line-height:1.35;
+  word-break:keep-all;overflow-wrap:anywhere}
+.fb-card-body{margin:0;font-size:12.5px;line-height:1.58;font-weight:600;color:#D5DAF2;white-space:pre-wrap;
+  word-break:break-word;overflow-wrap:anywhere}
+.fb-card-body.clip{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.fb-more{align-self:flex-start;height:26px;padding:0 9px;border-radius:8px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);color:var(--sub);font-size:10.5px;font-weight:800;cursor:pointer}
+.fb-card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;font-weight:800;color:var(--muted);min-width:0}
+.fb-game{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#C8CEEA}
+.fb-nick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;color:#C8CEEA}
+.fb-like{margin-left:auto;flex:0 0 auto;height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.13);
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:#E8EBFF;
+  font-size:11.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  transition:transform .2s var(--spring),border-color .2s,background .2s}
+.fb-like:active{transform:scale(.93)}
+.fb-like[aria-pressed="true"]{border-color:rgba(255,140,190,.6);
+  background:linear-gradient(180deg,rgba(255,120,180,.32),rgba(255,80,140,.16));color:#FFE0EF;
+  box-shadow:0 0 18px -6px rgba(255,100,160,.85)}
+.fb-like[disabled]{opacity:.45;cursor:default}
+.fb-empty{padding:26px 12px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.6;color:var(--muted);
+  border:1px dashed rgba(255,255,255,.14);border-radius:16px;word-break:keep-all}
+.fb-empty b{display:block;font-size:14px;color:#E8EBFF;margin-bottom:4px}
+.fb-empty button{margin-top:10px;height:38px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+  background:linear-gradient(180deg,#FF8FB8,#FF4F8E);color:#fff;font-size:12.5px;font-weight:900;cursor:pointer}
+.fb-foot{justify-content:space-between}
+.fb-foot-info{font-size:11px;font-weight:800;color:var(--muted);line-height:1.4;min-width:0;word-break:keep-all}
+
+@media (max-width:640px){
+  .fb-tabs{margin:0 17px 10px}
+  .fb-body{padding-left:17px;padding-right:17px}
+  .fb-foot-info{font-size:10px}
+  .fb-submit{flex:1 1 100%}
+}
+@media (max-width:380px){
+  .fb-catpill{height:34px;padding:0 10px;font-size:11.5px}
+  .fb-tab{font-size:12px}
+}
+@media (max-height:560px){
+  .fb-tabs{margin:0 16px 8px}
+  .fb-tab{height:34px}
+  .fb-textarea{min-height:72px}
+  .fb-foot-info{display:none}
+  .fb-cats{gap:6px}
+  .fb-catpill{height:32px}
+}
 </style>
 </head>
 <body>
@@ -2112,6 +2265,9 @@ html.pcmode .sheet-body::-webkit-scrollbar-thumb,html.pcmode .patch-body::-webki
       <button class="lh-btn lh-quest" id="btnQuest" type="button" aria-label="오늘의 미션과 업적 열기">
         <span class="lh-btn-ic" aria-hidden="true">🏆</span><span class="lh-btn-tx">퀘스트</span><i class="lh-dot" id="questDot" hidden></i>
       </button>
+      <button class="lh-btn lh-fb" id="btnFb" type="button" aria-label="건의함 · 수정 요청과 버그 제보 남기기">
+        <span class="lh-btn-ic" aria-hidden="true">📝</span><span class="lh-btn-tx">건의함</span>
+      </button>
       <button class="lh-btn lh-patch" id="btnPatch" type="button" aria-label="업데이트 패치노트 열기">
         <span class="lh-btn-ic" aria-hidden="true">📋</span><span class="lh-btn-tx">패치노트</span><span class="lh-new" id="patchNew">NEW</span>
       </button>
@@ -2205,6 +2361,7 @@ html.pcmode .sheet-body::-webkit-scrollbar-thumb,html.pcmode .patch-body::-webki
       <span class="tb-pc-hint" id="tbPcHint" aria-hidden="true">⌨ WASD/방향키 · Space · Shift · 마우스</span>
       <button class="tb-btn tb-home" id="gameHomeBtn" type="button" aria-label="게임 홈"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg><span>게임 홈</span></button>
       <button class="tb-btn tb-mp" id="mpBtn" type="button" aria-label="1~5인 함께 하기" title="1~5인 함께 하기"><span aria-hidden="true">👥</span><span class="tb-mp-txt">함께</span></button>
+      <button class="tb-btn tb-fb" id="fbBtn" type="button" aria-label="건의함 · 이 게임의 버그 제보와 수정 요청" title="건의함 · 버그 제보·수정 요청"><span aria-hidden="true">📝</span><span class="tb-fb-txt">건의</span></button>
       <button class="tb-btn" id="reloadBtn" type="button" aria-label="새로고침"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       <button class="tb-btn" id="fsBtn" type="button" aria-label="전체화면"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
     </div>
@@ -2276,7 +2433,7 @@ html.pcmode .sheet-body::-webkit-scrollbar-thumb,html.pcmode .patch-body::-webki
     <div class="patch-filters" id="patchFilters" role="tablist" aria-label="패치노트 분류"></div>
     <div class="sheet-body patch-body" id="patchBody"></div>
     <div class="sheet-foot patch-foot">
-      <span class="patch-ver" id="patchLatest">최신 v5.2</span>
+      <span class="patch-ver" id="patchLatest">최신 v5.3</span>
       <button class="btn btn-ghost" id="patchDone" type="button">닫기</button>
     </div>
   </div>
@@ -2300,6 +2457,72 @@ html.pcmode .sheet-body::-webkit-scrollbar-thumb,html.pcmode .patch-body::-webki
     <div class="sheet-body quest-body" id="questBody"></div>
     <div class="sheet-foot">
       <button class="btn btn-ghost" id="questDone" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================== 📝 건의함 (수정 요청 · 버그 제보) -->
+<div class="sheet-bd" id="fbBd">
+  <div class="sheet fb-sheet" id="fbSheet" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="sheet-head">
+      <div class="sheet-ico fb-ico"><span aria-hidden="true">📝</span></div>
+      <div class="t">
+        <h2 id="fbTitle">건의함</h2>
+        <p>버그 제보 · 수정 요청 · 아이디어를 누구나 자유롭게 남겨 줘!</p>
+      </div>
+      <button class="sheet-x" id="fbClose" type="button" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="fb-tabs" role="tablist" aria-label="건의함 탭">
+      <button class="fb-tab on" id="fbTabWrite" type="button" role="tab" aria-selected="true" aria-controls="fbWritePane">✍️ 글 쓰기</button>
+      <button class="fb-tab" id="fbTabList" type="button" role="tab" aria-selected="false" aria-controls="fbListPane">📋 요청 목록 <span class="fb-tab-n" id="fbTabCount">0</span></button>
+    </div>
+    <div class="sheet-body fb-body" id="fbBody">
+      <!-- 글 쓰기 -->
+      <div class="fb-pane" id="fbWritePane" role="tabpanel" aria-labelledby="fbTabWrite">
+        <div class="fb-field">
+          <span class="fb-label">유형</span>
+          <div class="fb-cats" id="fbCats" role="radiogroup" aria-label="건의 유형"></div>
+        </div>
+        <div class="fb-field">
+          <label class="fb-label" for="fbGame">대상 게임</label>
+          <select class="fb-input fb-select" id="fbGame"></select>
+        </div>
+        <div class="fb-field">
+          <label class="fb-label" for="fbTitleInput">제목 <small>선택 · 최대 80자</small></label>
+          <input class="fb-input" id="fbTitleInput" type="text" maxlength="80" placeholder="예) 조이스틱이 반대로 움직여요" autocomplete="off">
+        </div>
+        <div class="fb-field">
+          <label class="fb-label" for="fbText">내용 <small>필수 · <span id="fbLen">0</span>/1000자</small></label>
+          <textarea class="fb-input fb-textarea" id="fbText" maxlength="1000" rows="4" placeholder="어떤 점을 고쳐 주면 좋을지 자세히 적어 줘!" spellcheck="false"></textarea>
+        </div>
+        <div class="fb-field">
+          <label class="fb-label" for="fbNick">닉네임 <small>비우면 익명</small></label>
+          <input class="fb-input" id="fbNick" type="text" maxlength="20" placeholder="익명" autocomplete="off">
+        </div>
+        <div class="fb-msg" id="fbMsg" role="alert" hidden></div>
+        <div class="fb-write-row">
+          <span class="fb-savehint">✍️ 로그인 없이도 바로 올라가 · 오프라인이면 기기에 저장했다가 다시 보내</span>
+          <button class="fb-submit" id="fbSubmit" type="button">📝 건의 올리기</button>
+        </div>
+      </div>
+      <!-- 요청 목록 -->
+      <div class="fb-pane" id="fbListPane" role="tabpanel" aria-labelledby="fbTabList" hidden>
+        <div class="fb-filters" id="fbFilters">
+          <div class="fb-frow" id="fbCatFilter" role="tablist" aria-label="유형별 필터"></div>
+          <div class="fb-frow" id="fbStatusFilter" role="tablist" aria-label="상태별 필터"></div>
+          <div class="fb-frow" id="fbFilterRow3">
+            <select class="fb-input fb-select fb-gamesel" id="fbGameFilter" aria-label="게임별 필터"></select>
+            <button class="fb-chip fb-mine" id="fbMine" type="button" aria-pressed="false">🙋 내 글</button>
+            <button class="fb-chip fb-refresh" id="fbRefresh" type="button" aria-label="목록 새로고침">🔄</button>
+          </div>
+        </div>
+        <div class="fb-net" id="fbNet" hidden></div>
+        <div class="fb-list" id="fbList"></div>
+      </div>
+    </div>
+    <div class="sheet-foot fb-foot">
+      <span class="fb-foot-info" id="fbFootInfo">🌐 모두와 공유 · 접수 → 확인 중 → 수정 완료</span>
+      <button class="btn btn-ghost" id="fbDone" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -8773,6 +8996,7 @@ window.__GAMES__ = [
         e.preventDefault(); input.focus();
       }
       if (e.key === 'Escape') {
+        if (typeof fbOpen === 'function' && fbOpen()) { fbClose(); return; }
         if (typeof patchOpen === 'function' && patchOpen()) { closePatch(); return; }
         if (typeof questOpen === 'function' && questOpen()) { closeQuest(); return; }
         if (PF.open) { pfClose(); return; }
@@ -9193,7 +9417,13 @@ window.__GAMES__ = [
     closeQuests: function () { try { closeQuest(); } catch (e) { } },
     sound: function () { try { return { on: meta.sound !== false }; } catch (e) { return null; } },
     setSound: function (on) { try { setSound(on); return meta.sound !== false; } catch (e) { return false; } },
-    playSound: function (n) { try { Snd.play(n); } catch (e) { } }
+    playSound: function (n) { try { Snd.play(n); } catch (e) { } },
+    /* 📝 건의함 (테스트/디버그용) */
+    feedbackOpen: function () { try { return fbOpen(); } catch (e) { return false; } },
+    openFeedback: function (opts) { try { openFeedback(opts || {}); } catch (e) { } },
+    closeFeedback: function () { try { fbClose(); } catch (e) { } },
+    feedbackRefresh: function () { try { fbFetch(true); } catch (e) { } },
+    feedbackState: function () { try { return fbState(); } catch (e) { return null; } }
   };
 
   /* ==========================================================================
@@ -9202,7 +9432,7 @@ window.__GAMES__ = [
      ========================================================================== */
   var META_KEY = 'pg.meta.v1';
   var PATCH_KEY = 'pg.patch.v1';
-  var PATCH_LATEST = '5.2';
+  var PATCH_LATEST = '5.3';
 
   function metaDefault() {
     return { v: 1, xp: 0, coins: 0, stars: 0, plays: 0, playedIds: {}, day: '', visited: '',
@@ -9309,6 +9539,7 @@ window.__GAMES__ = [
       else if (name === 'levelup') { seq([523, 659, 784, 1046, 1318, 1568], t, .075, .22, 'triangle', .065); tone(261, t, .55, 'sine', .045); }
       else if (name === 'launch') { tone(180, t, .26, 'sawtooth', .04, 760); tone(760, t + .16, .18, 'triangle', .045, 1440); tone(1440, t + .28, .12, 'sine', .035); }
       else if (name === 'friend') { tone(880, t, .12, 'triangle', .06); tone(1318.5, t + .11, .27, 'triangle', .055); }
+      else if (name === 'fb') { seq([784, 1046.5, 1318.5], t, .06, .14, 'triangle', .055); }
       else if (name === 'error') { tone(220, t, .14, 'square', .035, 150); }
     }
     return { play: play, ensure: ensure };
@@ -9601,6 +9832,18 @@ window.__GAMES__ = [
 
   /* ---- 패치노트 데이터 (최신순) ---- */
   var PATCH_NOTES = [
+    { ver: '5.3', date: '2026-12-22', title: '📝 건의함 — 수정 요청 · 버그 제보',
+      summary: '버그를 발견했거나 고쳐 줬으면 하는 점을 누구나 포털 안에서 바로 남기고, 처리 상태도 함께 볼 수 있어!',
+      tags: ['시스템'],
+      sections: [
+        { tag: '시스템', items: [
+          '📝 건의함 추가 — 포털 홈 로비 HUD의 🏆 퀘스트 · 📋 패치노트 옆 [📝 건의함] 버튼으로 열기',
+          '🎮 게임 플레이 화면 상단 바의 📝 건의 버튼 — 하던 게임이 자동으로 선택돼 그 자리에서 버그 제보·수정 요청을 바로 작성',
+          '✍️ 4가지 유형 — 🐞 버그 제보 · 🔧 수정 요청 · 💡 아이디어·새 게임 · 💬 기타 / 대상은 🌐 포털 전체 + 52종 게임',
+          '📋 요청 목록 — 유형·처리 상태(접수 / 확인 중 / 수정 완료)·게임별 필터와 🙋 내 글, 👍 공감, 최신순 정렬',
+          '🔓 로그인·GitHub 계정 없이도 누구나 작성 가능 — Supabase portal_feedback 실시간 공유 · 오프라인이면 기기에 저장했다가 자동 재전송'
+        ] }
+      ] },
     { ver: '5.2', date: '2026-12-20', title: '🔔 친구 접속 · 방 입장 알림',
       summary: '친구가 접속하거나 방·게임에 들어오면 배너·차임벨·브라우저 알림으로 바로 알려 줘!',
       tags: ['시스템'],
@@ -9794,7 +10037,7 @@ window.__GAMES__ = [
   function releaseOverflow() {
     if (current) return;
     var otherOpen = false;
-    try { otherOpen = sheetOpen() || patchOpen() || questOpen() || (PF && PF.open) || (AL && AL.open) || authOpenState(); } catch (e) { otherOpen = false; }
+    try { otherOpen = sheetOpen() || patchOpen() || questOpen() || fbOpen() || (PF && PF.open) || (AL && AL.open) || authOpenState(); } catch (e) { otherOpen = false; }
     if (!otherOpen) document.body.style.overflow = '';
   }
 
@@ -9897,6 +10140,632 @@ window.__GAMES__ = [
     }
   }
 
+  /* ============================================================ 📝 건의함
+     누구나(로그인·GitHub 계정 없이) 수정 요청·버그 제보·아이디어를 남기고
+     다른 사람들이 남긴 목록과 처리 상태(접수 / 확인 중 / 수정 완료)를 본다.
+       · 온라인  : Supabase portal_feedback 테이블(REST) — SELECT/INSERT 만 허용, 수정·삭제는 차단
+       · 오프라인: localStorage(portalFeedback.v1) 에 캐시·대기열로 보관했다가 연결되면 자동 재전송
+       · 공감👍  : rpc_portal_feedback_like RPC 로만 +1 (기기당 1회, localStorage 에 기억) */
+  var FB_KEY = 'portalFeedback.v1';
+  var FB_TABLE = 'portal_feedback';
+  var FB_COLS = 'id,game_id,game_name,category,title,body,nickname,status,likes,created_at,device_hint,client_key';
+  var FB_CATS = [
+    { id: 'bug', icon: '🐞', label: '버그 제보' },
+    { id: 'fix', icon: '🔧', label: '수정 요청' },
+    { id: 'idea', icon: '💡', label: '아이디어·새 게임' },
+    { id: 'etc', icon: '💬', label: '기타' }
+  ];
+  var FB_STATUS = [
+    { id: 'open', label: '접수', cls: 'st-open' },
+    { id: 'checking', label: '확인 중', cls: 'st-checking' },
+    { id: 'done', label: '수정 완료', cls: 'st-done' }
+  ];
+  var FB = (function () {
+    var d = { v: 1, clientKey: '', rows: [], pending: [], liked: [], draft: null, loadedAt: 0 };
+    var r = readJSON(FB_KEY, null);
+    if (r && typeof r === 'object') {
+      if (typeof r.clientKey === 'string') d.clientKey = r.clientKey;
+      if (Object.prototype.toString.call(r.rows) === '[object Array]') d.rows = r.rows;
+      if (Object.prototype.toString.call(r.pending) === '[object Array]') d.pending = r.pending;
+      if (Object.prototype.toString.call(r.liked) === '[object Array]') d.liked = r.liked;
+      if (r.draft && typeof r.draft === 'object') d.draft = r.draft;
+      d.loadedAt = +r.loadedAt || 0;
+    }
+    if (!/^[a-z0-9-]{8,64}$/.test(d.clientKey)) {
+      d.clientKey = 'k-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+    return d;
+  })();
+  function fbSave() { try { lsSet(FB_KEY, JSON.stringify(FB)); } catch (e) { } }
+  fbSave();
+
+  var fbModalOpen = false;
+  var fbTab = 'write';
+  var fbCat = 'bug';
+  var fbFilter = { cat: 'all', status: 'all', game: 'all', mine: false };
+  var fbLoading = false;
+  var fbNetErr = '';
+  var fbTimer = null;
+  var fbNewId = '';
+  var fbSubmitBusy = false;
+  var fbFlushing = false;
+
+  function fbCatOf(id) {
+    for (var i = 0; i < FB_CATS.length; i++) if (FB_CATS[i].id === id) return FB_CATS[i];
+    return FB_CATS[0];
+  }
+  function fbStatusOf(id) {
+    for (var i = 0; i < FB_STATUS.length; i++) if (FB_STATUS[i].id === id) return FB_STATUS[i];
+    return FB_STATUS[0];
+  }
+  function fbClient() { try { return cloudClient(); } catch (e) { return null; } }
+  function fbOnline() {
+    try { if (typeof navigator !== 'undefined' && navigator.onLine === false) return false; } catch (e) { }
+    try { return /^https?:/.test(location.protocol); } catch (e2) { return false; }
+  }
+  function fbDeviceHint() {
+    try { return (PMODE === 'pc' ? 'PC' : '모바일') + ' · ' + (window.innerWidth || 0) + '×' + (window.innerHeight || 0); } catch (e) { return ''; }
+  }
+  function fbGameLabel(gid) {
+    if (!gid || gid === 'portal') return '🌐 포털 전체';
+    var g = BY_ID[gid];
+    return g ? g.name : String(gid);
+  }
+  function fbNormalize(raw) {
+    raw = raw || {};
+    var gid = String(raw.game_id || 'portal').slice(0, 40);
+    var cat = fbCatOf(String(raw.category || '')).id;
+    var st = fbStatusOf(String(raw.status || '')).id;
+    var body = String(raw.body == null ? '' : raw.body).slice(0, 1000);
+    return {
+      id: String(raw.id || ''),
+      game_id: gid,
+      game_name: String(raw.game_name || fbGameLabel(gid)).slice(0, 60),
+      category: cat,
+      title: String(raw.title == null ? '' : raw.title).slice(0, 80),
+      body: body,
+      nickname: String(raw.nickname || '익명').slice(0, 20),
+      status: st,
+      likes: Math.max(0, Math.round(+raw.likes || 0)),
+      created_at: raw.created_at || new Date().toISOString(),
+      device_hint: String(raw.device_hint || '').slice(0, 80),
+      client_key: String(raw.client_key || '').slice(0, 64),
+      pending: !!raw.pending
+    };
+  }
+  function fbAllRows() {
+    var out = [], seen = {};
+    (FB.pending || []).forEach(function (p) {
+      if (!p || !p.id || seen[p.id]) return;
+      seen[p.id] = 1; out.push(p);
+    });
+    (FB.rows || []).forEach(function (r) {
+      if (!r || !r.id || seen[r.id]) return;
+      seen[r.id] = 1; out.push(r);
+    });
+    out.sort(function (a, b) {
+      var ta = new Date(a.created_at).getTime() || 0, tb = new Date(b.created_at).getTime() || 0;
+      return tb - ta;
+    });
+    return out;
+  }
+  function fbFindRow(id) {
+    var i, all = fbAllRows();
+    for (i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  function fbFiltered() {
+    return fbAllRows().filter(function (r) {
+      if (fbFilter.cat !== 'all' && r.category !== fbFilter.cat) return false;
+      if (fbFilter.status !== 'all' && r.status !== fbFilter.status) return false;
+      if (fbFilter.game !== 'all') {
+        if (fbFilter.game === 'portal') { if (r.game_id !== 'portal') return false; }
+        else if (r.game_id !== fbFilter.game) return false;
+      }
+      if (fbFilter.mine && String(r.client_key || '') !== FB.clientKey) return false;
+      return true;
+    });
+  }
+  function fbFiltersActive() {
+    return fbFilter.cat !== 'all' || fbFilter.status !== 'all' || fbFilter.game !== 'all' || fbFilter.mine;
+  }
+
+  /* ---- 서버 통신 ---- */
+  function fbWithTimeout(p, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () {
+        if (done) return; done = true;
+        var e = new Error('timeout'); e.timeout = true; reject(e);
+      }, ms);
+      Promise.resolve(p).then(function (v) { if (done) return; done = true; clearTimeout(t); resolve(v); },
+        function (e) { if (done) return; done = true; clearTimeout(t); reject(e); });
+    });
+  }
+  function fbInsert(row) {
+    var sb = fbClient();
+    if (!sb || !fbOnline()) { var e = new Error('offline'); e.offline = true; return Promise.reject(e); }
+    try {
+      var q = sb.from(FB_TABLE).insert({
+        game_id: row.game_id, game_name: row.game_name, category: row.category,
+        title: row.title || '', body: row.body, nickname: row.nickname || '익명',
+        device_hint: row.device_hint || '', client_key: FB.clientKey
+      }).select(FB_COLS);
+      return Promise.resolve(q).then(function (res) {
+        if (res && res.error) throw new Error(res.error.message || 'insert_failed');
+        var data = res && res.data;
+        var r = (Object.prototype.toString.call(data) === '[object Array]') ? data[0] : data;
+        if (!r) throw new Error('insert_empty');
+        return fbNormalize(r);
+      });
+    } catch (e2) { return Promise.reject(e2); }
+  }
+  function fbFetch(manual) {
+    if (fbLoading) return;
+    var sb = fbClient();
+    if (!sb || !fbOnline()) { fbNetErr = 'offline'; fbLoading = false; fbRenderAll(); return; }
+    fbLoading = true; fbNetErr = ''; fbRenderList();
+    try {
+      var q = sb.from(FB_TABLE).select(FB_COLS).order('created_at', { ascending: false }).limit(200);
+      Promise.resolve(q).then(function (res) {
+        fbLoading = false;
+        if (res && res.error) { fbNetErr = 'error'; fbRenderAll(); return; }
+        var rows = (res && res.data) || [];
+        FB.rows = rows.map(fbNormalize).filter(function (r) { return r.id; });
+        FB.loadedAt = Date.now(); fbSave();
+        fbRenderAll();
+        if (manual) { try { toast('건의 목록을 새로고침했어', 'ok'); } catch (e) { } }
+      }, function () {
+        fbLoading = false; fbNetErr = 'offline'; fbRenderAll();
+      });
+    } catch (e) { fbLoading = false; fbNetErr = 'error'; fbRenderAll(); }
+  }
+  function fbFlushPending() {
+    if (fbFlushing || !FB.pending.length) return;
+    var sb = fbClient();
+    if (!sb || !fbOnline()) return;
+    fbFlushing = true;
+    var item = FB.pending[0];
+    fbWithTimeout(fbInsert(item), 12000).then(function (saved) {
+      FB.pending = FB.pending.filter(function (x) { return x.id !== item.id; });
+      FB.rows = [saved].concat(FB.rows.filter(function (x) { return x.id !== saved.id; }));
+      fbSave(); fbFlushing = false;
+      fbRenderAll();
+      if (FB.pending.length) fbFlushPending();
+    }, function () { fbFlushing = false; });
+  }
+
+  /* ---- 목록 렌더 ---- */
+  function fbTitleOf(r) {
+    var t = String(r.title || '').trim();
+    if (t) return t;
+    var b = String(r.body || '').replace(/\s+/g, ' ').trim();
+    return b.length > 36 ? b.slice(0, 36) + '…' : (b || '제목 없음');
+  }
+  function fbChip(label, n, on, click) {
+    var b = el('button', 'fb-chip');
+    b.type = 'button'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.appendChild(document.createTextNode(label));
+    if (n != null) { var c = el('span', 'fb-n'); c.textContent = String(n); b.appendChild(c); }
+    b.addEventListener('click', click);
+    return b;
+  }
+  function fbRenderFilters(all) {
+    var rowC = $('#fbCatFilter');
+    if (rowC) {
+      rowC.innerHTML = '';
+      rowC.appendChild(fbChip('전체', all.length, fbFilter.cat === 'all', function () {
+        fbFilter.cat = 'all'; fbRenderList(); try { Snd.play('click'); } catch (e) { }
+      }));
+      FB_CATS.forEach(function (c) {
+        var n = 0; all.forEach(function (r) { if (r.category === c.id) n++; });
+        rowC.appendChild(fbChip(c.icon + ' ' + c.label, n, fbFilter.cat === c.id, function () {
+          fbFilter.cat = c.id; fbRenderList(); try { Snd.play('click'); } catch (e) { }
+        }));
+      });
+    }
+    var rowS = $('#fbStatusFilter');
+    if (rowS) {
+      rowS.innerHTML = '';
+      rowS.appendChild(fbChip('상태 전체', all.length, fbFilter.status === 'all', function () {
+        fbFilter.status = 'all'; fbRenderList(); try { Snd.play('click'); } catch (e) { }
+      }));
+      FB_STATUS.forEach(function (s) {
+        var n = 0; all.forEach(function (r) { if (!r.pending && r.status === s.id) n++; });
+        rowS.appendChild(fbChip('● ' + s.label, n, fbFilter.status === s.id, function () {
+          fbFilter.status = s.id; fbRenderList(); try { Snd.play('click'); } catch (e) { }
+        }));
+      });
+    }
+    var gf = $('#fbGameFilter');
+    if (gf) gf.value = fbFilter.game;
+    var mine = $('#fbMine');
+    if (mine) {
+      var myN = 0; all.forEach(function (r) { if (String(r.client_key || '') === FB.clientKey) myN++; });
+      mine.setAttribute('aria-pressed', fbFilter.mine ? 'true' : 'false');
+      mine.textContent = '🙋 내 글 ' + myN;
+    }
+  }
+  function fbRenderList() {
+    var host = $('#fbList'); if (!host) return;
+    var all = fbAllRows();
+    fbRenderFilters(all);
+    var c = $('#fbTabCount'); if (c) c.textContent = String(all.length);
+    var net = $('#fbNet');
+    if (net) {
+      var msg = '';
+      if (fbNetErr === 'offline') msg = '📴 오프라인 — 기기에 저장된 목록을 보여 주는 중이야. 새 건의는 연결되면 자동으로 올라가!';
+      else if (fbNetErr === 'error') msg = '⚠️ 목록을 불러오지 못했어 · 기기에 있던 목록을 보여 주는 중';
+      else if (FB.pending.length) msg = '⏳ 전송 대기 중인 건의가 ' + FB.pending.length + '개 있어 — 연결되면 자동으로 올라가!';
+      net.hidden = !msg; net.textContent = msg;
+    }
+    host.innerHTML = '';
+    var rows = fbFiltered();
+    if (!rows.length) {
+      var em = el('div', 'fb-empty');
+      if (fbLoading && !all.length) {
+        em.innerHTML = '건의 목록을 불러오는 중…';
+      } else if (!all.length) {
+        var b1 = el('b'); b1.textContent = '아직 등록된 건의가 없어!';
+        em.appendChild(b1);
+        em.appendChild(document.createTextNode('버그나 불편한 점, 아이디어가 있으면 첫 건의를 남겨 줘.'));
+        var bt1 = el('button'); bt1.type = 'button'; bt1.textContent = '✍️ 첫 건의 남기기'; em.appendChild(bt1);
+      } else {
+        var b2 = el('b'); b2.textContent = '조건에 맞는 건의가 없어';
+        em.appendChild(b2);
+        em.appendChild(document.createTextNode('필터를 바꿔 보거나 새 건의를 남겨 봐.'));
+        var bt2 = el('button'); bt2.type = 'button'; bt2.textContent = '✍️ 새 건의 쓰기'; em.appendChild(bt2);
+      }
+      host.appendChild(em);
+      return;
+    }
+    rows.forEach(function (r, i) {
+      var cat = fbCatOf(r.category), st = fbStatusOf(r.status);
+      var card = el('article', 'fb-card' + (r.id === fbNewId ? ' is-new' : ''));
+      card.style.setProperty('--i', String(i));
+      card.dataset.id = r.id; card.dataset.cat = r.category; card.dataset.status = r.pending ? 'pending' : r.status;
+      if (r.game_id) card.dataset.game = r.game_id;
+      var top = el('div', 'fb-card-top');
+      var bc = el('span', 'fb-badge fb-cat c-' + cat.id); bc.textContent = cat.icon + ' ' + cat.label; top.appendChild(bc);
+      if (r.pending) {
+        var bw = el('span', 'fb-badge fb-wait'); bw.textContent = '⏳ 전송 대기'; top.appendChild(bw);
+      } else {
+        var bs = el('span', 'fb-badge fb-st ' + st.cls); bs.textContent = '● ' + st.label; top.appendChild(bs);
+      }
+      if (String(r.client_key || '') === FB.clientKey) {
+        var bm = el('span', 'fb-badge fb-mine'); bm.textContent = '내 글'; top.appendChild(bm);
+      }
+      var tm = el('span', 'fb-time'); tm.textContent = frAgo(r.created_at); top.appendChild(tm);
+      card.appendChild(top);
+      var h3 = el('h3', 'fb-card-title'); h3.textContent = fbTitleOf(r); card.appendChild(h3);
+      var body = String(r.body || '');
+      if (body.trim() && body.trim() !== fbTitleOf(r)) {
+        var pb = el('p', 'fb-card-body');
+        var long = body.length > 170;
+        if (long) pb.classList.add('clip');
+        pb.textContent = body; card.appendChild(pb);
+        if (long) {
+          var mb = el('button', 'fb-more'); mb.type = 'button'; mb.textContent = '더 보기'; card.appendChild(mb);
+        }
+      }
+      var foot = el('div', 'fb-card-foot');
+      var gm = el('span', 'fb-game'); gm.textContent = '🎮 ' + (r.game_name || fbGameLabel(r.game_id)); foot.appendChild(gm);
+      var nk = el('span', 'fb-nick'); nk.textContent = '👤 ' + (r.nickname || '익명'); foot.appendChild(nk);
+      var like = el('button', 'fb-like'); like.type = 'button'; like.dataset.id = r.id;
+      var liked = FB.liked.indexOf(r.id) >= 0;
+      like.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      like.setAttribute('aria-label', '공감 ' + (r.likes || 0) + '개');
+      like.textContent = '👍 ' + (r.likes || 0);
+      if (r.pending) { like.disabled = true; like.title = '전송되면 공감할 수 있어'; }
+      foot.appendChild(like);
+      card.appendChild(foot);
+      host.appendChild(card);
+    });
+  }
+  function fbRenderAll() {
+    var n = fbAllRows().length;
+    var c = $('#fbTabCount'); if (c) c.textContent = String(n);
+    fbRenderList();
+    var info = $('#fbFootInfo');
+    if (info) info.textContent = (fbNetErr === 'offline') ? '📴 오프라인 · 기기에 저장했다가 다시 보내' : '🌐 모두와 공유 · 접수 → 확인 중 → 수정 완료';
+  }
+
+  /* ---- 글 쓰기 폼 ---- */
+  function fbPopulateSelects() {
+    var sel = $('#fbGame');
+    if (sel) {
+      var prev = sel.value || 'portal';
+      sel.innerHTML = '';
+      var o0 = el('option'); o0.value = 'portal'; o0.textContent = '🌐 포털 전체'; sel.appendChild(o0);
+      ALL_GAMES.forEach(function (g) { var o = el('option'); o.value = g.id; o.textContent = g.name; sel.appendChild(o); });
+      sel.value = prev;
+      if (sel.value !== prev) sel.value = 'portal';
+    }
+    var gf = $('#fbGameFilter');
+    if (gf) {
+      var prev2 = gf.value || fbFilter.game || 'all';
+      gf.innerHTML = '';
+      var a0 = el('option'); a0.value = 'all'; a0.textContent = '🎮 모든 게임'; gf.appendChild(a0);
+      var a1 = el('option'); a1.value = 'portal'; a1.textContent = '🌐 포털 전체'; gf.appendChild(a1);
+      ALL_GAMES.forEach(function (g) { var o = el('option'); o.value = g.id; o.textContent = g.name; gf.appendChild(o); });
+      gf.value = prev2;
+      if (gf.value !== prev2) gf.value = 'all';
+    }
+  }
+  function fbRenderCats() {
+    var host = $('#fbCats'); if (!host) return;
+    host.innerHTML = '';
+    FB_CATS.forEach(function (c) {
+      var b = el('button', 'fb-catpill');
+      b.type = 'button'; b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', fbCat === c.id ? 'true' : 'false');
+      b.dataset.cat = c.id;
+      b.textContent = c.icon + ' ' + c.label;
+      b.addEventListener('click', function () {
+        fbCat = c.id; fbRenderCats(); fbSaveDraft(); fbHideMsg();
+        try { Snd.play('click'); } catch (e) { }
+      });
+      host.appendChild(b);
+    });
+  }
+  function fbUpdateLen() {
+    var b = $('#fbText'), l = $('#fbLen');
+    if (l) l.textContent = String(b ? b.value.length : 0);
+  }
+  function fbShowMsg(text, ok) {
+    var m = $('#fbMsg'); if (!m) return;
+    m.textContent = text; m.className = 'fb-msg' + (ok ? ' ok' : ''); m.hidden = false;
+  }
+  function fbHideMsg() { var m = $('#fbMsg'); if (m) m.hidden = true; }
+  function fbSetBusy(on) {
+    var b = $('#fbSubmit'); if (!b) return;
+    b.disabled = !!on; b.textContent = on ? '올리는 중…' : '📝 건의 올리기';
+  }
+  function fbSaveDraft() {
+    var t = $('#fbTitleInput'), b = $('#fbText'), n = $('#fbNick'), g = $('#fbGame');
+    FB.draft = {
+      cat: fbCat,
+      game: g ? g.value : 'portal',
+      title: t ? String(t.value || '').slice(0, 80) : '',
+      body: b ? String(b.value || '').slice(0, 1000) : '',
+      nick: n ? String(n.value || '').slice(0, 20) : ''
+    };
+    fbSave();
+  }
+  function fbRestoreForm(forceGid) {
+    var d = (FB.draft && typeof FB.draft === 'object') ? FB.draft : {};
+    fbCat = fbCatOf(String(d.cat || fbCat || 'bug')).id;
+    var g = $('#fbGame');
+    if (g) {
+      var want = forceGid || (d.game && (d.game === 'portal' || BY_ID[d.game]) ? d.game : 'portal');
+      g.value = want;
+      if (g.value !== want) g.value = 'portal';
+    }
+    var t = $('#fbTitleInput'), b = $('#fbText'), n = $('#fbNick');
+    if (t) t.value = typeof d.title === 'string' ? d.title : '';
+    if (b) b.value = typeof d.body === 'string' ? d.body : '';
+    if (n) n.value = (typeof d.nick === 'string' && d.nick) ? d.nick : (account ? nickOf(account) : '');
+    fbUpdateLen();
+    fbRenderCats();
+    fbHideMsg();
+  }
+  function fbClearForm() {
+    var t = $('#fbTitleInput'), b = $('#fbText');
+    if (t) t.value = '';
+    if (b) b.value = '';
+    fbUpdateLen();
+    fbHideMsg();
+  }
+  function fbFinishPosted(saved) {
+    FB.draft = null; fbSave();
+    fbClearForm();
+    fbNewId = saved.id;
+    fbFilter = { cat: 'all', status: 'all', game: 'all', mine: false };
+    fbTab = 'list';
+    fbRenderAll();
+    fbSyncTabs();
+    try { Snd.play('fb'); } catch (e) { }
+    toast('건의를 올렸어! 소중한 제보 고마워 🙏', 'ok');
+  }
+  function fbAfterQueued(localRow, why) {
+    FB.draft = null; fbSave();
+    fbClearForm();
+    fbNewId = localRow.id;
+    fbFilter = { cat: 'all', status: 'all', game: 'all', mine: false };
+    fbTab = 'list';
+    fbRenderAll();
+    fbSyncTabs();
+    try { Snd.play('fb'); } catch (e) { }
+    toast(why === 'offline' ? '오프라인 · 기기에 저장했어! 연결되면 자동으로 올라가' : '전송이 막혀 기기에 저장했어 · 연결되면 다시 보낼게', 'warn');
+  }
+  function fbSubmit() {
+    if (fbSubmitBusy) return false;
+    var bodyEl = $('#fbText'), titleEl = $('#fbTitleInput'), nickEl = $('#fbNick'), gameEl = $('#fbGame');
+    if (!bodyEl) return false;
+    var body = String(bodyEl.value || '').replace(/\r/g, '').trim();
+    var title = String((titleEl && titleEl.value) || '').replace(/\s+/g, ' ').trim();
+    var nick = String((nickEl && nickEl.value) || '').replace(/\s+/g, ' ').trim();
+    var gid = (gameEl && gameEl.value) || 'portal';
+    if (body.length < 2) {
+      fbShowMsg('내용을 2자 이상 적어 줘!');
+      try { Snd.play('error'); } catch (e) { }
+      try { bodyEl.focus(); } catch (e2) { }
+      return false;
+    }
+    if (body.length > 1000) {
+      fbShowMsg('내용은 1000자까지 적을 수 있어');
+      try { bodyEl.focus(); } catch (e3) { }
+      return false;
+    }
+    if (title.length > 80) title = title.slice(0, 80);
+    if (nick.length > 20) nick = nick.slice(0, 20);
+    if (!nick) nick = '익명';
+    var g = gid !== 'portal' ? BY_ID[gid] : null;
+    var row = {
+      game_id: g ? g.id : 'portal', game_name: g ? g.name : '포털 전체',
+      category: fbCatOf(fbCat).id, title: title, body: body, nickname: nick,
+      device_hint: fbDeviceHint()
+    };
+    var localId = 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    var localRow = {
+      id: localId, game_id: row.game_id, game_name: row.game_name, category: row.category,
+      title: row.title, body: row.body, nickname: row.nickname, status: 'open', likes: 0,
+      created_at: new Date().toISOString(), device_hint: row.device_hint, client_key: FB.clientKey, pending: true
+    };
+    /* 어떤 경우에도 먼저 로컬 대기열에 저장 — 통신이 끊겨도 작성 내용이 사라지지 않는다 */
+    FB.pending.unshift(localRow);
+    FB.pending = FB.pending.slice(0, 30);
+    fbSave();
+    fbHideMsg();
+    fbSubmitBusy = true; fbSetBusy(true);
+    var sb = fbClient();
+    if (!sb || !fbOnline()) {
+      fbSubmitBusy = false; fbSetBusy(false);
+      fbAfterQueued(localRow, 'offline');
+      return true;
+    }
+    fbWithTimeout(fbInsert(row), 10000).then(function (saved) {
+      fbSubmitBusy = false; fbSetBusy(false);
+      FB.pending = FB.pending.filter(function (x) { return x.id !== localId; });
+      FB.rows = [saved].concat(FB.rows.filter(function (x) { return x.id !== saved.id; }));
+      fbSave();
+      fbFinishPosted(saved);
+    }, function (err) {
+      fbSubmitBusy = false; fbSetBusy(false);
+      fbAfterQueued(localRow, (err && err.offline) ? 'offline' : 'fail');
+    });
+    return true;
+  }
+  function fbLike(id) {
+    if (!id || /^local-/.test(id)) return;
+    if (FB.liked.indexOf(id) >= 0) { toast('이미 공감한 건의야 👍', 'ok'); return; }
+    var sb = fbClient();
+    if (!sb || !fbOnline() || fbNetErr === 'offline') { toast('인터넷에 연결되면 공감할 수 있어', 'warn'); return; }
+    FB.liked.push(id); fbSave();
+    var row = fbFindRow(id); if (row) row.likes = Math.max(0, +row.likes || 0) + 1;
+    fbRenderList();
+    try { Snd.play('click'); } catch (e) { }
+    try {
+      Promise.resolve(sb.rpc('rpc_portal_feedback_like', { p_id: id })).then(function (res) {
+        var d = res && res.data;
+        if (d && d.ok) {
+          var r2 = fbFindRow(id);
+          if (r2) { r2.likes = Math.max(0, Math.round(+d.likes || 0)); fbSave(); fbRenderList(); }
+        }
+      }, function () { });
+    } catch (e2) { }
+  }
+
+  /* ---- 모달 열기/닫기 ---- */
+  function fbOpen() { return fbModalOpen; }
+  function fbSyncTabs() {
+    var w = $('#fbTabWrite'), l = $('#fbTabList'), wp = $('#fbWritePane'), lp = $('#fbListPane');
+    var isW = fbTab === 'write';
+    if (w) { w.classList.toggle('on', isW); w.setAttribute('aria-selected', isW ? 'true' : 'false'); }
+    if (l) { l.classList.toggle('on', !isW); l.setAttribute('aria-selected', isW ? 'false' : 'true'); }
+    if (wp) wp.hidden = !isW;
+    if (lp) lp.hidden = isW;
+  }
+  function fbScrollTop() {
+    try {
+      var bdy = $('#fbBody'); if (!bdy) return;
+      var prev = bdy.style.scrollBehavior;
+      bdy.style.scrollBehavior = 'auto';
+      bdy.scrollTop = 0;
+      bdy.style.scrollBehavior = prev;
+    } catch (e) { }
+  }
+  function setFbTab(tab) {
+    fbTab = tab === 'list' ? 'list' : 'write';
+    fbSyncTabs();
+    fbScrollTop();
+    if (fbTab === 'list') fbRenderList();
+  }
+  function openFeedback(opts) {
+    opts = opts || {};
+    var bd = $('#fbBd'); if (!bd) return;
+    clearTimeout(fbTimer); bd.classList.remove('closing');
+    fbPopulateSelects();
+    var forceGid = '';
+    if (opts.gid && (opts.gid === 'portal' || BY_ID[opts.gid])) forceGid = opts.gid;
+    else if (opts.fromGame && current && BY_ID[current.gid]) forceGid = current.gid;
+    fbRestoreForm(forceGid);
+    fbTab = opts.tab || 'list';
+    if (opts.write || opts.fromGame) fbTab = 'write';
+    fbSyncTabs();
+    fbRenderAll();
+    fbScrollTop();
+    fbModalOpen = true;
+    bd.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    try { Snd.play('open'); } catch (e) { }
+    setTimeout(function () { var x = $('#fbClose'); if (x) try { x.focus({ preventScroll: true }); } catch (e2) { } }, 50);
+    fbFlushPending();
+    fbFetch();
+  }
+  function fbClose() {
+    var bd = $('#fbBd'); if (!bd || !bd.classList.contains('show')) return;
+    if (fbTab === 'write') fbSaveDraft();
+    fbNewId = '';
+    fbModalOpen = false;
+    bd.classList.remove('show');
+    if (!reduceMotion()) { bd.classList.add('closing'); clearTimeout(fbTimer); fbTimer = setTimeout(function () { bd.classList.remove('closing'); }, 210); }
+    releaseOverflow();
+    try { Snd.play('close'); } catch (e) { }
+  }
+  function fbState() {
+    return {
+      open: fbOpen(), tab: fbTab, cat: fbCat, filter: cloneObj(fbFilter),
+      netErr: fbNetErr, loading: fbLoading, pending: FB.pending.length, total: fbAllRows().length,
+      shown: fbFiltered().length, clientKey: FB.clientKey, liked: FB.liked.slice(),
+      rows: fbAllRows().map(function (r) {
+        return { id: r.id, game_id: r.game_id, game_name: r.game_name, category: r.category, status: r.status,
+          title: r.title, likes: r.likes, pending: !!r.pending, mine: String(r.client_key || '') === FB.clientKey };
+      })
+    };
+  }
+  function fbBind() {
+    var bd = $('#fbBd'); if (!bd) return;
+    bd.addEventListener('mousedown', function (e) { if (e.target === bd) fbClose(); });
+    var x = $('#fbClose'); if (x) x.addEventListener('click', fbClose);
+    var d = $('#fbDone'); if (d) d.addEventListener('click', fbClose);
+    var tw = $('#fbTabWrite'); if (tw) tw.addEventListener('click', function () { setFbTab('write'); try { Snd.play('click'); } catch (e) { } });
+    var tl = $('#fbTabList'); if (tl) tl.addEventListener('click', function () { setFbTab('list'); fbFlushPending(); try { Snd.play('click'); } catch (e) { } });
+    var t = $('#fbTitleInput'); if (t) t.addEventListener('input', function () { fbSaveDraft(); fbHideMsg(); });
+    var b = $('#fbText'); if (b) b.addEventListener('input', function () { fbUpdateLen(); fbSaveDraft(); fbHideMsg(); });
+    var n = $('#fbNick'); if (n) n.addEventListener('input', fbSaveDraft);
+    var g = $('#fbGame'); if (g) g.addEventListener('change', function () { fbSaveDraft(); try { Snd.play('click'); } catch (e) { } });
+    var sb = $('#fbSubmit'); if (sb) sb.addEventListener('click', fbSubmit);
+    var gf = $('#fbGameFilter'); if (gf) gf.addEventListener('change', function () {
+      fbFilter.game = gf.value || 'all'; fbRenderList(); try { Snd.play('click'); } catch (e) { }
+    });
+    var mine = $('#fbMine'); if (mine) mine.addEventListener('click', function () {
+      fbFilter.mine = !fbFilter.mine; fbRenderList(); try { Snd.play('click'); } catch (e) { }
+    });
+    var rf = $('#fbRefresh'); if (rf) rf.addEventListener('click', function () {
+      fbFlushPending(); fbFetch(true); try { Snd.play('click'); } catch (e) { }
+    });
+    var list = $('#fbList'); if (list) list.addEventListener('click', function (e) {
+      var tg = e.target; if (!tg || !tg.closest) return;
+      var lk = tg.closest('.fb-like');
+      if (lk) { if (!lk.disabled) fbLike(lk.getAttribute('data-id')); return; }
+      var mr = tg.closest('.fb-more');
+      if (mr) {
+        var card = mr.closest('.fb-card');
+        var pb = card ? card.querySelector('.fb-card-body') : null;
+        if (pb) { var clipped = pb.classList.toggle('clip'); mr.textContent = clipped ? '더 보기' : '접기'; }
+        return;
+      }
+      var cta = tg.closest('.fb-empty button');
+      if (cta) { setFbTab('write'); try { Snd.play('click'); } catch (e2) { } }
+    });
+    window.addEventListener('online', function () {
+      fbFlushPending();
+      if (fbOpen()) fbFetch(false);
+    });
+  }
+
   /* ---- 로비 배경: 120fps 파티클 + 네온 에너지 웨이브 ---- */
   var lobbyFx = { raf: 0, stop: false };
   function startLobbyFx() {
@@ -9997,6 +10866,9 @@ window.__GAMES__ = [
     renderMeta();
     var qb = $('#btnQuest'); if (qb) qb.addEventListener('click', function () { openQuests('daily'); });
     var pb = $('#btnPatch'); if (pb) pb.addEventListener('click', function () { openPatch(); });
+    var fbb = $('#btnFb'); if (fbb) fbb.addEventListener('click', function () { openFeedback({ source: 'lobby' }); });
+    try { fbBind(); } catch (e) { }
+    var fbg = $('#fbBtn'); if (fbg) fbg.addEventListener('click', function () { openFeedback({ fromGame: true, write: true, source: 'game' }); });
     var sb = $('#btnSound'); if (sb) sb.addEventListener('click', function () { setSound(meta.sound === false); });
     var pc = $('#patchClose'); if (pc) pc.addEventListener('click', closePatch);
     var pd = $('#patchDone'); if (pd) pd.addEventListener('click', closePatch);
