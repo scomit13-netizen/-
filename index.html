@@ -472,6 +472,9 @@ a{color:inherit}
   align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:-.01em}
 .foot .fbrand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink-2)}
 .foot .fbrand img{width:20px;height:20px;border-radius:6px;opacity:.9}
+.foot .fver{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;margin-left:2px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--muted);
+  font-size:10px;font-weight:800;letter-spacing:.02em}
 .foot .fnote{display:flex;align-items:center;gap:6px}
 .foot .fnote .ic{width:14px;height:14px;stroke-width:2.2;color:#8FD8C4}
 
@@ -2071,9 +2074,13 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
 .lh-btn.lh-admin:hover{background:linear-gradient(180deg,rgba(255,214,120,.42),rgba(255,160,70,.18));color:#fff}
 .lh-btn.lh-admin[hidden]{display:none}
 @media (max-width:420px){
-  .lh-btn.lh-code,.lh-btn.lh-admin{flex:0 0 44px!important;width:44px;padding:0}
-  .lh-btn.lh-code .lh-btn-tx,.lh-btn.lh-admin .lh-btn-tx{display:none}
-  .lh-btn.lh-code .lh-btn-ic,.lh-btn.lh-admin .lh-btn-ic{font-size:16px}
+  .lh-btn.lh-code{flex:0 0 44px!important;width:44px;padding:0}
+  .lh-btn.lh-code .lh-btn-tx{display:none}
+  .lh-btn.lh-code .lh-btn-ic{font-size:16px}
+  .lh-btn.lh-admin{flex:0 0 auto!important;width:auto;padding:0 11px;gap:4px;font-size:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 2px rgba(255,205,100,.24),0 10px 24px -14px rgba(255,190,80,.95)}
+  .lh-btn.lh-admin .lh-btn-tx{display:inline;letter-spacing:-.01em}
+  .lh-btn.lh-admin .lh-btn-ic{font-size:15px}
 }
 
 /* ↕️ 게임 순서 바꾸기 */
@@ -2688,7 +2695,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
   </section>
 
   <footer class="foot">
-    <div class="fbrand"><img id="footIcon" alt="" width="20" height="20">포켓 게임랜드</div>
+    <div class="fbrand"><img id="footIcon" alt="" width="20" height="20">포켓 게임랜드<small class="fver" id="footVer">v5.4</small></div>
     <div class="fnote"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>세이브는 이 기기에만 저장돼 · 인터넷 없이도 OK</span></div>
   </footer>
 </main>
@@ -2908,13 +2915,13 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
   </div>
 </div>
 
-<!-- ================================================== 👑 개발자·관리자 센터 (ijoon 전용) -->
+<!-- ================================================== 👑 개발자·관리자 센터 (관리자 계정 전용) -->
 <div class="sheet-bd" id="adminBd">
   <div class="sheet adm-sheet" id="admSheet" role="dialog" aria-modal="true" aria-labelledby="admTitle">
     <div class="sheet-head">
       <div class="sheet-ico adm-ico"><span aria-hidden="true">👑</span></div>
       <div class="t">
-        <h2 id="admTitle">개발자·관리자 센터<span class="adm-badge" id="admBadge">ijoon</span></h2>
+        <h2 id="admTitle">개발자·관리자 센터<span class="adm-badge" id="admBadge">관리자</span></h2>
         <p>공지·테마·점검 · 골드/XP/특수능력 · 보상 코드·투표·칭호 · 통계·차단 · 공식 답글을 한 곳에서 관리해.</p>
       </div>
       <button class="sheet-x" id="admClose" type="button" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -2965,14 +2972,14 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
           <h3>🚧 게임 점검 모드 <span class="adm-mini" id="admMaintCount">0개</span></h3>
           <input id="admMaintSearch" class="fb-input" type="search" placeholder="점검할 게임 검색…" aria-label="점검할 게임 검색">
           <div class="adm-maint-list" id="admMaintList"></div>
-          <p class="adm-hint">일반 유저는 🚧 점검 중 안내를 보고, ijoon 관리자는 그대로 들어가 테스트할 수 있어.</p>
+          <p class="adm-hint">일반 유저는 🚧 점검 중 안내를 보고, 관리자(Ctrl)는 그대로 들어가 테스트할 수 있어.</p>
         </div>
       </div>
 
       <!-- 2. 골드·XP·레벨 & 특수능력 -->
       <div class="adm-pane" id="admPane-power" role="tabpanel" hidden>
         <div class="adm-card">
-          <h3>💰 내 계정(ijoon) 즉시 지급·설정</h3>
+          <h3>💰 내 계정(관리자) 즉시 지급·설정</h3>
           <div class="adm-chips">
             <button class="adm-chip" type="button" data-pow="coin" data-val="1000">+1000G</button>
             <button class="adm-chip" type="button" data-pow="coin" data-val="10000">+10000G</button>
@@ -3099,11 +3106,11 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
   </div>
 </div>
 
-<!-- 🛡️ 관리자 비밀번호 1회 확인 (ijoon 전용 · 서버 RPC 가 검증 · 모든 모달 위에 표시) -->
+<!-- 🛡️ 관리자 비밀번호 1회 확인 (관리자 계정 전용 · 서버 RPC 가 검증 · 모든 모달 위에 표시) -->
 <div class="fb-adm-auth" id="fbAdmAuth" hidden>
   <div class="fb-adm-box" role="dialog" aria-modal="true" aria-labelledby="fbAdmTitle">
     <div class="fb-adm-head"><span aria-hidden="true">🛡️</span><b id="fbAdmTitle">관리자 확인</b></div>
-    <p class="fb-adm-desc">ijoon 계정 비밀번호를 한 번만 확인할게. 이 브라우저 탭을 닫기 전까지 기억해.</p>
+    <p class="fb-adm-desc">관리자 계정 비밀번호를 한 번만 확인할게. 이 브라우저 탭을 닫기 전까지 기억해.</p>
     <input class="fb-input fb-adm-pw" id="fbAdmPw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="관리자 비밀번호">
     <div class="fb-adm-err" id="fbAdmErr" role="alert" hidden></div>
     <div class="fb-adm-btns">
@@ -6621,52 +6628,74 @@ window.__GAMES__ = [
     return true;
   }
 
-  function doLogin(idRaw, pw, done) {
-    var id = normId(idRaw);
-    if (!id) return { ok: false, msg: '아이디를 적어 줘.' };
-    var u = findUser(id);
-    if (!u) {
-      /* 이 기기에 계정이 없어도 클라우드에서 그대로 복구한다 */
-      if (cloudClient() && cloudOnline()) {
-        var tempSalt = newSalt();
-        var tempHash = hashPw(String(pw || ''), tempSalt);
-        cloudLogin(id, pw, tempHash, function (cd) {
-          if (cd && cd.ok) {
-            var nu = localUserFromCloud(cd, pw);
-            if (typeof done === 'function') done({ ok: true, user: nu });
-            return;
-          }
-          if (typeof done === 'function') done({ ok: false, msg: cd && cd.error === 'BAD_PW' ? '비밀번호가 맞지 않아.' : '그 아이디로 만든 계정이 없어. 회원가입에서 새로 만들 수 있어.' });
-        });
-        return { ok: true, pending: 'cloud' };
+  /* 클라우드 스냅샷이 이 기기보다 새로우면 그것으로 복원 */
+  function cloudSnapPull(u) {
+    var sb = cloudClient();
+    if (!sb || !cloudOnline()) return;
+    sb.from('cloud_saves').select('snap,updated_at').eq('owner', u.id).maybeSingle().then(function (r) {
+      var row = r && r.data;
+      if (!row || !row.snap) return;
+      var mine = readSnapshot(u.id);
+      var cloudAt = new Date(row.updated_at).getTime() || 0;
+      var mineAt = (mine && mine.at) || 0;
+      if (cloudAt > mineAt + 1500) {
+        writeSnapshot(u.id, row.snap);
+        applySnapshot(row.snap);
+        if (applyMeFromSnap(u, row.snap)) saveAccounts();
+        toast('클라우드 세이브로 최신 상태를 불러왔어', 'ok');
       }
-      return { ok: false, msg: '그 아이디로 만든 계정이 없어. 회원가입에서 새로 만들 수 있어.' };
-    }
+    }, function () { });
+  }
+
+  /* 오프라인·서버 미등록 계정은 이 기기에 저장된 해시로 확인한다 */
+  function localPwLogin(u, pwStr, done) {
     var h;
-    try { h = hashPw(String(pw || ''), u.salt); } catch (e) { return { ok: false, msg: '로그인을 처리하지 못했어.' }; }
-    if (h !== u.hash) return { ok: false, msg: '비밀번호가 맞지 않아.' };
+    try { h = hashPw(pwStr, u.salt); } catch (e) { if (typeof done === 'function') done({ ok: false, msg: '로그인을 처리하지 못했어.' }); return { ok: false, msg: '로그인을 처리하지 못했어.' }; }
+    if (h !== u.hash) { if (typeof done === 'function') done({ ok: false, msg: '비밀번호가 맞지 않아.' }); return { ok: false, msg: '비밀번호가 맞지 않아.' }; }
     u.lastLogin = Date.now();
     saveAccounts();
-    /* 클라우드 스냅샷이 이 기기보다 새로우면 그것으로 복원 */
-    (function () {
-      var sb = cloudClient();
-      if (!sb || !cloudOnline()) return;
-      sb.from('cloud_saves').select('snap,updated_at').eq('owner', u.id).maybeSingle().then(function (r) {
-        var row = r && r.data;
-        if (!row || !row.snap) return;
-        var mine = readSnapshot(u.id);
-        var cloudAt = new Date(row.updated_at).getTime() || 0;
-        var mineAt = (mine && mine.at) || 0;
-        if (cloudAt > mineAt + 1500) {
-          writeSnapshot(u.id, row.snap);
-          applySnapshot(row.snap);
-          if (applyMeFromSnap(u, row.snap)) saveAccounts();
-          toast('클라우드 세이브로 최신 상태를 불러왔어', 'ok');
-        }
-      }, function () { });
-    })();
+    cloudSnapPull(u);
     switchTo(u.id, { done: function () { if (typeof done === 'function') done({ ok: true, user: u }); } });
     return { ok: true, user: u, pending: true };
+  }
+
+  function doLogin(idRaw, pw, done) {
+    var id = normId(idRaw);
+    var pwStr = String(pw || '');
+    if (!id) { if (typeof done === 'function') done({ ok: false, msg: '아이디를 적어 줘.' }); return { ok: false, msg: '아이디를 적어 줘.' }; }
+    var u = findUser(id);
+    var sb = cloudClient();
+    if (sb && cloudOnline()) {
+      /* 서버(portal_accounts)가 비밀번호의 기준 — 다른 기기·관리자가 바꾼 비밀번호도 바로 반영한다 */
+      cloudLogin(id, pwStr, null, function (cd) {
+        if (cd && cd.ok) {
+          if (u) {
+            /* 이 기기에 남아 있는 옛 해시·salt 를 서버 기준으로 갱신 */
+            if (cd.salt) { u.salt = cd.salt; u.hash = hashPw(pwStr, cd.salt); u.iters = PW_ITERS; }
+            u.cloud = true;
+            if (cd.sb) u.sb = cd.sb;
+            saveAccounts();
+            cloudSnapPull(u);
+            switchTo(u.id, { done: function () { if (typeof done === 'function') done({ ok: true, user: u }); } });
+          } else {
+            /* 이 기기에 계정이 없어도 클라우드에서 그대로 복구한다 */
+            var nu = localUserFromCloud(cd, pwStr);
+            if (typeof done === 'function') done({ ok: true, user: nu });
+          }
+          return;
+        }
+        if (cd && cd.error === 'BAD_PW') {
+          if (typeof done === 'function') done({ ok: false, msg: '비밀번호가 맞지 않아.' });
+          return;
+        }
+        /* 서버에 계정이 없거나 오프라인 → 이 기기 로컬 계정으로 확인 */
+        if (u) { localPwLogin(u, pwStr, done); return; }
+        if (typeof done === 'function') done({ ok: false, msg: cd && cd.error === 'NO_ACCOUNT' ? '그 아이디로 만든 계정이 없어. 회원가입에서 새로 만들 수 있어.' : '서버에 연결하지 못했어. 잠시 뒤 다시 해 줘.' });
+      });
+      return { ok: true, pending: 'cloud' };
+    }
+    if (!u) { if (typeof done === 'function') done({ ok: false, msg: '그 아이디로 만든 계정이 없어. 회원가입에서 새로 만들 수 있어.' }); return { ok: false, msg: '그 아이디로 만든 계정이 없어. 회원가입에서 새로 만들 수 있어.' }; }
+    return localPwLogin(u, pwStr, done);
   }
 
   function doSignup(idRaw, nickRaw, pw, pw2, carry, done) {
@@ -7552,6 +7581,7 @@ window.__GAMES__ = [
     if (!sheetOpen() && !current && !PF.open) document.body.style.overflow = '';
     ['loginPw', 'suPw', 'suPw2'].forEach(function (k) { var el2 = $('#' + k); if (el2) el2.value = ''; });    $('#loginErr').textContent = '';
     $('#signupErr').textContent = '';
+    var lb = $('#loginBtn'); if (lb) lb.disabled = false;
   }
   function authOpenState() { var bd = $('#authBd'); return !!(bd && bd.classList.contains('show')); }
 
@@ -8731,7 +8761,7 @@ window.__GAMES__ = [
   function playGame(id) {
     var g = BY_ID[id];
     if (!g || current || !VISIBLE[id]) return;   /* 이 계정에 숨김 처리된 게임은 바로 실행도 막는다 */
-    /* 🚧 점검 모드 — 일반 유저는 안내 모달로 막고, ijoon 관리자는 그대로 들어가 테스트한다 */
+    /* 🚧 점검 모드 — 일반 유저는 안내 모달로 막고, 관리자(Ctrl)는 그대로 들어가 테스트한다 */
     if (typeof siteIsMaint === 'function' && siteIsMaint(id) && !fbIsAdmin()) {
       try { openMaint(g); } catch (e) { }
       return;
@@ -9795,12 +9825,19 @@ window.__GAMES__ = [
       var btn = $('#loginBtn');
       if (btn.disabled) return;
       btn.disabled = true;
+      var errEl = $('#loginErr'); if (errEl) errEl.textContent = '';
+      var finished = false;
+      function finish(res) {
+        if (finished) return; finished = true;
+        btn.disabled = false;
+        if (!res || !res.ok) { if (errEl) errEl.textContent = (res && res.msg) || '로그인하지 못했어.'; return; }
+        $('#loginPw').value = '';
+        authClose();
+      }
       var res;
-      try { res = doLogin($('#loginId').value, $('#loginPw').value); } catch (err) { res = { ok: false, msg: '로그인을 처리하지 못했어.' }; }
-      btn.disabled = false;
-      if (!res.ok) { $('#loginErr').textContent = res.msg; return; }
-      $('#loginPw').value = '';
-      authClose();
+      try { res = doLogin($('#loginId').value, $('#loginPw').value, finish); } catch (err) { res = { ok: false, msg: '로그인을 처리하지 못했어.' }; }
+      if (res && res.ok && res.pending) return;   /* 서버 확인 뒤 finish 콜백이 마무리 */
+      finish(res);
     });
     $('#signupForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -10541,7 +10578,7 @@ window.__GAMES__ = [
       tags: ['시스템'],
       sections: [
         { tag: '시스템', items: [
-          '👑 개발자·관리자 센터 — ijoon 계정으로 로그인하면 로비 HUD에 [👑 관리] 버튼이 나타나 (다른 계정·비로그인은 버튼 자체가 안 보여)',
+          '👑 개발자·관리자 센터 — 관리자 계정(Ctrl)으로 로그인하면 로비 HUD에 [👑 관리] 버튼이 나타나 (다른 계정·비로그인은 버튼 자체가 안 보여)',
           '📢 공지·테마·점검 탭 — 전체 공지 배너 ON/OFF, 🎄 크리스마스·🌸 벚꽃·⚡ 네온 사이버·🎆 페스티벌 이벤트 테마 전체 적용, ✨ 오늘의 추천 직접 픽, 게임별 🚧 점검 모드(관리자는 우회 테스트 가능)',
           '💰 골드·XP·레벨 탭 — 내 계정 즉시 지급·설정(+1000G · +5000XP · 숫자 입력 · 레벨 설정)과 특정 계정 지정 지급, 👑 DEV 빛나는 뱃지·오라, 🎆 전체 폭죽 발사, 꾸미기·업적 올 해금/원복',
           '🎁 코드·투표·칭호 탭 — 보상 코드 생성(골드·XP·최대 사용 횟수·활성화)과 포털 🎁 코드 입력(1계정·1기기 1회), 새 게임 투표 열기·마감과 실시간 막대 결과, 특별 칭호·뱃지 부여/회수',
@@ -10561,7 +10598,7 @@ window.__GAMES__ = [
           '✍️ 4가지 유형 — 🐞 버그 제보 · 🔧 수정 요청 · 💡 아이디어·새 게임 · 💬 기타 / 대상은 🌐 포털 전체 + 52종 게임',
           '📋 요청 목록 — 유형·처리 상태(접수 / 확인 중 / 수정 완료)·게임별 필터와 🙋 내 글, 👍 공감, 최신순 정렬',
           '🔓 로그인·GitHub 계정 없이도 누구나 작성 가능 — Supabase portal_feedback 실시간 공유 · 오프라인이면 기기에 저장했다가 자동 재전송',
-          '🛡️ 관리자 전용 — 관리자 계정(ijoon)으로 로그인하면 건의함 헤더·계정 카드에 🛡️ 관리자 뱃지가 보이고, 각 건의 카드에서 처리 상태 변경·삭제를 할 수 있어 (서버 확인 후에만 동작)'
+          '🛡️ 관리자 전용 — 관리자 계정(Ctrl)으로 로그인하면 건의함 헤더·계정 카드에 🛡️ 관리자 뱃지가 보이고, 각 건의 카드에서 처리 상태 변경·삭제를 할 수 있어 (서버 확인 후에만 동작)'
         ] }
       ] },
     { ver: '5.2', date: '2026-12-20', title: '🔔 친구 접속 · 방 입장 알림',
@@ -10883,7 +10920,7 @@ window.__GAMES__ = [
   /* 🛡️ 건의함 관리자 — 화면 표시용으로만 쓰는 아이디.
      실제 권한은 서버(Supabase portal_admins + rpc_portal_feedback_admin_*)가 검사한다.
      클라이언트 플래그만으로는 DB를 바꿀 수 없고, 비밀번호·토큰도 여기에 하드코딩하지 않는다. */
-  var FB_ADMIN_ID = 'ijoon';
+  var FB_ADMIN_ID = 'ctrl';
   var FB_ADM_TOK_KEY = 'pg.fbAdminTok.v1';
   var fbAdmMemTok = '';   /* sessionStorage 를 못 쓰는 환경의 메모리 대체 */
   var FB = (function () {
@@ -10926,7 +10963,7 @@ window.__GAMES__ = [
     return FB_STATUS[0];
   }
 
-  /* ---- 🛡️ 관리자(ijoon) ---- */
+  /* ---- 🛡️ 관리자(Ctrl) ---- */
   function fbIsAdminAccount(u) {
     return !!(u && String(u.id || '').trim().toLowerCase() === FB_ADMIN_ID);
   }
@@ -11297,7 +11334,7 @@ window.__GAMES__ = [
         var rb = el('p', 'fb-reply-body'); rb.textContent = replyTxt; rp.appendChild(rb);
         card.appendChild(rp);
       }
-      /* 🛡️ 관리자(ijoon) 전용 — 서버에 저장된 건의에만 상태 변경·삭제·답글 컨트롤을 보여 준다 */
+      /* 🛡️ 관리자(Ctrl) 전용 — 서버에 저장된 건의에만 상태 변경·삭제·답글 컨트롤을 보여 준다 */
       if (fbIsAdmin() && !r.pending && fbIsUuid(r.id)) {
         var adm = el('div', 'fb-adm');
         var lab = el('span', 'fb-adm-lab'); lab.textContent = '🛡️ 관리자'; adm.appendChild(lab);
