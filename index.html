@@ -2272,6 +2272,41 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
 .adm-foot{justify-content:space-between}
 .adm-foot-info{font-size:11px;font-weight:800;color:var(--muted);line-height:1.4;min-width:0;word-break:keep-all}
 .adm-card .btn-primary{background:linear-gradient(180deg,var(--chip-1),var(--chip-2));border-color:rgba(255,255,255,.24);color:#fff}
+/* 👥 계정 관리 (목록 · 비번 초기화) */
+.adm-acc-sort{flex:0 1 170px;width:170px;min-width:120px;padding:0 28px 0 10px}
+.adm-acc-item{align-items:center}
+.adm-acc-av{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-size:13px;font-weight:900;color:#FFF2D6;background:linear-gradient(150deg,rgba(255,208,110,.32),rgba(120,90,255,.22));
+  border:1px solid rgba(255,208,110,.35)}
+.adm-acc-name{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.adm-acc-tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;font-size:9.5px;font-weight:900;
+  white-space:nowrap;border:1px solid transparent}
+.adm-acc-tag.admin{color:#FFF2D6;background:rgba(255,208,110,.16);border-color:rgba(255,208,110,.45)}
+.adm-acc-tag.ban{color:#FFC2CD;background:rgba(255,90,120,.14);border-color:rgba(255,90,120,.4)}
+.adm-acc-tag.link{color:#C8F6FF;background:rgba(62,231,255,.1);border-color:rgba(62,231,255,.3)}
+.adm-acc-meta{line-height:1.45}
+.adm-acc-self{opacity:.72}
+.adm-reset-box{max-width:360px}
+.adm-reset-label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#FFE3A8}
+.adm-reset-label small{font-weight:700;color:var(--muted)}
+.adm-reset-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.adm-reset-input{flex:1 1 150px;min-width:110px;height:42px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em}
+.adm-reset-row .btn{flex:0 0 auto;height:36px;padding:0 10px;font-size:11px;border-radius:10px}
+#admResetForm,#admResetDone{display:flex;flex-direction:column;gap:9px}
+#admResetForm[hidden],#admResetDone[hidden]{display:none}
+.adm-reset-note,.adm-reset-warn{margin:0;font-size:11.5px;font-weight:700;line-height:1.55;color:#FFE9C4;word-break:keep-all}
+.adm-reset-warn{color:var(--muted);font-weight:600}
+.adm-reset-out{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px;border-radius:12px;
+  border:1px dashed rgba(255,208,110,.5);background:rgba(255,208,110,.08);min-width:0}
+.adm-reset-out code{flex:1 1 130px;min-width:0;font-size:16px;font-weight:900;letter-spacing:.04em;color:#FFF6DF;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.adm-reset-out .btn{flex:0 0 auto;height:34px;padding:0 11px;font-size:11px;border-radius:10px}
+@media (max-width:640px){
+  .adm-acc-sort{flex:1 1 100%;width:auto}
+  .adm-acc-item .adm-item-main{flex:1 1 120px}
+  .adm-acc-item .adm-item-btns{flex:1 1 100%}
+  .adm-acc-item .adm-item-btns .btn{width:100%;height:32px}
+}
 @media (max-width:640px){
   .adm-tabs{padding:0 17px 9px}
   .adm-body{padding-left:14px;padding-right:14px}
@@ -2695,7 +2730,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
   </section>
 
   <footer class="foot">
-    <div class="fbrand"><img id="footIcon" alt="" width="20" height="20">포켓 게임랜드<small class="fver" id="footVer">v5.4</small></div>
+    <div class="fbrand"><img id="footIcon" alt="" width="20" height="20">포켓 게임랜드<small class="fver" id="footVer">v5.5</small></div>
     <div class="fnote"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>세이브는 이 기기에만 저장돼 · 인터넷 없이도 OK</span></div>
   </footer>
 </main>
@@ -2780,7 +2815,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
     <div class="patch-filters" id="patchFilters" role="tablist" aria-label="패치노트 분류"></div>
     <div class="sheet-body patch-body" id="patchBody"></div>
     <div class="sheet-foot patch-foot">
-      <span class="patch-ver" id="patchLatest">최신 v5.4</span>
+      <span class="patch-ver" id="patchLatest">최신 v5.5</span>
       <button class="btn btn-ghost" id="patchDone" type="button">닫기</button>
     </div>
   </div>
@@ -2930,6 +2965,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
       <button class="adm-tab on" type="button" role="tab" data-tab="site" aria-selected="true">📢 공지·테마·점검</button>
       <button class="adm-tab" type="button" role="tab" data-tab="power" aria-selected="false">💰 골드·XP·능력</button>
       <button class="adm-tab" type="button" role="tab" data-tab="reward" aria-selected="false">🎁 코드·투표·칭호</button>
+      <button class="adm-tab" type="button" role="tab" data-tab="accounts" aria-selected="false">👥 계정 관리</button>
       <button class="adm-tab" type="button" role="tab" data-tab="stats" aria-selected="false">📊 통계·차단</button>
       <button class="adm-tab" type="button" role="tab" data-tab="reply" aria-selected="false">💬 공식 답글</button>
     </div>
@@ -3059,7 +3095,25 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
         </div>
       </div>
 
-      <!-- 4. 통계 · 실시간 · 차단·정리 -->
+      <!-- 4. 계정 관리 (계정 목록 · 비번 초기화) -->
+      <div class="adm-pane" id="admPane-accounts" role="tabpanel" hidden>
+        <div class="adm-card">
+          <h3>👥 전체 계정 목록 <span class="adm-mini" id="admAccCount">-</span> <button id="admAccRefresh" class="btn btn-ghost btn-sm" type="button">🔄 새로고침</button></h3>
+          <div class="adm-row">
+            <input id="admAccSearch" class="fb-input adm-grow" type="search" placeholder="아이디·닉네임 검색…" aria-label="계정 검색" autocomplete="off" spellcheck="false">
+            <select id="admAccSort" class="fb-input fb-select adm-acc-sort" aria-label="계정 정렬">
+              <option value="admin">관리자 · 최신 가입순</option>
+              <option value="recent">최근 접속순</option>
+              <option value="id">아이디순</option>
+              <option value="old">오래된 가입순</option>
+            </select>
+          </div>
+          <p class="adm-hint">계정 아이디·닉네임·가입일·최근 접속만 보여. 🔑 비밀번호 초기화는 새 임시 비번을 <b>딱 한 번</b> 보여 주고 닫으면 다시 조회할 수 없어.</p>
+          <div class="adm-list" id="admAccList"></div>
+        </div>
+      </div>
+
+      <!-- 5. 통계 · 실시간 · 차단·정리 -->
       <div class="adm-pane" id="admPane-stats" role="tabpanel" hidden>
         <div class="adm-card">
           <h3>📊 간단 통계 <button id="admStatsRefresh" class="btn btn-ghost btn-sm" type="button">🔄 새로고침</button></h3>
@@ -3089,7 +3143,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
         </div>
       </div>
 
-      <!-- 5. 건의함 공식 답글 -->
+      <!-- 6. 건의함 공식 답글 -->
       <div class="adm-pane" id="admPane-reply" role="tabpanel" hidden>
         <div class="adm-card">
           <h3>💬 건의함 공식 답글</h3>
@@ -3102,6 +3156,32 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
     <div class="sheet-foot adm-foot">
       <span class="adm-foot-info" id="admFootInfo">🛡️ 모든 변경은 서버 관리자 토큰 확인 후 저장돼</span>
       <button class="btn btn-ghost" id="admDone" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 👥 계정 비밀번호 초기화 (Ctrl 관리자 전용 · 새 임시 비번은 이 화면에서 딱 한 번만 표시) -->
+<div class="fb-adm-auth adm-reset-bd" id="admResetBd" hidden>
+  <div class="fb-adm-box adm-reset-box" role="dialog" aria-modal="true" aria-labelledby="admResetTitle">
+    <div class="fb-adm-head"><span aria-hidden="true">🔑</span><b id="admResetTitle">비밀번호 초기화</b></div>
+    <p class="fb-adm-desc" id="admResetDesc"></p>
+    <div id="admResetForm">
+      <label class="adm-reset-label" for="admResetPw">새 임시 비밀번호 <small>(4~64자)</small></label>
+      <div class="adm-reset-row">
+        <input class="fb-input fb-adm-pw adm-reset-input" id="admResetPw" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="새 임시 비밀번호 입력">
+        <button class="btn btn-ghost btn-sm" id="admResetGen" type="button">🎲 자동 생성</button>
+      </div>
+      <div class="fb-adm-err" id="admResetErr" role="alert" hidden></div>
+      <div class="fb-adm-btns">
+        <button class="btn btn-ghost btn-sm" id="admResetCancel" type="button">취소</button>
+        <button class="btn btn-primary btn-sm" id="admResetOk" type="button">초기화 확정</button>
+      </div>
+    </div>
+    <div id="admResetDone" hidden>
+      <p class="adm-reset-note">✅ 초기화 완료! 아래 임시 비밀번호는 <b>지금 이 화면에서 딱 한 번</b>만 보여 줘. 닫으면 다시 조회할 수 없어.</p>
+      <div class="adm-reset-out"><code id="admResetOut"></code><button class="btn btn-primary btn-sm" id="admResetCopy" type="button">📋 복사</button></div>
+      <p class="adm-reset-warn">이 비밀번호를 대상 계정 주인에게 직접 알려 주고, 로그인한 뒤 원하는 비밀번호로 바꾸게 해 줘.</p>
+      <div class="fb-adm-btns"><button class="btn btn-primary btn-sm" id="admResetDoneBtn" type="button">확인 · 닫기</button></div>
     </div>
   </div>
 </div>
@@ -9710,6 +9790,7 @@ window.__GAMES__ = [
         e.preventDefault(); input.focus();
       }
       if (e.key === 'Escape') {
+        if (typeof admResetOpen === 'function' && admResetOpen()) { admResetClose(); return; }
         if (typeof admOpen === 'function' && admOpen()) { admClose(); return; }
         if (typeof codeOpen === 'function' && codeOpen()) { codeClose(); return; }
         if (typeof maintOpen === 'function' && maintOpen()) { maintClose(); return; }
@@ -10172,7 +10253,7 @@ window.__GAMES__ = [
      ========================================================================== */
   var META_KEY = 'pg.meta.v1';
   var PATCH_KEY = 'pg.patch.v1';
-  var PATCH_LATEST = '5.4';
+  var PATCH_LATEST = '5.5';
 
   function metaDefault() {
     return { v: 1, xp: 0, coins: 0, stars: 0, plays: 0, playedIds: {}, day: '', visited: '',
@@ -10573,6 +10654,17 @@ window.__GAMES__ = [
 
   /* ---- 패치노트 데이터 (최신순) ---- */
   var PATCH_NOTES = [
+    { ver: '5.5', date: '2026-12-23', title: '👥 계정 관리 · 비밀번호 초기화',
+      summary: 'Ctrl 관리자 센터에서 전체 계정 목록을 보고, 잊어버린 비밀번호는 새 임시 비번으로 초기화!',
+      tags: ['시스템'],
+      sections: [
+        { tag: '시스템', items: [
+          '👥 계정 관리 탭 — Ctrl 관리자 센터에서 전체 계정 목록(아이디·닉네임·가입일·최근 접속·👑 관리자/🚫 차단 뱃지)을 아이디 검색·정렬로 확인',
+          '🔑 비번 초기화 — 계정별 [🔑 비번 초기화]에서 새 임시 비밀번호를 직접 입력하거나 🎲 자동 생성해 확정. 새 비번은 그 화면에서 딱 한 번만 표시되고 닫으면 다시 조회할 수 없어',
+          '🛡️ 비밀번호는 서버에서 기존과 같은 규칙(salt + SHA-256 900회)으로 해시돼 pw_hash에만 저장되고, 목록 응답에는 해시가 절대 포함되지 않아',
+          '🔒 Ctrl 본인 계정은 초기화할 수 없고(실수 잠김 방지), 다른 계정·로그아웃 상태에서는 계정 목록 API 자체가 거부돼. portal_accounts 비밀번호 해시 테이블 직접 접근도 차단'
+        ] }
+      ] },
     { ver: '5.4', date: '2026-12-22', title: '👑 개발자·관리자 센터 & 게임 순서 바꾸기',
       summary: '공지·이벤트 테마·점검·골드/XP·보상 코드·투표·칭호·통계·차단·공식 답글을 한 곳에서! 게임 순서도 내 마음대로 바꿔.',
       tags: ['시스템'],
@@ -10988,6 +11080,11 @@ window.__GAMES__ = [
       if (fbAdmMemTok) fbAdmSetTok(''); else { try { sessionStorage.removeItem(FB_ADM_TOK_KEY); } catch (e) { } }
       var box = $('#fbAdmAuth'); if (box) box.hidden = true;
       fbAdmPending = null;
+      try {
+        admResetClose();
+        if (typeof ACC !== 'undefined' && ACC) { ACC.list = []; ACC.loaded = false; ACC.q = ''; }
+        if (typeof admRenderAccounts === 'function') admRenderAccounts();
+      } catch (e0) { }
     }
   }
   var fbAdmPending = null;
@@ -11846,7 +11943,7 @@ window.__GAMES__ = [
     channel: null, presence: null, channelOk: null, fxCount: 0, claimedFor: '', pollTimer: 0
   };
   var admTab = 'site';
-  var ADM_TABS = ['site', 'power', 'reward', 'stats', 'reply'];
+  var ADM_TABS = ['site', 'power', 'reward', 'accounts', 'stats', 'reply'];
   var admBound = false;
   var admDelTimer = null;
 
@@ -12430,6 +12527,7 @@ window.__GAMES__ = [
   }
   function admClose() {
     var bd = $('#adminBd'); if (!bd || !bd.classList.contains('show')) return;
+    try { admResetClose(); } catch (e0) { }
     bd.classList.remove('show'); releaseOverflow();
     try { Snd.play('close'); } catch (e) { }
   }
@@ -12445,6 +12543,7 @@ window.__GAMES__ = [
     if (tab === 'site') admRenderSiteTab();
     else if (tab === 'power') admRenderPowerTab();
     else if (tab === 'reward') { admRenderPollList(); admRenderBadgeList(); admLoadCodes(); try { pollsFetch(true); } catch (e) { } try { badgesFetch(); } catch (e) { } }
+    else if (tab === 'accounts') { admRenderAccounts(); admLoadAccounts(); }
     else if (tab === 'stats') { admRefreshStats(); try { fbFetch(false); } catch (e) { } admRenderOnline(); }
     else if (tab === 'reply') { admRenderReplyTab(); try { fbFetch(false); } catch (e) { } }
   }
@@ -12453,6 +12552,7 @@ window.__GAMES__ = [
     if (admTab === 'site') admRenderSiteTab();
     else if (admTab === 'power') admRenderPowerTab();
     else if (admTab === 'reward') { admRenderPollList(); admRenderBadgeList(); }
+    else if (admTab === 'accounts') admRenderAccounts();
     else if (admTab === 'stats') { admRenderStatsGrid(); admRenderOnline(); admRenderBanList(); admRenderQuickFb(); }
     else if (admTab === 'reply') admRenderReplyTab();
   }
@@ -12520,6 +12620,200 @@ window.__GAMES__ = [
       now.textContent = '현재: 🪙 ' + fmtNum(meta.coins) + ' · ⚡ ' + fmtNum(meta.xp) + ' XP · Lv.' + L.level + ' ' + T.icon + ' ' + T.name + (meta.flags && meta.flags.devUnlocked ? ' · 업적 올해금 상태' : '');
     }
     var da = $('#admDevAura'); if (da) da.checked = !!(SITE.cfg && SITE.cfg.dev_aura_on);
+  }
+
+  /* ---------------------------------------------------------- 👥 계정 관리 (Ctrl 전용 · 목록·비번 초기화) */
+  var ACC = { list: [], total: 0, loaded: false, loading: false, err: '', q: '', sort: 'admin', target: null, temp: '' };
+  function admAccNorm(row) {
+    row = row || {};
+    return {
+      id: String(row.id || ''), nick: String(row.nick == null ? row.id || '' : row.nick),
+      created_at: row.created_at || null, updated_at: row.updated_at || null,
+      last_seen: row.last_seen || null, admin: !!row.admin, banned: !!row.banned,
+      linked: !!row.linked, has_pw: row.has_pw !== false
+    };
+  }
+  function admAccDate(iso) {
+    var t = new Date(iso).getTime();
+    if (!isFinite(t) || t <= 0) return '';
+    var d = new Date(t);
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate());
+  }
+  function admAccTs(iso) { var t = iso ? new Date(iso).getTime() : 0; return isFinite(t) ? t : 0; }
+  function admAccLastText(a) {
+    if (a.last_seen) return frAgo(a.last_seen) + ' 접속';
+    if (a.updated_at && admAccTs(a.updated_at) > admAccTs(a.created_at) + 1000) return frAgo(a.updated_at) + ' 수정';
+    return '기록 없음';
+  }
+  function admLoadAccounts(cb) {
+    if (!fbIsAdmin()) { if (typeof cb === 'function') cb(false); return; }
+    ACC.loading = true; ACC.err = '';
+    admRenderAccounts();
+    admCall('rpc_portal_admin_list_accounts', {}, function (d) {
+      ACC.loading = false;
+      if (d && d.ok && d.accounts) {
+        ACC.list = d.accounts.map(admAccNorm);
+        ACC.total = (typeof d.total === 'number') ? d.total : ACC.list.length;
+        ACC.loaded = true; ACC.err = '';
+      } else {
+        ACC.err = (d && d.error === 'UNAUTHORIZED') ? '관리자 확인이 필요해' : '계정 목록을 불러오지 못했어 · 잠시 뒤 다시 해 줘';
+      }
+      admRenderAccounts();
+      if (typeof cb === 'function') cb(!!(d && d.ok));
+    });
+  }
+  function admAccFiltered() {
+    var q = String(ACC.q || '').trim().toLowerCase();
+    var list = (ACC.list || []).filter(function (a) {
+      return !q || a.id.toLowerCase().indexOf(q) >= 0 || a.nick.toLowerCase().indexOf(q) >= 0;
+    });
+    var sort = ACC.sort;
+    list.sort(function (a, b) {
+      if (sort === 'recent') return (admAccTs(b.last_seen) || admAccTs(b.updated_at)) - (admAccTs(a.last_seen) || admAccTs(a.updated_at));
+      if (sort === 'id') return a.id.localeCompare(b.id);
+      if (sort === 'old') return admAccTs(a.created_at) - admAccTs(b.created_at);
+      if (a.admin !== b.admin) return a.admin ? -1 : 1;
+      return admAccTs(b.created_at) - admAccTs(a.created_at);
+    });
+    return list;
+  }
+  function admRenderAccounts() {
+    var host = $('#admAccList'); if (!host) return;
+    var cnt = $('#admAccCount');
+    var total = ACC.total || (ACC.list || []).length;
+    if (cnt) cnt.textContent = ACC.q ? (admAccFiltered().length + ' / ' + total + '명') : (total + '명');
+    host.innerHTML = '';
+    if (ACC.loading && !ACC.loaded) { host.appendChild(el('div', 'adm-empty', '계정 목록을 불러오는 중…')); return; }
+    if (ACC.err) { host.appendChild(el('div', 'adm-empty', ACC.err)); return; }
+    if (!ACC.loaded) { host.appendChild(el('div', 'adm-empty', '🔄 새로고침을 눌러 계정 목록을 불러와.')); return; }
+    var list = admAccFiltered();
+    if (!list.length) { host.appendChild(el('div', 'adm-empty', ACC.q ? '검색과 맞는 계정이 없어.' : '계정이 없어.')); return; }
+    list.forEach(function (a) {
+      var item = el('div', 'adm-item adm-acc-item');
+      item.setAttribute('data-id', a.id);
+      var av = el('div', 'adm-acc-av'); av.setAttribute('aria-hidden', 'true');
+      av.textContent = String(a.nick || a.id || '?').trim().charAt(0).toUpperCase() || '?';
+      item.appendChild(av);
+      var main = el('div', 'adm-item-main');
+      var nm = el('b', 'adm-acc-name');
+      nm.appendChild(document.createTextNode(a.nick || a.id));
+      if (a.admin) { var tg = el('span', 'adm-acc-tag admin'); tg.textContent = '👑 관리자'; nm.appendChild(tg); }
+      if (a.banned) { var tb = el('span', 'adm-acc-tag ban'); tb.textContent = '🚫 차단 닉'; nm.appendChild(tb); }
+      if (a.linked) { var tl = el('span', 'adm-acc-tag link'); tl.textContent = '🔗 멀티월드'; nm.appendChild(tl); }
+      main.appendChild(nm);
+      var meta = el('span', 'adm-acc-meta');
+      meta.textContent = '@' + a.id + ' · 가입 ' + (admAccDate(a.created_at) || '-') + ' · 최근 ' + admAccLastText(a);
+      main.appendChild(meta);
+      item.appendChild(main);
+      var btns = el('div', 'adm-item-btns');
+      var b = el('button', 'btn btn-sm adm-acc-reset');
+      b.type = 'button'; b.setAttribute('data-id', a.id); b.setAttribute('data-nick', a.nick || a.id);
+      if (a.id.toLowerCase() === 'ctrl') {
+        b.disabled = true; b.textContent = '🛡️ 본인 계정'; b.title = '관리자 본인 계정은 초기화할 수 없어';
+        b.classList.add('adm-acc-self');
+      } else {
+        b.textContent = '🔑 비번 초기화';
+      }
+      btns.appendChild(b); item.appendChild(btns); host.appendChild(item);
+    });
+  }
+  function admResetOpen() { var b = $('#admResetBd'); return !!(b && !b.hidden); }
+  function admResetShowErr(msg) { var er = $('#admResetErr'); if (er) { er.textContent = msg || ''; er.hidden = !msg; } }
+  function admResetClear() {
+    ACC.target = null; ACC.temp = '';
+    var inp = $('#admResetPw'); if (inp) inp.value = '';
+    var out = $('#admResetOut'); if (out) out.textContent = '';
+    var f = $('#admResetForm'); if (f) f.hidden = false;
+    var dn = $('#admResetDone'); if (dn) dn.hidden = true;
+    admResetShowErr('');
+    var okb = $('#admResetOk'); if (okb) { okb.disabled = false; okb.textContent = '초기화 확정'; }
+  }
+  function admResetClose() {
+    var b = $('#admResetBd'); if (b) b.hidden = true;
+    admResetClear();
+  }
+  function admResetOpenFor(id, nick) {
+    if (!fbIsAdmin()) return false;
+    var row = null;
+    (ACC.list || []).forEach(function (a) { if (a.id === id) row = a; });
+    if (!row) return false;
+    if (String(id).toLowerCase() === 'ctrl') { toast('관리자 본인 계정은 초기화할 수 없어', 'warn'); return false; }
+    admResetClear();
+    ACC.target = row;
+    var b = $('#admResetBd'); if (!b) return false;
+    b.hidden = false;
+    var de = $('#admResetDesc');
+    if (de) de.textContent = '@' + row.id + ' (' + (row.nick || row.id) + ') 계정의 비밀번호를 새 임시 비밀번호로 초기화할게. 기존 비밀번호는 바로 쓸 수 없게 돼.';
+    var ti = $('#admResetTitle'); if (ti) ti.textContent = '🔑 비밀번호 초기화';
+    try { Snd.play('open'); } catch (e) { }
+    setTimeout(function () { var i = $('#admResetPw'); if (i) try { i.focus({ preventScroll: true }); } catch (e2) { } }, 40);
+    return true;
+  }
+  function admResetGenPw() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    var arr = null;
+    try { arr = new Uint8Array(10); (window.crypto || window.msCrypto).getRandomValues(arr); } catch (e) { arr = null; }
+    var out = '';
+    for (var i = 0; i < 10; i++) {
+      var v = arr ? arr[i] : Math.floor(Math.random() * 256);
+      out += chars.charAt(v % chars.length);
+    }
+    var inp = $('#admResetPw'); if (inp) { inp.value = out; try { inp.focus({ preventScroll: true }); } catch (e) { } }
+    admResetShowErr('');
+    return out;
+  }
+  function admResetSubmit() {
+    if (!fbIsAdmin() || !ACC.target) return;
+    var inp = $('#admResetPw');
+    var pw = inp ? String(inp.value || '') : '';
+    if (pw.length < 4 || pw.length > 64) { admResetShowErr('새 임시 비밀번호는 4~64자로 입력해 줘.'); return; }
+    var target = ACC.target;
+    var okb = $('#admResetOk'); if (okb) { okb.disabled = true; okb.textContent = '초기화 중…'; }
+    admResetShowErr('');
+    admCall('rpc_portal_admin_reset_password', { p_target_id: target.id, p_new_password: pw }, function (d) {
+      if (okb) { okb.disabled = false; okb.textContent = '초기화 확정'; }
+      if (d && d.ok) {
+        ACC.temp = pw;
+        var out = $('#admResetOut'); if (out) out.textContent = pw;
+        var f = $('#admResetForm'); if (f) f.hidden = true;
+        var dn = $('#admResetDone'); if (dn) dn.hidden = false;
+        var ti = $('#admResetTitle'); if (ti) ti.textContent = '✅ 초기화 완료';
+        ACC.list.forEach(function (a) { if (a.id === target.id) { a.updated_at = d.updated_at || new Date().toISOString(); } });
+        admRenderAccounts();
+        toast('🔑 @' + target.id + ' 비밀번호를 초기화했어!', 'ok');
+        try { Snd.play('fb'); } catch (e) { }
+        setTimeout(function () { var cb = $('#admResetCopy'); if (cb) try { cb.focus({ preventScroll: true }); } catch (e2) { } }, 40);
+      } else {
+        var err = d && d.error;
+        var msg = err === 'SELF_RESET' ? '관리자 본인 계정은 초기화할 수 없어.'
+          : err === 'NO_ACCOUNT' ? '그런 계정이 없어. 새로고침 후 다시 확인해 줘.'
+          : err === 'BAD_PW_FORMAT' ? '새 임시 비밀번호는 4~64자, 제어문자 없이 입력해 줘.'
+          : '초기화하지 못했어 · 잠시 뒤 다시 해 줘';
+        admResetShowErr(msg);
+      }
+    });
+  }
+  function admResetCopy() {
+    var pw = ACC.temp; if (!pw) return;
+    function ok() { toast('📋 임시 비밀번호를 복사했어!', 'ok'); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = pw; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, pw.length);
+        var done = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (done) ok(); else toast('복사가 막혔어 · 비밀번호를 길게 눌러 직접 복사해 줘', 'warn');
+      } catch (e) { toast('복사가 막혔어 · 비밀번호를 길게 눌러 직접 복사해 줘', 'warn'); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pw).then(ok, fallback);
+        return;
+      }
+    } catch (e) { }
+    fallback();
   }
 
   /* ---------------------------------------------------------- 코드·투표·칭호 렌더 */
@@ -13002,7 +13296,25 @@ window.__GAMES__ = [
       });
     });
 
-    /* ---- 4. 통계·차단·빠른 정리 ---- */
+    /* ---- 4. 계정 관리 ---- */
+    var ar = $('#admAccRefresh'); if (ar) ar.addEventListener('click', function () { admLoadAccounts(function (ok) { if (ok) toast('👥 계정 목록을 새로 불러왔어', 'ok'); }); });
+    var asq = $('#admAccSearch'); if (asq) asq.addEventListener('input', function () { ACC.q = String(asq.value || ''); admRenderAccounts(); });
+    var aso = $('#admAccSort'); if (aso) aso.addEventListener('change', function () { ACC.sort = String(aso.value || 'admin'); admRenderAccounts(); });
+    var al = $('#admAccList');
+    if (al) al.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.adm-acc-reset') : null;
+      if (!b || b.disabled) return;
+      admResetOpenFor(b.getAttribute('data-id'), b.getAttribute('data-nick'));
+    });
+    var rg = $('#admResetGen'); if (rg) rg.addEventListener('click', admResetGenPw);
+    var rc = $('#admResetCancel'); if (rc) rc.addEventListener('click', admResetClose);
+    var rd = $('#admResetDoneBtn'); if (rd) rd.addEventListener('click', admResetClose);
+    var ro = $('#admResetOk'); if (ro) ro.addEventListener('click', admResetSubmit);
+    var rp = $('#admResetCopy'); if (rp) rp.addEventListener('click', admResetCopy);
+    var rbd = $('#admResetBd'); if (rbd) rbd.addEventListener('mousedown', function (e) { if (e.target === rbd) admResetClose(); });
+    var rin = $('#admResetPw'); if (rin) rin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); admResetSubmit(); } });
+
+    /* ---- 5. 통계·차단·빠른 정리 ---- */
     var sr = $('#admStatsRefresh'); if (sr) sr.addEventListener('click', function () { admRefreshStats(); try { fbFetch(true); } catch (e) { } });
     var badd = $('#admBanAdd'); if (badd) badd.addEventListener('click', function () {
       var kind = String(($('#admBanKind') || {}).value || 'nickname');
@@ -13060,6 +13372,7 @@ window.__GAMES__ = [
       config: cloneObj(SITE.cfg), codes: cloneObj(SITE.codes), polls: cloneObj(SITE.polls),
       badges: cloneObj(SITE.badges), bans: cloneObj(SITE.bans), stats: cloneObj(SITE.stats),
       onlineCount: admOnlineCount(), fxCount: SITE.fxCount || 0, orderEdit: !!orderEdit,
+      accounts: (ACC.list || []).slice(), accountsLoaded: !!ACC.loaded, resetOpen: admResetOpen(),
       order: orderIds(),
       noticeVisible: !!(function () { var n = $('#siteNotice'); return n && !n.hidden; })()
     };
