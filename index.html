@@ -3363,6 +3363,297 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
   .rwd-gift,.rwd-claim,.rwd-item,.rwd-item::after{animation:none!important}
   .rwd-bd.show .rwd-sheet{animation:none!important}
 }
+
+/* ==========================================================================
+   👑 관리자(Ctrl) 전용 초고퀄 프로필 꾸미기 — 프레임·오라·닉네임·배너·칩
+   · GPU transform/opacity 위주 · prefers-reduced-motion 존중 · pointer-events:none
+   ========================================================================== */
+
+/* ── 잠금 / 해제 섹션 ── */
+.pf-admin{position:relative;margin-top:18px;padding:13px 12px 12px;border-radius:18px;
+  border:1px solid rgba(255,214,106,.34);
+  background:radial-gradient(120% 150% at 0% 0%,rgba(255,214,106,.14),transparent 55%),linear-gradient(160deg,rgba(30,22,8,.72),rgba(14,10,20,.8));
+  box-shadow:inset 0 1px 0 rgba(255,241,190,.18),0 16px 34px -24px rgba(255,180,60,.6)}
+.pf-admin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pf-admin-title{display:flex;align-items:center;gap:6px;min-width:0}
+.pf-admin-crown{font-size:15px;filter:drop-shadow(0 0 8px rgba(255,200,80,.85))}
+.pf-admin-title h3{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.02em;
+  background:linear-gradient(100deg,#FFF7D6,#FFD24A 50%,#FFB347);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pf-admin-only{font-size:7.5px;font-weight:900;letter-spacing:.14em;padding:3px 6px;border-radius:999px;white-space:nowrap;
+  color:#2A1A02;background:linear-gradient(120deg,#FFF3BE,#FFD24A);box-shadow:0 0 10px rgba(255,196,60,.5)}
+.pf-admin-lock{font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;color:#FFE7B0;white-space:nowrap;
+  background:rgba(255,196,60,.12);border:1px solid rgba(255,214,106,.34)}
+.pf-admin[data-locked="true"] .pf-admin-lock{color:#C9C4DA;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+.pf-admin-desc{margin:7px 0 4px;font-size:10.6px;font-weight:600;line-height:1.5;color:#E9DFC0;word-break:keep-all}
+.pf-admin[data-locked="true"] .pf-admin-desc{color:#BDB7CC}
+.pf-admin-body{position:relative;transition:opacity .2s}
+.pf-admin.locked .pf-admin-body{opacity:.34;filter:grayscale(.65) blur(.7px);pointer-events:none;user-select:none}
+.pf-admin-veil{position:absolute;left:12px;right:12px;top:62px;bottom:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  pointer-events:none;text-align:center;color:#FFE9B8;text-shadow:0 2px 14px rgba(0,0,0,.85);padding:20px 8px}
+.pf-admin-veil[hidden]{display:none}
+.pf-admin-veil span{font-size:28px;filter:drop-shadow(0 0 12px rgba(255,196,60,.75))}
+.pf-admin-veil b{font-size:14px;font-weight:900}
+.pf-admin-veil small{font-size:10px;font-weight:700;color:#D9CFC0}
+.pf-adm-frames{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.pf-admin.locked .pf-fopt,.pf-admin.locked .pf-chx,.pf-admin.locked .pf-bopt{cursor:not-allowed}
+.pf-chips{display:flex;flex-wrap:wrap;gap:7px}
+.pf-chx{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border-radius:11px;
+  font-size:11px;font-weight:900;letter-spacing:.01em;color:#EDE9FF;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);
+  transition:border-color .18s,background .18s,transform .18s var(--spring)}
+.pf-chx:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24)}
+.pf-chx:active{transform:scale(.96)}
+.pf-chx:disabled{opacity:.55;cursor:not-allowed}
+.pf-chx.on{border-color:rgba(255,214,106,.85);background:rgba(255,214,106,.16);
+  box-shadow:inset 0 0 0 1px rgba(255,232,160,.4),0 8px 18px -14px rgba(255,190,70,.9);color:#fff}
+.pf-adm-banners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pf-bopt-adm{display:flex;align-items:flex-end;justify-content:flex-start;height:54px;padding:7px 9px;border-radius:12px;overflow:hidden;text-align:left}
+.pf-bopt-adm span{position:relative;z-index:2;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85);line-height:1.15}
+.pf-bopt-adm.on::after{inset:auto;top:4px;right:6px;display:block;font-size:12px;line-height:1}
+.pf-bopt-adm:disabled{opacity:.55;cursor:not-allowed}
+.pf-bopt-adm::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.85}
+
+/* ── 관리자 아바타 프레임 5종 ── */
+.pf-av>.pf-aura,.pf-av>.pf-shine,.pf-av>.pf-fr-gem{position:absolute;pointer-events:none}
+.pf-av .pf-shine{inset:0;border-radius:inherit;z-index:1;padding:3px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.pf-av.pf-fr-adm-crown{background:conic-gradient(from 210deg,#FFFBE6,#FFD24A 22%,#B9781A 40%,#FFE9A8 55%,#8C5A12 70%,#FFF3BE 86%,#FFD24A);
+  box-shadow:0 0 0 1px rgba(255,241,190,.9),0 0 16px rgba(255,190,60,.7),0 0 34px rgba(255,150,30,.3)}
+.pf-fr-adm-crown .pf-shine{background:linear-gradient(115deg,transparent 28%,rgba(255,252,230,.95) 48%,transparent 64%);
+  background-size:220% 100%;animation:pfSheen 3.2s linear infinite}
+.pf-av.pf-fr-adm-prism{background:conic-gradient(from 0deg,#FF5E7A,#FFC46B,#7CF77B,#5EF3FF,#8E7BFF,#FF5ED2,#FF5E7A);
+  box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 18px rgba(255,120,220,.55),0 0 34px rgba(94,243,255,.35);
+  animation:pfHue 5s linear infinite}
+.pf-fr-adm-prism .pf-shine{background:conic-gradient(from 90deg,#FFF 0 8%,transparent 14% 30%,#FFF 38% 44%,transparent 52% 70%,#FFF 80% 86%,transparent 94%);
+  opacity:.85;animation:pfShinePulse 2.4s ease-in-out infinite}
+.pf-av.pf-fr-adm-cyber{background:conic-gradient(from 0deg,#00F5FF,#7A5CFF,#FF3DF2,#00F5FF,#7A5CFF,#00F5FF);
+  box-shadow:0 0 0 1px rgba(94,243,255,.75),0 0 18px rgba(0,245,255,.65),0 0 38px rgba(255,61,242,.4)}
+.pf-fr-adm-cyber .pf-shine{background:conic-gradient(from 30deg,#E9FDFF 0 6%,transparent 10% 22%,#FF8AF5 28% 34%,transparent 40% 58%,#00F5FF 64% 70%,transparent 78% 90%,#FFFFFF 94% 100%);
+  animation:pfShinePulse 1.6s ease-in-out infinite}
+.pf-av.pf-fr-adm-dragon{background:linear-gradient(150deg,#FFE9A8,#FF7A2F 34%,#C21E1A 58%,#FF9A3C 79%,#7A1F0E);
+  box-shadow:0 0 0 1px rgba(255,205,140,.75),0 0 18px rgba(255,110,50,.7),0 0 36px rgba(220,40,30,.4)}
+.pf-fr-adm-dragon .pf-shine{background:conic-gradient(from 40deg,#FFE9A8,#FF7A2F,#E11D2E,#FFB347,#FFE9A8);animation:pfFlick 2.1s ease-in-out infinite}
+.pf-av.pf-fr-adm-aurora{background:conic-gradient(from 120deg,#5EF3FF,#7A5CFF,#38FFC8,#FF8AF5,#5EF3FF);
+  box-shadow:0 0 0 1px rgba(190,255,245,.6),0 0 18px rgba(94,243,255,.55),0 0 38px rgba(140,110,255,.45);
+  animation:pfHue 9s linear infinite}
+.pf-fr-adm-aurora .pf-shine{background:conic-gradient(from 200deg,#FFF 0 6%,transparent 12% 28%,#B8FFF0 34% 40%,transparent 48% 66%,#FFE3FF 72% 78%,transparent 86% 94%,#FFF);
+  opacity:.8;animation:pfShinePulse 3.6s ease-in-out infinite}
+@keyframes pfSheen{0%{background-position:210% 0}100%{background-position:-210% 0}}
+@keyframes pfShinePulse{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes pfFlick{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.025)}}
+.pf-av>.pf-fr-gem{top:-15%;right:-11%;z-index:3;font-size:calc(var(--sz) * .38);line-height:1;font-style:normal;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.65)) drop-shadow(0 0 6px rgba(255,200,80,.8));
+  transform-origin:50% 85%;animation:pfCrownBob 2.6s ease-in-out infinite}
+@keyframes pfCrownBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-2px) rotate(6deg)}}
+
+/* ── 관리자 아바타 오라 3종 ── */
+.pf-av.pf-has-aura{isolation:isolate}
+.pf-av .pf-aura{inset:-22%;z-index:-1;border-radius:50%;display:block}
+.pf-av.pf-au-adm-rays .pf-aura{
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,106,.95) 0 5deg,transparent 5deg 18deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 40%,#000 47% 68%,transparent 74%);
+  mask:radial-gradient(circle,transparent 0 40%,#000 47% 68%,transparent 74%);
+  animation:pfSpin 7s linear infinite}
+.pf-av.pf-au-adm-stars .pf-aura{
+  background:
+    radial-gradient(circle at 18% 22%,#FFF6C8 0 2.2%,transparent 2.8%),
+    radial-gradient(circle at 82% 16%,#BDEBFF 0 1.8%,transparent 2.4%),
+    radial-gradient(circle at 90% 62%,#FFE08A 0 2%,transparent 2.6%),
+    radial-gradient(circle at 62% 90%,#D9C8FF 0 1.9%,transparent 2.5%),
+    radial-gradient(circle at 12% 70%,#9FF3FF 0 1.7%,transparent 2.3%),
+    radial-gradient(circle at 48% 6%,#FFFFFF 0 1.7%,transparent 2.3%),
+    radial-gradient(circle at 34% 92%,#FFD1F2 0 1.5%,transparent 2.1%);
+  -webkit-mask:radial-gradient(circle,transparent 0 40%,#000 52% 74%,transparent 80%);
+  mask:radial-gradient(circle,transparent 0 40%,#000 52% 74%,transparent 80%);
+  animation:pfStarDrift 3.4s ease-in-out infinite alternate}
+.pf-av.pf-au-adm-pulse .pf-aura{inset:-14%;border-radius:32%;border:2px solid rgba(94,243,255,.9);
+  box-shadow:0 0 16px rgba(94,243,255,.75),inset 0 0 12px rgba(255,94,210,.45);
+  background:linear-gradient(135deg,rgba(94,243,255,.1),rgba(255,94,210,.1));
+  animation:pfAuraPulse 1.9s ease-out infinite}
+@keyframes pfSpin{to{transform:rotate(360deg)}}
+@keyframes pfStarDrift{from{transform:translateY(2%) rotate(-4deg);opacity:.82}to{transform:translateY(-3%) rotate(4deg);opacity:1}}
+@keyframes pfAuraPulse{0%{transform:scale(.9);opacity:.95}70%{transform:scale(1.14);opacity:.28}100%{transform:scale(1.22);opacity:0}}
+
+/* ── 관리자 닉네임 이펙트 4종 ── */
+.pf-nfx-adm-gold{background:linear-gradient(100deg,#FFF7D6 0%,#FFD24A 25%,#FFF9E3 45%,#FFB347 65%,#FFE9A8 82%,#FFF7D6 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;
+  -webkit-text-fill-color:transparent;animation:pfGoldFlow 2.8s linear infinite}
+.pf-nfx-adm-prism{background:linear-gradient(100deg,#FF5E7A,#FFC46B,#7CF77B,#5EF3FF,#8E7BFF,#FF5ED2,#FF5E7A);
+  background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;
+  -webkit-text-fill-color:transparent;animation:pfGoldFlow 3.6s linear infinite}
+.pf-nfx-adm-cyan{color:#8FF7FF!important;text-shadow:0 0 6px rgba(0,245,255,.95),0 0 16px rgba(0,180,255,.7);
+  animation:pfNeonGlow 1.7s ease-in-out infinite}
+.pf-nfx-adm-crimson{color:#FF8A96!important;text-shadow:0 0 6px rgba(255,60,90,.95),0 0 16px rgba(220,20,50,.75);
+  animation:pfCrimsonGlow 1.5s ease-in-out infinite}
+@keyframes pfGoldFlow{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes pfNeonGlow{0%,100%{opacity:.82;text-shadow:0 0 5px rgba(0,245,255,.7),0 0 10px rgba(0,180,255,.45)}50%{opacity:1;text-shadow:0 0 8px rgba(0,245,255,1),0 0 20px rgba(0,180,255,.85)}}
+@keyframes pfCrimsonGlow{0%,100%{opacity:.84;text-shadow:0 0 5px rgba(255,60,90,.7),0 0 10px rgba(220,20,50,.45)}50%{opacity:1;text-shadow:0 0 8px rgba(255,60,90,1),0 0 20px rgba(220,20,50,.85)}}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .pf-nfx-adm-gold,.pf-nfx-adm-prism{color:#FFE08A!important;-webkit-text-fill-color:currentColor}
+}
+
+/* ── 관리자 배지·타이틀 칩 5종 ── */
+.pf-chip{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 8px;border-radius:999px;white-space:nowrap;
+  font-size:9.5px;font-weight:900;letter-spacing:.04em;line-height:1;color:#241500;
+  background:linear-gradient(120deg,#FFF3BE,#FFD24A 45%,#FFB347);border:1px solid rgba(255,241,190,.9);
+  box-shadow:0 0 12px rgba(255,196,60,.55),inset 0 1px 0 rgba(255,255,255,.8)}
+.pf-chip[hidden]{display:none}
+.pf-chip[data-chip="adm-owner"]{background:linear-gradient(120deg,#FFF3BE,#FFD24A 45%,#FF9E3D);color:#241500}
+.pf-chip[data-chip="adm-creator"]{background:linear-gradient(120deg,#D9F6FF,#5EF3FF 50%,#7A5CFF);color:#061225;
+  border-color:rgba(200,246,255,.85);box-shadow:0 0 12px rgba(94,243,255,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.pf-chip[data-chip="adm-god"]{background:linear-gradient(120deg,#F1E8FF,#FF8AF5 50%,#5EF3FF);color:#16032B;
+  border-color:rgba(255,200,250,.85);box-shadow:0 0 12px rgba(255,138,245,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.pf-chip[data-chip="adm-founder"]{background:linear-gradient(120deg,#D6FFF4,#5EF3D0 48%,#3B9CFF);color:#02201B;
+  border-color:rgba(190,255,236,.85);box-shadow:0 0 12px rgba(94,243,208,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+.pf-chip[data-chip="adm-dev"]{background:linear-gradient(120deg,#FFE1E6,#FF5E7A 50%,#FFB347);color:#2A0308;
+  border-color:rgba(255,200,205,.85);box-shadow:0 0 12px rgba(255,94,122,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+.pf-chip.pf-chip-sm{height:18px;padding:0 7px;font-size:8.5px}
+.pf-pv-meta .pf-chip{display:inline-flex!important;width:auto;margin-top:2px;overflow:visible;font-size:9.5px;color:#241500}
+.acct-meta .pf-chip{align-self:flex-start;display:inline-flex;margin-top:1px;overflow:visible}
+.acct-meta .pf-chip[data-chip="adm-creator"],.acct-meta .pf-chip[data-chip="adm-god"],
+.acct-meta .pf-chip[data-chip="adm-founder"],.acct-meta .pf-chip[data-chip="adm-dev"]{color:#061225}
+.lh-chip{flex:0 0 auto}
+.pf-chx.pf-chip-opt{color:#241500;border-color:rgba(255,214,106,.5)}
+.pf-chx.pf-chip-opt[data-chip="adm-creator"]{background:linear-gradient(120deg,#D9F6FF,#5EF3FF 50%,#7A5CFF);color:#061225}
+.pf-chx.pf-chip-opt[data-chip="adm-god"]{background:linear-gradient(120deg,#F1E8FF,#FF8AF5 50%,#5EF3FF);color:#16032B}
+.pf-chx.pf-chip-opt[data-chip="adm-founder"]{background:linear-gradient(120deg,#D6FFF4,#5EF3D0 48%,#3B9CFF);color:#02201B}
+.pf-chx.pf-chip-opt[data-chip="adm-dev"]{background:linear-gradient(120deg,#FFE1E6,#FF5E7A 50%,#FFB347);color:#2A0308}
+.pf-chx.pf-chip-opt[data-chip="adm-owner"]{background:linear-gradient(120deg,#FFF3BE,#FFD24A 45%,#FF9E3D);color:#241500}
+.pf-chx.pf-chip-opt.on{box-shadow:inset 0 0 0 2px #fff,0 0 16px rgba(255,255,255,.4)}
+.pf-chx.pf-nfx-adm-gold,.pf-chx.pf-nfx-adm-prism{background-color:rgba(255,255,255,.05)}
+
+/* ── 관리자 배너 4종 공통(미리보기) ── */
+.pf-banner{overflow:hidden}
+.pf-preview.is-adm{border-color:rgba(255,214,106,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 28px -12px rgba(255,190,70,.75)}
+.pf-preview.is-adm .pf-banner-tag{border-color:rgba(255,236,170,.65);background:rgba(20,12,2,.45)}
+.pf-preview[data-banner="adm-royal"] .pf-banner{background:linear-gradient(120deg,#2B1B05,#7A4E12 42%,#FFD76A 78%,#FFF3BE)}
+.pf-preview[data-banner="adm-royal"] .pf-banner::before{content:"";position:absolute;inset:-100% 0 0;z-index:1;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,246,200,.95) 0 6%,transparent 8%),radial-gradient(circle,rgba(255,214,106,.85) 0 5%,transparent 7%),radial-gradient(circle,rgba(255,255,255,.8) 0 4%,transparent 6%);
+  background-size:40px 40px,40px 40px,40px 40px;background-position:0 0,20px 14px,10px 26px;opacity:.75;
+  animation:pfParticleFall 4.6s linear infinite}
+.pf-preview[data-banner="adm-grid"] .pf-banner{background:linear-gradient(135deg,#04121E,#062B44 48%,#0AE8FF)}
+.pf-preview[data-banner="adm-grid"] .pf-banner::before{content:"";position:absolute;inset:-30% -15% -55%;z-index:1;pointer-events:none;
+  background-image:linear-gradient(rgba(44,242,255,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(44,242,255,.55) 1px,transparent 1px);
+  background-size:24px 24px;transform:perspective(140px) rotateX(50deg);transform-origin:50% 100%;opacity:.85;
+  animation:pfGridSlide 2.6s linear infinite}
+.pf-preview[data-banner="adm-nebula"] .pf-banner{background:radial-gradient(60% 120% at 20% 40%,#7B3DFF,transparent 62%),radial-gradient(55% 110% at 78% 22%,#FF5ED2,transparent 60%),radial-gradient(70% 130% at 55% 100%,#2BD6FF,transparent 62%),#12072B}
+.pf-preview[data-banner="adm-nebula"] .pf-banner::before{content:"";position:absolute;inset:-30%;z-index:1;pointer-events:none;opacity:.85;
+  background:
+    radial-gradient(circle at 22% 34%,#FFF 0 1.4%,transparent 2.2%),
+    radial-gradient(circle at 68% 18%,#C8E7FF 0 1.2%,transparent 2%),
+    radial-gradient(circle at 82% 62%,#FFE3FF 0 1.3%,transparent 2.1%),
+    radial-gradient(circle at 40% 76%,#B8FFF0 0 1.1%,transparent 1.9%),
+    radial-gradient(circle at 55% 48%,#FFF3BE 0 1%,transparent 1.8%);
+  animation:pfNebulaTurn 16s linear infinite}
+.pf-preview[data-banner="adm-vip"] .pf-banner{background:linear-gradient(120deg,#2A0208,#7E0F1F 38%,#FF3347 74%,#FFB3B8)}
+.pf-preview[data-banner="adm-vip"] .pf-banner::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,235,190,.6) 45%,rgba(255,255,255,.92) 50%,rgba(255,235,190,.6) 55%,transparent 70%);
+  background-size:240% 100%;animation:pfVipSweep 3.2s ease-in-out infinite}
+@keyframes pfParticleFall{to{transform:translateY(40px)}}
+@keyframes pfGridSlide{to{transform:perspective(140px) rotateX(50deg) translateY(24px)}}
+@keyframes pfNebulaTurn{to{transform:rotate(360deg)}}
+@keyframes pfVipSweep{0%{background-position:140% 0}55%,100%{background-position:-120% 0}}
+
+/* 배너 옵션 버튼 패턴 */
+.pf-bopt-adm[data-adm-kind="adm-royal"]::before{background:radial-gradient(circle,rgba(255,246,200,.95) 0 6%,transparent 8%) 0 0/22px 22px,
+  linear-gradient(120deg,#2B1B05,#7A4E12 42%,#FFD76A 78%,#FFF3BE)}
+.pf-bopt-adm[data-adm-kind="adm-grid"]::before{background:linear-gradient(rgba(44,242,255,.55) 1px,transparent 1px) 0 0/16px 16px,
+  linear-gradient(90deg,rgba(44,242,255,.55) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(135deg,#04121E,#062B44 48%,#0AE8FF)}
+.pf-bopt-adm[data-adm-kind="adm-nebula"]::before{background:radial-gradient(60% 120% at 20% 40%,#7B3DFF,transparent 62%),radial-gradient(55% 110% at 78% 22%,#FF5ED2,transparent 60%),radial-gradient(70% 130% at 55% 100%,#2BD6FF,transparent 62%),#12072B}
+.pf-bopt-adm[data-adm-kind="adm-vip"]::before{background:linear-gradient(120deg,#2A0208,#7E0F1F 38%,#FF3347 74%,#FFB3B8)}
+.pf-bopt-adm[data-adm-banner="violet"]::before{background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 60%)}
+
+/* ── 홈 로비 HUD · 계정 카드 · 친구 패널 · 관리자 상세 카드에 관리자 배너/아바타 반영 ── */
+.acct-card[data-banner="adm-royal"]{background:linear-gradient(135deg,rgba(20,12,2,.78),rgba(28,18,4,.9)),linear-gradient(135deg,#7A4E12,#FFD76A);border-color:rgba(255,214,106,.6)}
+.acct-card[data-banner="adm-grid"]{background:linear-gradient(135deg,rgba(2,12,20,.8),rgba(4,20,32,.9)),linear-gradient(135deg,#062B44,#0AE8FF);border-color:rgba(44,242,255,.55)}
+.acct-card[data-banner="adm-nebula"]{background:linear-gradient(135deg,rgba(14,4,32,.8),rgba(10,4,26,.9)),linear-gradient(135deg,#3B1B85,#9D7BFF 55%,#FF5ED2);border-color:rgba(180,150,255,.6)}
+.acct-card[data-banner="adm-vip"]{background:linear-gradient(135deg,rgba(28,2,6,.82),rgba(34,4,10,.9)),linear-gradient(135deg,#7E0F1F,#FF3347 70%,#FFB3B8);border-color:rgba(255,120,140,.6)}
+.acct-card.is-adm::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.6;
+  background:radial-gradient(80% 120% at 10% 0%,rgba(255,241,190,.35),transparent 58%)}
+.acct-card[data-banner="adm-royal"]::after{background:radial-gradient(80% 120% at 10% 0%,rgba(255,241,190,.35),transparent 58%),radial-gradient(circle,rgba(255,246,200,.75) 0 5%,transparent 7%) 0 0/26px 26px;
+  animation:pfParticleFall 6s linear infinite}
+.acct-card[data-banner="adm-grid"]::after{background:linear-gradient(rgba(44,242,255,.35) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,rgba(44,242,255,.35) 1px,transparent 1px) 0 0/18px 18px;opacity:.45}
+.acct-card[data-banner="adm-nebula"]::after{background:radial-gradient(60% 120% at 82% 10%,rgba(255,94,210,.4),transparent 60%),radial-gradient(70% 120% at 20% 100%,rgba(43,214,255,.35),transparent 62%)}
+.acct-card[data-banner="adm-vip"]::after{background:radial-gradient(80% 120% at 10% 0%,rgba(255,235,190,.32),transparent 58%)}
+
+.lobby-hud[data-banner="adm-royal"]{border-color:rgba(255,214,106,.55);box-shadow:inset 0 1px 0 rgba(255,241,190,.25),0 0 42px -20px rgba(255,190,70,.85),0 30px 60px -38px #000}
+.lobby-hud[data-banner="adm-royal"]::before{background:radial-gradient(72% 150% at 0% 0%,rgba(255,200,80,.3),transparent 62%),radial-gradient(circle,rgba(255,246,200,.55) 0 4%,transparent 6%) 0 0/30px 30px}
+.lobby-hud[data-banner="adm-grid"]{border-color:rgba(44,242,255,.45);box-shadow:inset 0 1px 0 rgba(180,248,255,.25),0 0 42px -20px rgba(10,232,255,.7),0 30px 60px -38px #000}
+.lobby-hud[data-banner="adm-grid"]::before{background:radial-gradient(72% 150% at 0% 0%,rgba(44,242,255,.22),transparent 62%),linear-gradient(rgba(44,242,255,.14) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(44,242,255,.14) 1px,transparent 1px) 0 0/22px 22px}
+.lobby-hud[data-banner="adm-nebula"]{border-color:rgba(180,150,255,.5);box-shadow:inset 0 1px 0 rgba(230,220,255,.25),0 0 42px -20px rgba(157,123,255,.8),0 30px 60px -38px #000}
+.lobby-hud[data-banner="adm-nebula"]::before{background:radial-gradient(60% 140% at 8% 20%,rgba(123,61,255,.3),transparent 60%),radial-gradient(55% 130% at 88% 30%,rgba(255,94,210,.24),transparent 60%),radial-gradient(70% 140% at 50% 120%,rgba(43,214,255,.22),transparent 62%)}
+.lobby-hud[data-banner="adm-vip"]{border-color:rgba(255,110,130,.52);box-shadow:inset 0 1px 0 rgba(255,220,224,.24),0 0 42px -20px rgba(255,60,90,.8),0 30px 60px -38px #000}
+.lobby-hud[data-banner="adm-vip"]::before{background:radial-gradient(72% 150% at 0% 0%,rgba(255,60,90,.28),transparent 62%),linear-gradient(110deg,transparent 55%,rgba(255,235,190,.18) 70%,transparent 85%)}
+
+/* HUD 프로필 아바타 */
+.lh-avatar .lh-pav{position:absolute;inset:0;display:none;place-items:center;z-index:1;pointer-events:none}
+.lh-avatar.has-prof .lh-pav{display:grid}
+.lh-avatar.has-prof{background:none;box-shadow:none}
+.lh-avatar.has-prof .lh-ring{opacity:.4}
+.lh-avatar .lh-pav .pf-av{--sz:46px}
+.lh-avatar.has-prof>b{position:absolute;right:-4px;bottom:-4px;z-index:3;min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+  display:grid;place-items:center;font-size:10.5px;font-weight:900;letter-spacing:0;line-height:1;color:#fff;
+  background:linear-gradient(150deg,#232849,#11142A);border:1px solid rgba(255,255,255,.38);box-shadow:0 4px 10px rgba(0,0,0,.55)}
+
+/* 친구 패널 맨 위 내 프로필 카드 */
+.fr-me{position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;margin-bottom:9px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(8,10,20,.72),rgba(8,10,22,.88)),linear-gradient(135deg,var(--bc1,#7A5CFF),var(--bc2,#3FD8FF));
+  border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.fr-me>*{position:relative;z-index:1}
+.fr-me.is-adm{border-color:rgba(255,214,106,.5);box-shadow:inset 0 1px 0 rgba(255,241,190,.2),0 0 24px -14px rgba(255,190,70,.75)}
+.fr-me::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55}
+.fr-me.is-adm[data-banner="adm-royal"]::before{background:radial-gradient(circle,rgba(255,246,200,.7) 0 5%,transparent 7%) 0 0/24px 24px,linear-gradient(120deg,rgba(122,78,18,.5),rgba(255,215,106,.18))}
+.fr-me.is-adm[data-banner="adm-grid"]::before{background:linear-gradient(rgba(44,242,255,.35) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,rgba(44,242,255,.35) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(120deg,rgba(6,43,68,.6),rgba(10,232,255,.16))}
+.fr-me.is-adm[data-banner="adm-nebula"]::before{background:radial-gradient(60% 130% at 15% 30%,rgba(123,61,255,.5),transparent 62%),radial-gradient(55% 120% at 85% 30%,rgba(255,94,210,.38),transparent 62%),linear-gradient(120deg,rgba(35,11,77,.6),rgba(157,123,255,.16))}
+.fr-me.is-adm[data-banner="adm-vip"]::before{background:radial-gradient(70% 130% at 12% 20%,rgba(255,51,71,.45),transparent 62%),linear-gradient(120deg,rgba(74,8,18,.6),rgba(255,64,84,.18))}
+.fr-me-main{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+.fr-me-main .fr-me-nick{font-size:12.5px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-me-main .pf-chip{align-self:flex-start}
+.fr-me-main small{font-size:10px;font-weight:700;color:#C8C3EC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-me-tag{flex:0 0 auto;font-size:8.5px;font-weight:900;letter-spacing:.06em;padding:3px 7px;border-radius:999px;color:#E9E5FF;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);white-space:nowrap}
+
+/* 관리자 계정 상세 카드 — Ctrl 본인 프로필 */
+.adm-acc-av.has-pf{padding:0;background:none!important;box-shadow:none!important;border-radius:0;display:grid;place-items:center;overflow:visible}
+.adm-pf-card{position:relative;overflow:hidden;border-radius:16px;margin:0 0 10px;border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(135deg,rgba(8,10,20,.72),rgba(8,10,22,.88)),linear-gradient(135deg,var(--bc1,#7A5CFF),var(--bc2,#3FD8FF))}
+.adm-pf-card.is-adm{border-color:rgba(255,214,106,.5);box-shadow:0 0 24px -14px rgba(255,190,70,.8)}
+.adm-pf-banner{height:44px;position:relative;background:linear-gradient(120deg,var(--bc1),var(--bc2))}
+.adm-pf-card.is-adm .adm-pf-banner::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 120% at 20% 0%,rgba(255,255,255,.38),transparent 62%),linear-gradient(180deg,transparent 40%,rgba(6,8,16,.55))}
+.adm-pf-main{display:flex;align-items:flex-end;gap:10px;padding:0 12px 11px;margin-top:-24px;position:relative;z-index:1}
+.adm-pf-meta{min-width:0;flex:1 1 auto;padding-bottom:1px}
+.adm-pf-meta b{display:block;font-size:14px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-pf-meta small{display:block;font-size:10px;font-weight:700;color:#D5CFF4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-pf-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.adm-pf-chips:empty{display:none}
+
+/* ── 모바일/워치 컴팩트 ── */
+@media (max-width:640px){
+  .pf-admin{padding:11px 10px 10px;border-radius:16px}
+  .pf-adm-frames{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+  .pf-adm-banners{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lh-avatar .lh-pav .pf-av{--sz:40px}
+  .lh-avatar.has-prof>b{min-width:18px;height:18px;font-size:9.5px;right:-3px;bottom:-3px}
+  .pf-bopt-adm{height:48px}
+}
+@media (max-width:420px) and (max-height:500px), (max-width:340px){
+  .lh-avatar .lh-pav .pf-av{--sz:38px}
+  .pf-adm-frames{grid-template-columns:1fr}
+}
+/* 경량(워치) 모드 — 관리자 코스메틱 애니메이션 최소화 */
+.lite-fx .pf-shine,.lite-fx .pf-aura,.lite-fx .pf-fr-gem{animation:none!important}
+.lite-fx .pf-banner::before,.lite-fx .acct-card::after,.lite-fx .fr-me::before{animation:none!important}
+/* 모션 줄이기 존중 */
+@media (prefers-reduced-motion:reduce){
+  .pf-shine,.pf-aura,.pf-fr-gem,.pf-nfx-adm-gold,.pf-nfx-adm-prism,.pf-nfx-adm-cyan,.pf-nfx-adm-crimson,
+  .pf-preview .pf-banner::before,.acct-card::after,.adm-pf-card *{animation:none!important}
+  .pf-av.pf-fr-adm-prism,.pf-av.pf-fr-adm-aurora{animation:none!important}
+  .pf-au-adm-pulse .pf-aura{opacity:.55}
+}
+.pf-chx>span{display:inline-block}
+.pf-adm-frames .pf-fopt>span:last-child{white-space:normal;line-height:1.22;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -3638,6 +3929,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
     <div class="lh-player">
       <div class="lh-avatar" id="lhAvatar" aria-hidden="true">
         <i class="lh-ring"></i>
+        <span class="lh-pav" id="lhProfAv"></span>
         <b id="lhLvNum">1</b>
       </div>
       <div class="lh-info">
@@ -3646,6 +3938,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
           <span class="lh-lv" id="lhLv">Lv.1</span>
           <span class="lh-streak" id="lhStreak" hidden></span>
           <span class="lh-dev" id="lhDevBadge" hidden>👑 DEV</span>
+          <span class="pf-chip lh-chip" id="lhChip" hidden></span>
           <span class="lh-badges" id="lhBadges" hidden></span>
         </div>
         <div class="lh-xp" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lhXpBar"><i id="lhXpFill"></i></div>
@@ -4560,7 +4853,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
       <div class="auth-account hide" id="accountPanel">
         <div class="acct-card" id="acctCard" role="button" tabindex="0" aria-label="내 프로필 꾸미기">
           <div class="acct-avatar" id="acctAvatar">P</div>
-          <div class="acct-meta"><b id="acctNick">-</b><span id="acctId">@-</span><span class="dev-badge" id="acctDevBadge" hidden>👑 DEV</span><span class="adm-badge adm-badge-acct" id="acctAdminBadge" hidden>🛡️ 관리자</span><div class="acct-badges" id="acctBadges" hidden></div><p class="acct-status" id="acctStatus" hidden></p></div>
+          <div class="acct-meta"><b id="acctNick">-</b><span id="acctId">@-</span><span class="dev-badge" id="acctDevBadge" hidden>👑 DEV</span><span class="adm-badge adm-badge-acct" id="acctAdminBadge" hidden>🛡️ 관리자</span><span class="pf-chip acct-chip" id="acctChip" hidden></span><div class="acct-badges" id="acctBadges" hidden></div><p class="acct-status" id="acctStatus" hidden></p></div>
           <span class="acct-badge" id="acctSaved">세이브 0종</span>
           <span class="acct-go" aria-hidden="true"><svg class="ic"><use href="#i-chev"/></svg></span>
         </div>
@@ -4599,6 +4892,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
             <b id="pfPvNick">-</b>
             <span id="pfPvId">@-</span>
             <span class="dev-badge" id="pfPvDevBadge" hidden>👑 DEV</span>
+            <span class="pf-chip pf-pv-chip" id="pfPvChip" hidden></span>
             <div class="pf-pv-badges" id="pfPvBadges" hidden></div>
             <p id="pfPvStatus"></p>
           </div>
@@ -4622,6 +4916,36 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
       <div class="pf-sec"><h3>상태 메시지</h3><span id="pfStatusCount">0/40</span></div>
       <input id="pfStatus" class="pf-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="예: 오늘 1등 노린다 🔥">
       <p class="pf-note"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>저장하면 헤더와 프로필 카드에 바로 반영되고, 새로고침·재로그인·다른 기기에서도 그대로 남아.</span></p>
+
+      <!-- 👑 관리자(Ctrl) 전용 초고퀄 코스메틱 -->
+      <div class="pf-admin locked" id="pfAdmin" data-locked="true">
+        <div class="pf-admin-head">
+          <div class="pf-admin-title">
+            <span class="pf-admin-crown" aria-hidden="true">👑</span>
+            <h3>관리자 전용</h3>
+            <span class="pf-admin-only">ADMIN ONLY</span>
+          </div>
+          <span class="pf-admin-lock" id="pfAdminLock">🔒 잠김 · Ctrl 관리자 전용</span>
+        </div>
+        <p class="pf-admin-desc" id="pfAdminDesc">Ctrl 관리자 계정에서만 잠금이 해제돼. 지금 계정에서는 선택·저장할 수 없어.</p>
+        <div class="pf-admin-body" id="pfAdminBody">
+          <div class="pf-sec"><h3>👑 전용 아바타 프레임</h3><span id="pfAdmFrameName"></span></div>
+          <div class="pf-frames pf-adm-frames" id="pfAdmFrames"></div>
+          <div class="pf-sec"><h3>✨ 전용 닉네임 이펙트</h3><span id="pfAdmNfixName"></span></div>
+          <div class="pf-chips" id="pfAdmNfix"></div>
+          <div class="pf-sec"><h3>🌌 전용 프로필 배너</h3><span id="pfAdmBannerName"></span></div>
+          <div class="pf-adm-banners" id="pfAdmBanners"></div>
+          <div class="pf-sec"><h3>🏅 전용 배지·타이틀 칩</h3><span id="pfAdmChipName"></span></div>
+          <div class="pf-chips pf-adm-chipset" id="pfAdmChips"></div>
+          <div class="pf-sec"><h3>💫 전용 아바타 오라</h3><span id="pfAdmAuraName"></span></div>
+          <div class="pf-frames pf-adm-frames" id="pfAdmAuras"></div>
+        </div>
+        <div class="pf-admin-veil" id="pfAdminVeil">
+          <span aria-hidden="true">🔒</span>
+          <b>Ctrl 관리자 전용</b>
+          <small>관리자 계정으로 로그인하면 잠금이 풀려</small>
+        </div>
+      </div>
     </div>
     <div class="sheet-foot">
       <button class="btn btn-ghost" id="pfReset" type="button">기본값</button>
@@ -7415,6 +7739,48 @@ window.__GAMES__ = [
   ];
   var STATUS_MAX = 40;
 
+  /* 👑 관리자(Ctrl) 전용 초고퀄 코스메틱 — id 는 모두 'adm-' 접두사.
+     일반 계정에서는 normProfile(p, ownerId) 이 전부 안전하게 무시한다. */
+  var ADMIN_FRAMES = [
+    { id: 'adm-crown', name: '👑 황금 제왕 크라운', icon: '👑' },
+    { id: 'adm-prism', name: '🌈 프리즘 레인보우 링', icon: '🌈' },
+    { id: 'adm-cyber', name: '⚡ 사이버 네온 홀로', icon: '⚡' },
+    { id: 'adm-dragon', name: '🔥 드래곤 플레임', icon: '🔥' },
+    { id: 'adm-aurora', name: '🌌 은하수 오로라', icon: '🌌' }
+  ];
+  var ADMIN_NFIX = [
+    { id: 'adm-gold', name: '골드 쉬머', sub: '흐르는 금빛' },
+    { id: 'adm-prism', name: '프리즘 그라데이션' },
+    { id: 'adm-cyan', name: '네온 시안 글로우' },
+    { id: 'adm-crimson', name: '크림슨 펄스' }
+  ];
+  var ADMIN_BANNERS = [
+    { id: 'adm-royal', name: '로열 골드 파티클', c1: '#2E1D05', c2: '#FFD76A' },
+    { id: 'adm-grid', name: '사이버 그리드', c1: '#041826', c2: '#2CF2FF' },
+    { id: 'adm-nebula', name: '갤럭시 성운', c1: '#230B4D', c2: '#9D7BFF' },
+    { id: 'adm-vip', name: '레드 VIP', c1: '#4A0812', c2: '#FF4054' }
+  ];
+  var ADMIN_CHIPS = [
+    { id: 'adm-owner', label: '👑 OWNER' },
+    { id: 'adm-creator', label: '🛠️ CREATOR' },
+    { id: 'adm-god', label: '⚡ GOD MODE' },
+    { id: 'adm-founder', label: '💎 FOUNDER' },
+    { id: 'adm-dev', label: '🚀 v9.0 DEV' }
+  ];
+  var ADMIN_AURAS = [
+    { id: 'adm-rays', name: '회전 황금 광선', icon: '☀️' },
+    { id: 'adm-stars', name: '떠다니는 별빛', icon: '✨' },
+    { id: 'adm-pulse', name: '네온 펄스 링', icon: '💫' }
+  ];
+  var ADMIN_PROFILE_ID = 'ctrl';
+  var NICKFX_CLASS = {
+    'adm-gold': 'pf-nfx-adm-gold', 'adm-prism': 'pf-nfx-adm-prism',
+    'adm-cyan': 'pf-nfx-adm-cyan', 'adm-crimson': 'pf-nfx-adm-crimson'
+  };
+  function profileOwnerIsAdmin(ownerId) {
+    return String(ownerId == null ? '' : ownerId).trim().toLowerCase() === ADMIN_PROFILE_ID;
+  }
+  function admHas(list, id) { return pfIndex(list, id) >= 0; }
   function pfIndex(list, id) {
     for (var i = 0; i < list.length; i++) {
       var v = (typeof list[i] === 'string') ? list[i] : list[i].id;
@@ -7422,24 +7788,46 @@ window.__GAMES__ = [
     }
     return -1;
   }
-  function normProfile(p) {
+  function normProfile(p, ownerId) {
     p = (p && typeof p === 'object') ? p : {};
     var photo = (typeof p.photo === 'string' && /^data:image\/(png|jpe?g|webp);base64,/.test(p.photo)
       && p.photo.length < 420000) ? p.photo : '';
     var av = String(p.av || '');
     if (av === 'photo' && !photo) av = '';
     if (av !== 'photo' && pfIndex(AVATARS, av) < 0) av = 'initial';
+    /* ownerId 를 넘기면 그 계정 기준으로 관리자 전용 코스메틱을 검사한다.
+       (생략하면 이미 내부에서 검증된 값으로 보고 형식만 확인 — 저장 경로는 항상 ownerId 를 넘긴다) */
+    var adm = (ownerId === undefined) ? true : profileOwnerIsAdmin(ownerId);
     var frame = String(p.frame || 'none');
-    if (pfIndex(FRAMES, frame) < 0) frame = 'none';
+    if (pfIndex(FRAMES, frame) < 0 && !(adm && pfIndex(ADMIN_FRAMES, frame) >= 0)) frame = 'none';
     var banner = String(p.banner || 'violet');
-    if (pfIndex(BANNERS, banner) < 0) banner = 'violet';
+    if (pfIndex(BANNERS, banner) < 0 && !(adm && pfIndex(ADMIN_BANNERS, banner) >= 0)) banner = 'violet';
+    var nfix = (adm && admHas(ADMIN_NFIX, String(p.nfix || ''))) ? String(p.nfix) : '';
+    var chip = (adm && admHas(ADMIN_CHIPS, String(p.chip || ''))) ? String(p.chip) : '';
+    var aura = (adm && admHas(ADMIN_AURAS, String(p.aura || ''))) ? String(p.aura) : '';
     var status = String(p.status == null ? '' : p.status).replace(/\s+/g, ' ').trim().slice(0, STATUS_MAX);
-    return { av: av, photo: photo, frame: frame, banner: banner, status: status };
+    return { av: av, photo: photo, frame: frame, banner: banner, status: status, nfix: nfix, chip: chip, aura: aura };
   }
-  function profOf(u) { return normProfile(u && u.profile); }
+  function profOf(u) { return normProfile(u && u.profile, u && u.id); }
   function bannerOf(id) {
-    var i = pfIndex(BANNERS, String(id || ''));
-    return BANNERS[i < 0 ? 0 : i];
+    var all = BANNERS.concat(ADMIN_BANNERS);
+    var i = pfIndex(all, String(id || ''));
+    return all[i < 0 ? 0 : i];
+  }
+  function chipLabel(id) {
+    var i = pfIndex(ADMIN_CHIPS, String(id || ''));
+    return i < 0 ? '' : ADMIN_CHIPS[i].label;
+  }
+  function pfApplyNickFx(node, nfix) {
+    if (!node) return;
+    Object.keys(NICKFX_CLASS).forEach(function (k) { node.classList.remove(NICKFX_CLASS[k]); });
+    var c = NICKFX_CLASS[nfix];
+    if (c) node.classList.add(c);
+    if (nfix) node.setAttribute('data-nfix', nfix); else node.removeAttribute('data-nfix');
+  }
+  function pfChipHTML(chip, extraCls) {
+    var t = chipLabel(chip);
+    return t ? '<span class="pf-chip ' + (extraCls || '') + '" data-chip="' + chip + '">' + frEsc(t) + '</span>' : '';
   }
   function pfArtHTML(p, nick) {
     p = normProfile(p);
@@ -7452,8 +7840,15 @@ window.__GAMES__ = [
   }
   function pfAvHTML(p, size, nick, extra) {
     p = normProfile(p);
-    return '<span class="pf-av pf-fr-' + p.frame + (size ? ' ' + size : '') + (extra ? ' ' + extra : '') + '"' +
-      ' data-frame="' + p.frame + '">' + pfArtHTML(p, nick) + '</span>';
+    var admFrame = pfIndex(ADMIN_FRAMES, p.frame) >= 0;
+    var admAura = pfIndex(ADMIN_AURAS, p.aura) >= 0;
+    var cls = 'pf-av pf-fr-' + p.frame + (admAura ? ' pf-has-aura pf-au-' + p.aura : '') + (size ? ' ' + size : '') + (extra ? ' ' + extra : '');
+    var fx = '';
+    if (admAura) fx += '<i class="pf-aura" aria-hidden="true"></i>';
+    if (admFrame) fx += '<i class="pf-shine" aria-hidden="true"></i>';
+    if (p.frame === 'adm-crown') fx += '<i class="pf-fr-gem" aria-hidden="true">👑</i>';
+    return '<span class="' + cls + '" data-frame="' + p.frame + '"' + (p.aura ? ' data-aura="' + p.aura + '"' : '') + '>' +
+      fx + pfArtHTML(p, nick) + '</span>';
   }
   function pfSet(node, p, size, nick) {
     if (!node) return;
@@ -7473,7 +7868,7 @@ window.__GAMES__ = [
   function applyMeFromSnap(u, snap) {
     if (!u || !snap || !snap.me) return false;
     var m = snap.me;
-    if (m.profile) u.profile = normProfile(m.profile);
+    if (m.profile) u.profile = normProfile(m.profile, u.id);
     if (m.aliases && typeof m.aliases === 'object' && !(m.aliases instanceof Array)) u.aliases = cloneObj(m.aliases);
     return true;
   }
@@ -7494,7 +7889,7 @@ window.__GAMES__ = [
   }
   function saveProfile(p) {
     if (!account) return false;
-    account.profile = normProfile(p);
+    account.profile = normProfile(p, account.id);
     if (!saveAccounts()) { toast('저장 공간이 부족해 프로필을 저장하지 못했어', 'warn'); return false; }
     pushProfile();
     renderAccountUI();
@@ -7546,22 +7941,104 @@ window.__GAMES__ = [
           ' style="--bc1:' + b.c1 + ';--bc2:' + b.c2 + '"></button>';
       }).join('');
     }
+    /* 👑 관리자 전용 코스메틱 옵션 (잠겨 있어도 모습은 보여 준다 — 버튼은 pfAdminSync 가 disabled 처리) */
+    var af = $('#pfAdmFrames');
+    if (af) {
+      af.innerHTML = '<button class="pf-fopt pf-adm-none" type="button" data-adm-frame="none" aria-pressed="false">' +
+        '<span class="pf-av pf-fr-none"><span class="pf-initial" style="background:rgba(255,255,255,.08)">○</span></span>' +
+        '<span>사용 안 함</span></button>' +
+        ADMIN_FRAMES.map(function (f) {
+          return '<button class="pf-fopt" type="button" data-adm-frame="' + f.id + '" aria-pressed="false" title="' + frEsc(f.name) + '">' +
+            '<span class="pf-av pf-fr-' + f.id + '"><i class="pf-shine" aria-hidden="true"></i>' +
+            (f.id === 'adm-crown' ? '<i class="pf-fr-gem" aria-hidden="true">👑</i>' : '') +
+            '<span class="pf-initial" style="background:rgba(255,255,255,.08)">' + (f.icon || '') + '</span></span>' +
+            '<span>' + frEsc(f.name) + '</span></button>';
+        }).join('');
+    }
+    var anf = $('#pfAdmNfix');
+    if (anf) {
+      anf.innerHTML = '<button class="pf-chx pf-adm-none" type="button" data-adm-nfix="" aria-pressed="false">없음</button>' +
+        ADMIN_NFIX.map(function (x) {
+          return '<button class="pf-chx" type="button" data-adm-nfix="' + x.id + '" aria-pressed="false" title="' + frEsc(x.name) + '">' +
+            '<span class="' + (NICKFX_CLASS[x.id] || '') + '">' + frEsc(x.name) + '</span></button>';
+        }).join('');
+    }
+    var ab = $('#pfAdmBanners');
+    if (ab) {
+      ab.innerHTML = '<button class="pf-bopt pf-bopt-adm" type="button" data-adm-banner="violet" aria-pressed="false" title="기본 바이올렛" style="--bc1:#7A5CFF;--bc2:#3FD8FF"><span>기본 바이올렛</span></button>' +
+        ADMIN_BANNERS.map(function (b) {
+          return '<button class="pf-bopt pf-bopt-adm" type="button" data-adm-banner="' + b.id + '" data-adm-kind="' + b.id + '" aria-pressed="false" title="' + frEsc(b.name) + '" style="--bc1:' + b.c1 + ';--bc2:' + b.c2 + '"><span>' + frEsc(b.name) + '</span></button>';
+        }).join('');
+    }
+    var ac = $('#pfAdmChips');
+    if (ac) {
+      ac.innerHTML = '<button class="pf-chx pf-adm-none" type="button" data-adm-chip="" aria-pressed="false">없음</button>' +
+        ADMIN_CHIPS.map(function (c) {
+          return '<button class="pf-chx pf-chip-opt" type="button" data-adm-chip="' + c.id + '" data-chip="' + c.id + '" aria-pressed="false">' + frEsc(c.label) + '</button>';
+        }).join('');
+    }
+    var aa = $('#pfAdmAuras');
+    if (aa) {
+      aa.innerHTML = '<button class="pf-fopt pf-adm-none" type="button" data-adm-aura="" aria-pressed="false">' +
+        '<span class="pf-av pf-fr-none"><span class="pf-initial" style="background:rgba(255,255,255,.08)">○</span></span>' +
+        '<span>사용 안 함</span></button>' +
+        ADMIN_AURAS.map(function (au) {
+          return '<button class="pf-fopt" type="button" data-adm-aura="' + au.id + '" aria-pressed="false" title="' + frEsc(au.name) + '">' +
+            '<span class="pf-av pf-fr-none pf-has-aura pf-au-' + au.id + '" data-aura="' + au.id + '"><i class="pf-aura" aria-hidden="true"></i>' +
+            '<span class="pf-initial" style="background:rgba(255,255,255,.08)">' + (au.icon || '') + '</span></span>' +
+            '<span>' + frEsc(au.name) + '</span></button>';
+        }).join('');
+    }
     PF.built = true;
   }
 
+  /* ---- 👑 관리자 전용 잠금 상태 ---- */
+  function pfAdminUnlocked() { return !!(account && profileOwnerIsAdmin(account.id)); }
+  function pfAdminSync() {
+    var box = $('#pfAdmin'); if (!box) return false;
+    var ok = pfAdminUnlocked();
+    box.setAttribute('data-locked', ok ? 'false' : 'true');
+    box.classList.toggle('locked', !ok);
+    var lock = $('#pfAdminLock'), desc = $('#pfAdminDesc'), veil = $('#pfAdminVeil');
+    if (lock) lock.textContent = ok ? '🔓 잠금 해제 · Ctrl 관리자' : '🔒 잠김 · Ctrl 관리자 전용';
+    if (desc) desc.textContent = ok
+      ? 'Ctrl 관리자 전용 초고퀄 코스메틱이 잠금 해제됐어. 프레임·닉네임 효과·배너·칩·오라를 자유롭게 조합해 봐.'
+      : 'Ctrl 관리자 계정에서만 잠금이 해제돼. 지금 계정에서는 선택·저장할 수 없어.';
+    if (veil) veil.hidden = ok;
+    $$('#pfAdminBody button').forEach(function (b) {
+      b.disabled = !ok;
+      b.setAttribute('aria-disabled', ok ? 'false' : 'true');
+      if (!ok) b.blur && b.blur();
+    });
+    return ok;
+  }
+
   function pfPaint() {
-    var p = normProfile(PF.draft);
+    var p = normProfile(PF.draft, account ? account.id : '');
     PF.draft = p;
     var nick = account ? nickOf(account) : '게스트';
     pfSet($('#pfPvAv'), p, 'xl', nick);
     var b = bannerOf(p.banner), pre = $('#pfPreview');
-    if (pre) { pre.setAttribute('data-banner', b.id); pre.style.setProperty('--bc1', b.c1); pre.style.setProperty('--bc2', b.c2); }
-    var pvNick = $('#pfPvNick'); if (pvNick) pvNick.textContent = nick;
+    if (pre) {
+      pre.setAttribute('data-banner', b.id); pre.style.setProperty('--bc1', b.c1); pre.style.setProperty('--bc2', b.c2);
+      pre.classList.toggle('is-adm', b.id.indexOf('adm-') === 0);
+    }
+    var pvNick = $('#pfPvNick'); if (pvNick) { pvNick.textContent = nick; pfApplyNickFx(pvNick, p.nfix); }
     var pvId = $('#pfPvId'); if (pvId) pvId.textContent = account ? '@' + account.id : '';
+    var pvChip = $('#pfPvChip');
+    if (pvChip) {
+      var pcl = chipLabel(p.chip);
+      if (pcl) { pvChip.textContent = pcl; pvChip.setAttribute('data-chip', p.chip); pvChip.hidden = false; }
+      else { pvChip.textContent = ''; pvChip.removeAttribute('data-chip'); pvChip.hidden = true; }
+    }
     var st = $('#pfPvStatus');
     if (st) { st.textContent = p.status || '상태 메시지를 적어 봐'; st.classList.toggle('empty', !p.status); }
     var cnt = $('#pfAvCount'); if (cnt) cnt.textContent = (AVATARS.length - 1) + '종 + 내 사진';
-    var fn = $('#pfFrameName'); if (fn) { var fi = pfIndex(FRAMES, p.frame); fn.textContent = fi < 0 ? '' : FRAMES[fi].name; }
+    var fn = $('#pfFrameName');
+    if (fn) {
+      var fi = pfIndex(FRAMES, p.frame), afi2 = pfIndex(ADMIN_FRAMES, p.frame);
+      fn.textContent = fi >= 0 ? FRAMES[fi].name : (afi2 >= 0 ? ADMIN_FRAMES[afi2].name : '');
+    }
     $$('#pfAvGrid [data-av]').forEach(function (b2) {
       var on = b2.getAttribute('data-av') === p.av;
       b2.classList.toggle('on', on); b2.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -7580,6 +8057,33 @@ window.__GAMES__ = [
       var on = b4.getAttribute('data-banner') === p.banner;
       b4.classList.toggle('on', on); b4.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    /* 관리자 전용 옵션 선택 상태·이름 */
+    $$('#pfAdmFrames [data-adm-frame]').forEach(function (b5) {
+      var on = b5.getAttribute('data-adm-frame') === p.frame;
+      b5.classList.toggle('on', on); b5.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#pfAdmNfix [data-adm-nfix]').forEach(function (b6) {
+      var on = b6.getAttribute('data-adm-nfix') === p.nfix;
+      b6.classList.toggle('on', on); b6.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#pfAdmBanners [data-adm-banner]').forEach(function (b7) {
+      var on = b7.getAttribute('data-adm-banner') === p.banner;
+      b7.classList.toggle('on', on); b7.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#pfAdmChips [data-adm-chip]').forEach(function (b8) {
+      var on = b8.getAttribute('data-adm-chip') === p.chip;
+      b8.classList.toggle('on', on); b8.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#pfAdmAuras [data-adm-aura]').forEach(function (b9) {
+      var on = b9.getAttribute('data-adm-aura') === p.aura;
+      b9.classList.toggle('on', on); b9.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var setAdmName = function (id, txt) { var n = $('#' + id); if (n) n.textContent = txt || ''; };
+    var afi = pfIndex(ADMIN_FRAMES, p.frame); setAdmName('pfAdmFrameName', afi >= 0 ? ADMIN_FRAMES[afi].name : '');
+    var ani = pfIndex(ADMIN_NFIX, p.nfix); setAdmName('pfAdmNfixName', ani >= 0 ? ADMIN_NFIX[ani].name : '');
+    var abi = pfIndex(ADMIN_BANNERS, p.banner); setAdmName('pfAdmBannerName', abi >= 0 ? ADMIN_BANNERS[abi].name : '');
+    setAdmName('pfAdmChipName', chipLabel(p.chip));
+    var aui = pfIndex(ADMIN_AURAS, p.aura); setAdmName('pfAdmAuraName', aui >= 0 ? ADMIN_AURAS[aui].name : '');
     var si = $('#pfStatus');
     if (si && si.value !== p.status) si.value = p.status;
     var sc = $('#pfStatusCount'); if (sc) sc.textContent = p.status.length + '/' + STATUS_MAX;
@@ -7591,6 +8095,7 @@ window.__GAMES__ = [
     pfBuild();
     PF.draft = profOf(account);
     PF.open = true;
+    pfAdminSync();
     pfPaint();
     var bd = $('#pfBd');
     if (!bd) return;
@@ -7626,13 +8131,27 @@ window.__GAMES__ = [
   }
   function pfSetFrame(id) {
     if (!PF.draft) PF.draft = profOf(account);
-    PF.draft.frame = pfIndex(FRAMES, id) < 0 ? 'none' : id;
+    if (pfIndex(ADMIN_FRAMES, id) >= 0 && !pfAdminUnlocked()) { toast('👑 Ctrl 관리자 계정에서만 사용할 수 있어', 'warn'); return; }
+    PF.draft.frame = (pfIndex(FRAMES, id) < 0 && pfIndex(ADMIN_FRAMES, id) < 0) ? 'none' : id;
     pfPaint();
   }
   function pfSetBanner(id) {
     if (!PF.draft) PF.draft = profOf(account);
-    PF.draft.banner = pfIndex(BANNERS, id) < 0 ? 'violet' : id;
+    if (pfIndex(ADMIN_BANNERS, id) >= 0 && !pfAdminUnlocked()) { toast('👑 Ctrl 관리자 계정에서만 사용할 수 있어', 'warn'); return; }
+    PF.draft.banner = (pfIndex(BANNERS, id) < 0 && pfIndex(ADMIN_BANNERS, id) < 0) ? 'violet' : id;
     pfPaint();
+  }
+  function pfSetAdm(kind, id) {
+    if (!pfAdminUnlocked()) { toast('🔒 Ctrl 관리자 계정에서만 잠금이 해제돼', 'warn'); return false; }
+    if (!PF.draft) PF.draft = profOf(account);
+    if (kind === 'frame') PF.draft.frame = pfIndex(ADMIN_FRAMES, id) >= 0 ? id : 'none';
+    else if (kind === 'banner') PF.draft.banner = pfIndex(ADMIN_BANNERS, id) >= 0 ? id : 'violet';
+    else if (kind === 'nfix') PF.draft.nfix = admHas(ADMIN_NFIX, id) ? id : '';
+    else if (kind === 'chip') PF.draft.chip = admHas(ADMIN_CHIPS, id) ? id : '';
+    else if (kind === 'aura') PF.draft.aura = admHas(ADMIN_AURAS, id) ? id : '';
+    else return false;
+    pfPaint();
+    return true;
   }
   function pfStatusInput() {
     var i = $('#pfStatus');
@@ -8518,10 +9037,22 @@ window.__GAMES__ = [
     return '<div class="fr-empty"><span class="fr-av" style="--avc:rgba(255,255,255,.2)">👥</span>' +
       '<div><b>아직 친구가 없어</b>＋ 친추로 닉네임을 검색해 함께 플레이해!</div></div>';
   }
+  /* 친구 패널 맨 위 "내 모습" 카드 — 프레임·오라·닉네임 이펙트·배지 칩 그대로 */
+  function frMeCardHTML() {
+    if (!account) return '';
+    var prof = profOf(account), nick = nickOf(account), b = bannerOf(prof.banner);
+    var admB = b.id.indexOf('adm-') === 0;
+    return '<div class="fr-me' + (admB ? ' is-adm' : '') + '" id="frMeCard" data-banner="' + b.id + '" style="--bc1:' + b.c1 + ';--bc2:' + b.c2 + '">' +
+      pfAvHTML(prof, 'md', nick) +
+      '<div class="fr-me-main"><b class="fr-me-nick">' + frEsc(nick) + '</b>' +
+      (prof.chip ? pfChipHTML(prof.chip, 'pf-chip-sm') : '') +
+      '<small>' + frEsc(prof.status || ('@' + account.id)) + '</small></div>' +
+      '<span class="fr-me-tag">내 프로필</span></div>';
+  }
   function frPanelHTML() {
     var reqs = FR.requests.length ? '<div class="fr-reqs">' + FR.requests.map(frReqHTML).join('') + '</div>' : '';
     var list = FR.friends.length ? '<ul class="fr-list">' + FR.friends.map(frRowHTML).join('') + '</ul>' : frEmptyHTML();
-    return fraAlertRowHTML() + reqs + list +
+    return frMeCardHTML() + fraAlertRowHTML() + reqs + list +
       '<div class="fr-foot"><span>친구 <b>' + FR.friends.length + '</b>명</span>' +
       '<button class="fr-refresh" type="button" data-fr="retry">새로고침</button></div>';
   }
@@ -8566,6 +9097,8 @@ window.__GAMES__ = [
     if (FR.err === 'offline' && !FR.friends.length) { body.innerHTML = frOfflineHTML(); return; }
     if (FR.err === 'load' && !FR.friends.length) { body.innerHTML = frErrorHTML(); return; }
     body.innerHTML = FR.search.open ? frSearchHTML() : frPanelHTML();
+    var frMeNickEl = $('#frMeCard .fr-me-nick');
+    if (frMeNickEl && account) pfApplyNickFx(frMeNickEl, profOf(account).nfix);
     var si = $('#frSearchInput');
     if (si) {
       si.value = FR.search.q || '';
@@ -8987,6 +9520,25 @@ window.__GAMES__ = [
     });
   }
 
+  /* ---- 홈 상단 로비 HUD 에 내 프로필 반영 (아바타·프레임·오라·관리자 배너·칩) ---- */
+  function renderLobbyProfile(prof, nick) {
+    var av = $('#lhAvatar'), pa = $('#lhProfAv'), chip = $('#lhChip'), hud = $('#lobbyHud');
+    if (av) av.classList.toggle('has-prof', !!prof);
+    if (pa) { if (prof) pa.innerHTML = pfAvHTML(prof, 'lg', nick || ''); else pa.innerHTML = ''; }
+    if (hud) {
+      var b = prof ? bannerOf(prof.banner) : null;
+      if (prof && b && b.id.indexOf('adm-') === 0) {
+        hud.setAttribute('data-banner', b.id);
+        hud.style.setProperty('--bc1', b.c1); hud.style.setProperty('--bc2', b.c2);
+      } else { hud.removeAttribute('data-banner'); hud.style.removeProperty('--bc1'); hud.style.removeProperty('--bc2'); }
+    }
+    if (chip) {
+      var cl = prof ? chipLabel(prof.chip) : '';
+      if (cl) { chip.textContent = cl; chip.setAttribute('data-chip', prof.chip); chip.hidden = false; }
+      else { chip.textContent = ''; chip.removeAttribute('data-chip'); chip.hidden = true; }
+    }
+  }
+
   function renderAccountUI() {
     try { frSyncAccount(); } catch (e) { }
     try { syncCatalog(); } catch (e) { }   /* 계정이 바뀌면 목록·추천도 즉시 갱신 */
@@ -8997,6 +9549,8 @@ window.__GAMES__ = [
     label.textContent = on ? nickOf(account) : '로그인';
     btn.setAttribute('aria-label', on ? nickOf(account) + ' 계정 관리' : '로그인 또는 회원가입');
     var prof = on ? profOf(account) : normProfile(null);
+    pfApplyNickFx(label, on ? prof.nfix : '');
+    try { renderLobbyProfile(on ? prof : null, on ? nickOf(account) : ''); } catch (eLp) { }
     var mini = $('#acctAvMini');
     if (mini) {
       if (on) { mini.innerHTML = pfAvHTML(prof, 'sm', nickOf(account)); mini.hidden = false; }
@@ -9014,9 +9568,17 @@ window.__GAMES__ = [
       card.setAttribute('data-banner', b.id);
       card.style.setProperty('--bc1', b.c1);
       card.style.setProperty('--bc2', b.c2);
+      card.classList.toggle('is-adm', b.id.indexOf('adm-') === 0);
     }
     pfSet($('#acctAvatar'), prof, 'lg', nickOf(account));
-    $('#acctNick').textContent = nickOf(account);
+    var nickEl = $('#acctNick');
+    if (nickEl) { nickEl.textContent = nickOf(account); pfApplyNickFx(nickEl, prof.nfix); }
+    var acChip = $('#acctChip');
+    if (acChip) {
+      var acl = chipLabel(prof.chip);
+      if (acl) { acChip.textContent = acl; acChip.setAttribute('data-chip', prof.chip); acChip.hidden = false; }
+      else { acChip.textContent = ''; acChip.removeAttribute('data-chip'); acChip.hidden = true; }
+    }
     $('#acctId').textContent = '@' + account.id;
     var st = $('#acctStatus');
     if (st) { st.textContent = prof.status || ''; st.hidden = !prof.status; }
@@ -11993,7 +12555,7 @@ window.__GAMES__ = [
     });
     if ($('#pfReset')) $('#pfReset').addEventListener('click', function () {
       var keepPhoto = PF.draft ? PF.draft.photo : '';
-      PF.draft = normProfile({ photo: keepPhoto });
+      PF.draft = normProfile({ photo: keepPhoto }, account ? account.id : '');
       pfPaint();
     });
     if ($('#pfAvGrid')) $('#pfAvGrid').addEventListener('click', function (e) {
@@ -12007,6 +12569,17 @@ window.__GAMES__ = [
     if ($('#pfBanners')) $('#pfBanners').addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-banner]') : null;
       if (b) pfSetBanner(b.getAttribute('data-banner'));
+    });
+    /* 👑 관리자 전용 옵션 (잠겨 있으면 disabled 라 클릭이 오지 않는다) */
+    [['#pfAdmFrames', 'data-adm-frame', 'frame'], ['#pfAdmNfix', 'data-adm-nfix', 'nfix'],
+     ['#pfAdmBanners', 'data-adm-banner', 'banner'], ['#pfAdmChips', 'data-adm-chip', 'chip'],
+     ['#pfAdmAuras', 'data-adm-aura', 'aura']].forEach(function (spec) {
+      var host = $(spec[0]); if (!host) return;
+      host.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[' + spec[1] + ']') : null;
+        if (!b || b.disabled) return;
+        pfSetAdm(spec[2], b.getAttribute(spec[1]));
+      });
     });
     if ($('#pfStatus')) $('#pfStatus').addEventListener('input', pfStatusInput);
     if ($('#pfPhotoBtn')) $('#pfPhotoBtn').addEventListener('click', function () { var i = $('#pfPhotoInput'); if (i) i.click(); });
@@ -12283,13 +12856,26 @@ window.__GAMES__ = [
     /* 내 프로필·친구 별명 (테스트·디버그용) */
     profile: function () { return account ? profOf(account) : null; },
     setProfile: saveProfile,
-    profileDraft: function () { return PF.draft ? normProfile(PF.draft) : null; },
+    profileDraft: function () { return PF.draft ? normProfile(PF.draft, account ? account.id : '') : null; },
     profileOpen: pfOpen,
     profileClose: pfClose,
     profileSave: function () { var ok = saveProfile(PF.draft); pfClose(); return ok; },
     avatars: AVATARS.slice(),
     frames: FRAMES.map(function (f) { return { id: f.id, name: f.name }; }),
     banners: BANNERS.map(function (b) { return { id: b.id, name: b.name, c1: b.c1, c2: b.c2 }; }),
+    /* 👑 관리자(Ctrl) 전용 프로필 꾸미기 (테스트·디버그용) */
+    adminProfile: function () {
+      var p = account ? profOf(account) : normProfile(null, '');
+      return { admin: !!(account && profileOwnerIsAdmin(account.id)), unlocked: pfAdminUnlocked(), id: account ? account.id : null,
+        frame: p.frame, nfix: p.nfix, chip: p.chip, aura: p.aura, banner: p.banner };
+    },
+    adminCosmetics: function () {
+      var cp = function (x) { var o = {}; Object.keys(x).forEach(function (k) { o[k] = x[k]; }); return o; };
+      return { frames: ADMIN_FRAMES.map(cp), nickFx: ADMIN_NFIX.map(cp), banners: ADMIN_BANNERS.map(cp),
+        chips: ADMIN_CHIPS.map(cp), auras: ADMIN_AURAS.map(cp) };
+    },
+    adminProfileSet: pfSetAdm,
+    adminProfileUnlocked: pfAdminUnlocked,
     aliases: function () { return cloneObj(aliasesOf(account)); },
     aliasOf: aliasOf,
     setAlias: setAlias,
@@ -15089,7 +15675,13 @@ window.__GAMES__ = [
   }
   function admAccClose() { var b = $('#admAccBd'); if (b) b.hidden = true; ACCD.row = null; }
   function admAccPaint(a) {
-    var av = $('#admAccAv'); if (av) av.textContent = String(a.nick || a.id || '?').trim().charAt(0).toUpperCase() || '?';
+    var isCtrlRow = String(a.id || '').toLowerCase() === ADMIN_PROFILE_ID;
+    var ctrlProf = (isCtrlRow && account && profileOwnerIsAdmin(account.id)) ? profOf(account) : null;
+    var av = $('#admAccAv');
+    if (av) {
+      if (ctrlProf) { av.classList.add('has-pf'); av.innerHTML = pfAvHTML(ctrlProf, 'lg', nickOf(account)); }
+      else { av.classList.remove('has-pf'); av.textContent = String(a.nick || a.id || '?').trim().charAt(0).toUpperCase() || '?'; }
+    }
     var ti = $('#admAccTitle'); if (ti) ti.textContent = '@' + a.id + (a.nick && a.nick !== a.id ? ' · ' + a.nick : '');
     var ch = $('#admAccChips');
     if (ch) {
@@ -15099,9 +15691,26 @@ window.__GAMES__ = [
       if (a.banned) ch.appendChild(el('span', 'adm-acc-tag ban', '🚫 차단 닉'));
       ch.appendChild(el('span', 'adm-acc-tag ' + (a.has_pw ? 'link' : 'ban'), a.has_pw ? '🔑 비밀번호 설정됨' : '⚠️ 비밀번호 없음'));
       if (String(a.id).toLowerCase() === 'ctrl') ch.appendChild(el('span', 'adm-acc-tag admin', '🛡️ 본인 계정 · 초기화 불가'));
+      if (ctrlProf && ctrlProf.chip) {
+        var cp = el('span', 'pf-chip pf-chip-sm', chipLabel(ctrlProf.chip));
+        cp.setAttribute('data-chip', ctrlProf.chip); ch.appendChild(cp);
+      }
     }
     var body = $('#admAccBody'); if (!body) return;
     body.innerHTML = '';
+    if (ctrlProf) {
+      var pb = bannerOf(ctrlProf.banner);
+      var pc = el('div', 'adm-pf-card' + (pb.id.indexOf('adm-') === 0 ? ' is-adm' : ''));
+      pc.setAttribute('data-banner', pb.id);
+      pc.style.setProperty('--bc1', pb.c1); pc.style.setProperty('--bc2', pb.c2);
+      pc.innerHTML = '<div class="adm-pf-banner"></div><div class="adm-pf-main">' + pfAvHTML(ctrlProf, 'lg', nickOf(account)) +
+        '<div class="adm-pf-meta"><b class="adm-pf-nick"></b><div class="adm-pf-chips"></div><small></small></div></div>';
+      pc.querySelector('.adm-pf-nick').textContent = nickOf(account);
+      pfApplyNickFx(pc.querySelector('.adm-pf-nick'), ctrlProf.nfix);
+      if (ctrlProf.chip) pc.querySelector('.adm-pf-chips').innerHTML = pfChipHTML(ctrlProf.chip, 'pf-chip-sm');
+      pc.querySelector('small').textContent = '@' + account.id + (ctrlProf.status ? ' · ' + ctrlProf.status : ' · 관리자 프로필');
+      body.appendChild(pc);
+    }
     var lastAct = a.last_seen || a.updated_at || null;
     var rel = admAccRel(lastAct);
     function sec(t) { body.appendChild(el('div', 'adm-dt-sec', t)); }
