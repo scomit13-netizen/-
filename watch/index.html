@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<title>⌚ 포켓 게임랜드 워치</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23000' stroke='%233dffd7' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#000;--card:#070d10;--card2:#0b1a1e;--ink:#e9fffb;--sub:#7fa8a6;--neon:#3dffd7;--line:rgba(61,255,215,.24)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+body{overflow:hidden;overscroll-behavior:none}
+main{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;padding:15vmin 15vmin;scroll-snap-type:y mandatory;scroll-padding-top:15vmin;scroll-padding-bottom:15vmin;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+main::-webkit-scrollbar{display:none}
+main{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15vmin,#000 calc(100% - 15vmin),transparent calc(100% - 1vmin));mask-image:linear-gradient(to bottom,transparent 0,#000 15vmin,#000 calc(100% - 15vmin),transparent calc(100% - 1vmin))}
+.hero,.card,.foot{scroll-snap-align:start;scroll-snap-stop:always}
+.hero{min-height:calc(100vh - 30vmin);min-height:calc(100dvh - 30vmin);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.7vmin}
+.tag{margin:0;font-size:clamp(9px,2.9vmin,12px);letter-spacing:.26em;color:var(--neon);font-weight:800}
+h1{margin:0;font-size:clamp(23px,8.8vmin,34px);line-height:1.06;letter-spacing:-.02em;font-weight:900}
+h1 span{color:var(--neon)}
+.cnt{margin:0;font-size:clamp(11px,3.7vmin,14px);color:var(--sub)}
+.cnt b{color:var(--ink)}
+.hint{margin:1.6vmin 0 0;font-size:clamp(10px,3.2vmin,13px);color:var(--neon);border:1px solid var(--line);border-radius:99px;padding:.72em 1.15em;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+.card{display:flex;align-items:center;gap:2.4vmin;min-height:max(52px,14.5vmin);margin:0 0 2.2vmin;padding:1.5vmin 2.4vmin 1.5vmin 2.8vmin;border-radius:2.8vmin;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:16%;bottom:16%;width:3px;border-radius:0 3px 3px 0;background:var(--g,#3dffd7)}
+.card:active{transform:scale(.97);background:var(--card2)}
+.ic{flex:none;width:max(30px,8.6vmin);height:max(30px,8.6vmin);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(15px,5.5vmin,21px);background:#0c171b;border:1px solid var(--g,#3dffd7);position:relative}
+.card.on .ic::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#4dff8f;border:2px solid var(--card)}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tx b{font-size:clamp(13px,4.4vmin,17px);font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{font-size:clamp(9.5px,3.1vmin,12px);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go{flex:none;font-size:clamp(15px,5.2vmin,20px);color:var(--g,#3dffd7);font-weight:900;line-height:1}
+.foot{min-height:calc(100vh - 30vmin);min-height:calc(100dvh - 30vmin);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2.3vmin;text-align:center;color:var(--sub);font-size:clamp(10px,3.25vmin,13px)}
+.foot p{margin:0;line-height:1.55}
+.foot .ttl{font-size:clamp(13px,4.3vmin,16px);font-weight:800;color:var(--ink)}
+.foot b{color:var(--neon)}
+.up{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:0 1.5em;margin-top:1vmin;border-radius:999px;border:1px solid var(--neon);color:var(--neon);text-decoration:none;font-weight:800;font-size:clamp(12px,4vmin,15px);background:#051013}
+.up:active{background:#0c2a2e}
+</style>
+</head>
+<body>
+<main id="top">
+  <section class="hero" id="hero">
+    <p class="tag">⌚ WATCH LITE</p>
+    <h1>포켓<br><span>게임랜드</span></h1>
+    <p class="cnt">가벼운 게임 <b>12</b>종 · AMOLED 절전</p>
+    <p class="hint">↕ 위아래로 넘겨서 고르기</p>
+  </section>
+
+  <a class="card" href="games/donbeorak-clicker.html" data-k="donbeorak.save.v1" style="--g:#FFC83D">
+    <span class="ic" aria-hidden="true">💰</span>
+    <span class="tx"><b>돈벼락 제국</b><small>탭 연타 · 방치 · 270KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/trump-cards.html" data-k="trumpCards." style="--g:#4DB6FF">
+    <span class="ic" aria-hidden="true">🃏</span>
+    <span class="tx"><b>원카드</b><small>카드 대전 · 2~4인 · 496KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/brick-breaker.html" data-k="bb_" style="--g:#FF5F8F">
+    <span class="ic" aria-hidden="true">🧱</span>
+    <span class="tx"><b>벽돌 깨기</b><small>드래그 패들 · 280KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/watermelon-merge.html" data-k="wm_" style="--g:#FF7A59">
+    <span class="ic" aria-hidden="true">🍉</span>
+    <span class="tx"><b>수박 합치기</b><small>탭 과일 합체 · 296KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/rhythm-tap.html" data-k="rhythm-tap:v1" style="--g:#9C7BFF">
+    <span class="ic" aria-hidden="true">🎹</span>
+    <span class="tx"><b>피아노 타일</b><small>리듬 탭 · 312KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/geometry-dash.html" data-k="gd.save.v1" style="--g:#22E3FF">
+    <span class="ic" aria-hidden="true">⚡</span>
+    <span class="tx"><b>지오메트리 대시</b><small>점프 아케이드 · 393KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/fruit-slice.html" data-k="fruitSlice.save.v1" style="--g:#FFB347">
+    <span class="ic" aria-hidden="true">🍎</span>
+    <span class="tx"><b>과일 베기</b><small>스와이프 베기 · 280KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/neon-2048.html" data-k="n2048.save.v1" style="--g:#7DFF9B">
+    <span class="ic" aria-hidden="true">🔢</span>
+    <span class="tx"><b>2048 네온</b><small>스와이프 합치기 · 293KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/archery-master.html" data-k="archery.save.v1" style="--g:#FF9E3D">
+    <span class="ic" aria-hidden="true">🏹</span>
+    <span class="tx"><b>과녁 명사수</b><small>드래그 조준 · 250KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/jelly-stack.html" data-k="jelly_stack_" style="--g:#FF6AD5">
+    <span class="ic" aria-hidden="true">🍮</span>
+    <span class="tx"><b>젤리 쌓기</b><small>타이밍 탭 · 366KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/prism-logic.html" data-k="prismlogic." style="--g:#6FE3FF">
+    <span class="ic" aria-hidden="true">🔺</span>
+    <span class="tx"><b>프리즘 레이저</b><small>탭 퍼즐 · 251KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+  <a class="card" href="games/neon-tetris.html" data-k="ntetris.save.v1" style="--g:#59C8FF">
+    <span class="ic" aria-hidden="true">🟦</span>
+    <span class="tx"><b>네온 테트리스</b><small>스와이프 블록 · 247KB</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+
+  <footer class="foot">
+    <p class="ttl">⌚ 워치에서 게임하기</p>
+    <p>게임에서 나오기<br>왼쪽 가장자리에서 <b>밀기(뒤로가기)</b><br>또는 게임 위쪽 <b>⌚ 홈</b> 버튼</p>
+    <p>한 번에 게임 <b>1개씩만</b> 불러와요<br>폰 포털과 <b>세이브 공유</b> (초록 점 = 이어하기)</p>
+    <a class="up" href="#hero">↑ 맨 위로</a>
+  </footer>
+</main>
+<script>
+(function(){
+  try{
+    var ls=window.localStorage, ks=[], i, j, n;
+    for(i=0;i<ls.length;i++){ var k=ls.key(i); if(k) ks.push(k); }
+    var cards=document.querySelectorAll('.card');
+    for(j=0;j<cards.length;j++){
+      var c=cards[j], p=c.getAttribute('data-k')||'', hit=false;
+      if(p){
+        for(n=0;n<ks.length;n++){
+          if(ks[n].indexOf(p)===0){
+            var v=ls.getItem(ks[n]);
+            if(v && v!=='0' && v!=='{}' && v!=='[]'){ hit=true; break; }
+          }
+        }
+      }
+      if(hit) c.className+=' on';
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
