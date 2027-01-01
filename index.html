@@ -2514,13 +2514,11 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
 .sort-sel:focus{outline:none;border-color:rgba(123,107,255,.7);box-shadow:0 0 0 3px rgba(123,107,255,.16)}
 .sort-sel option{background:#12162a;color:#F3F5FF}
 
-/* ── ⭐ 즐겨찾기 · 인기 TOP 레일 (기존 recent-rail 재사용) ── */
-.fav-rail-sec .recent-rail,.top-rail-sec .recent-rail{grid-auto-columns:minmax(200px,248px)}
-.top-rail .card-art{aspect-ratio:16/9}
+/* ── ⭐ 즐겨찾기 레일 (기존 recent-rail 재사용) ── */
+.fav-rail-sec .recent-rail{grid-auto-columns:minmax(200px,248px)}
 .rail-rank{position:absolute;left:9px;top:9px;z-index:3;height:24px;min-width:24px;padding:0 7px;border-radius:9px;
   display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#1B1202;
   background:linear-gradient(180deg,#FFE08A,#FFA94D);box-shadow:0 8px 18px -8px rgba(255,170,70,.95),inset 0 1px 0 rgba(255,255,255,.55)}
-.top-rail .card .card-art .rail-rank{left:9px;top:9px}
 
 /* ── 🎲 랜덤 게임 룰렛 시트 ── */
 .rou-sheet{max-width:470px}
@@ -2770,7 +2768,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
   .vt-btn .vt-tx{display:none}
   .sort-sel{height:36px;font-size:11.5px;max-width:118px;padding:0 26px 0 25px}
   .order-btn{height:36px!important;padding:0 9px!important;font-size:11px!important}
-  .fav-rail-sec .recent-rail,.top-rail-sec .recent-rail{grid-auto-columns:minmax(180px,210px)}
+  .fav-rail-sec .recent-rail{grid-auto-columns:minmax(180px,210px)}
   .rou-stage{height:124px}
   .rou-res-art{flex-basis:92px;width:92px}
   .rou-res-copy h3{font-size:14.5px}
@@ -3068,7 +3066,7 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
   .daily-why{font-size:10px}
   .daily-genre{font-size:8.5px}
   .daily-go{width:44px;height:44px;margin-right:6px}
-  .recent-rail,.fav-rail-sec .recent-rail,.top-rail-sec .recent-rail{grid-auto-columns:minmax(150px,170px);gap:9px;padding:3px 10px 8px;margin:0 -10px}
+  .recent-rail,.fav-rail-sec .recent-rail{grid-auto-columns:minmax(150px,170px);gap:9px;padding:3px 10px 8px;margin:0 -10px}
   .chips{padding:3px 10px 8px;margin:0 -10px}
   .chip{height:44px;padding:0 12px;font-size:12px}
   .chip-pill{top:3px;height:44px}
@@ -3654,6 +3652,60 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
 }
 .pf-chx>span{display:inline-block}
 .pf-adm-frames .pf-fopt>span:last-child{white-space:normal;line-height:1.22;word-break:keep-all}
+
+/* ══════════════════════════════════════════════════════════════
+   💳🪙 크레딧 상점 (게임 상단바 크레딧 버튼 → 전 게임 공용 시트)
+   ══════════════════════════════════════════════════════════════ */
+.tb-credit-btn{border:1px solid rgba(255,208,110,.42);background:rgba(255,208,110,.14);cursor:pointer;
+  font-family:inherit;transition:transform .2s var(--spring),background .2s,box-shadow .2s}
+.tb-credit-btn:hover{background:rgba(255,208,110,.26);box-shadow:0 0 0 3px rgba(255,208,110,.14)}
+.tb-credit-btn:active{transform:scale(.94)}
+.tb-credit-btn .tb-cg{font-size:9px;font-weight:900;color:#FFD86B;letter-spacing:-.02em}
+@media (max-width:431px){.tb-credit .tb-cg{display:none}}
+.cshop-sheet{max-width:520px}
+.sheet-ico.cshop-ico{background:linear-gradient(150deg,rgba(255,196,90,.55),rgba(255,120,60,.32))!important;
+  border-color:rgba(255,200,120,.55)!important;font-size:20px}
+.cshop-sheet .sheet-head{align-items:center}
+.cshop-bal{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:999px;
+  background:rgba(255,208,110,.14);border:1px solid rgba(255,208,110,.45);color:#FFE8B0;font-size:12px;font-weight:900;
+  font-variant-numeric:tabular-nums}
+.cshop-bal b{color:#fff}
+.cshop-bal.bump{animation:credBump .5s var(--spring)}
+.cshop-body{padding-bottom:14px}
+.cshop-sec{margin-top:14px}
+.cshop-sec:first-child{margin-top:2px}
+.cshop-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.cshop-sec-h h3{margin:0;font-size:12.5px;font-weight:900;color:#fff;letter-spacing:-.03em}
+.cshop-sec-h span{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cshop-list{display:flex;flex-direction:column;gap:8px}
+.cshop-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:15px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.cshop-item .ci-ic{flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:19px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.cshop-item .ci-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cshop-item .ci-tx b{font-size:13px;font-weight:900;color:#F6F7FF;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cshop-item .ci-tx small{font-size:11px;font-weight:600;color:var(--sub);line-height:1.4;word-break:keep-all}
+.cshop-buy{flex:0 0 auto;min-width:78px;height:40px;padding:0 12px;border-radius:12px;
+  border:1px solid rgba(255,208,110,.5);background:linear-gradient(180deg,rgba(255,214,120,.26),rgba(255,150,60,.14));
+  color:#FFE9B5;font-size:12px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap;
+  transition:transform .18s var(--spring),background .2s,opacity .2s}
+.cshop-buy:hover{background:linear-gradient(180deg,rgba(255,214,120,.4),rgba(255,150,60,.2))}
+.cshop-buy:active{transform:scale(.94)}
+.cshop-buy b{color:#fff}
+.cshop-buy.short{opacity:.55}
+.cshop-buy.owned{border-color:rgba(120,230,180,.4);background:rgba(80,220,160,.12);color:#8FF0C8;cursor:default;opacity:1}
+.cshop-buy.busy{opacity:.7;pointer-events:none}
+.cshop-buy.shake{animation:cshopShake .38s ease}
+@keyframes cshopShake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.cshop-empty{padding:20px 14px;border-radius:15px;border:1px dashed rgba(255,255,255,.16);text-align:center;
+  color:var(--sub);font-size:12px;font-weight:600;line-height:1.6}
+.cshop-note{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:700;color:var(--sub);line-height:1.35}
+.cshop-foot{justify-content:space-between!important}
+.cshop-foot .btn{min-width:92px!important}
+.cshop-sheet .toast{position:absolute;bottom:78px;left:50%;max-width:calc(100% - 26px);z-index:6}
+.cshop-sheet .toast.show{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -4023,14 +4075,6 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
       <span class="count" id="favRailCount"></span>
     </div>
     <div class="recent-rail" id="favRail"></div>
-  </section>
-
-  <section class="sec top-rail-sec" id="topRailSec" hidden>
-    <div class="sec-head">
-      <h2>🔥 지금 인기 TOP</h2>
-      <span class="count" id="topRailMeta"></span>
-    </div>
-    <div class="recent-rail top-rail" id="topRail"></div>
   </section>
 
   <section class="sec daily" id="dailySec" aria-labelledby="dailyTitle">
@@ -4956,6 +5000,25 @@ body.dev-aura .lh-title{color:#FFE6A8;text-shadow:0 0 14px rgba(255,190,80,.65)}
 </div>
 
 <!-- ============================================ 친구 별명 -->
+<div class="sheet-bd cshop-bd" id="cshopBd">
+  <div class="sheet cshop-sheet" id="cshopSheet" role="dialog" aria-modal="true" aria-labelledby="cshopTitle">
+    <div class="sheet-head">
+      <div class="sheet-ico cshop-ico"><span aria-hidden="true">🪙</span></div>
+      <div class="t">
+        <h2 id="cshopTitle">크레딧 상점</h2>
+        <p id="cshopSub">포털 크레딧으로 이 게임의 아이템을 사요</p>
+      </div>
+      <div class="cshop-bal" title="내 크레딧"><span aria-hidden="true">💳</span><b id="cshopBal">0</b></div>
+      <button class="sheet-x" id="cshopClose" type="button" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-body cshop-body" id="cshopBody"></div>
+    <div class="sheet-foot cshop-foot">
+      <span class="cshop-note">💡 크레딧은 미션·업적·출석 보상으로 모아</span>
+      <button class="btn btn-primary" id="cshopDone" type="button">완료</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheet-bd" id="alBd">
   <div class="sheet al-sheet" id="alSheet" role="dialog" aria-modal="true" aria-labelledby="alTitle">
     <div class="sheet-head">
@@ -9860,13 +9923,16 @@ window.__GAMES__ = [
           try { window.parent.postMessage({ t: 'pg.credits', op: 'spend', n: +n || 0, reason: reason || 'game', req: ++_credReq }, '*'); } catch (e) { }
           return { ok: false, pending: true, balance: _credBal };
         },
-        onChange: function (cb) { if (typeof cb === 'function') _credCbs.push(cb); }
+        onChange: function (cb) { if (typeof cb === 'function') _credCbs.push(cb); },
+        subscribe: function (cb) { if (typeof cb === 'function') _credCbs.push(cb); }
       };
+      window.__PGCREDITS.earn = window.__PGCREDITS.add;
       window.addEventListener('message', function (ev) {
         var d = ev.data; if (!d || d.t !== 'pg.credits.balance') return;
         _credBal = Math.max(0, Math.round(+d.balance || 0));
         try { window.__PGCREDITS.balance = _credBal; } catch (e) { }
         for (var i = 0; i < _credCbs.length; i++) { try { _credCbs[i](_credBal, d); } catch (e) { } }
+        try { window.dispatchEvent(new CustomEvent('pgcredits:change', { detail: { balance: _credBal, reason: d.reason || '' } })); } catch (e2) { }
       });
       try { window.parent.postMessage({ t: 'pg.credits', op: 'get', req: 0 }, '*'); } catch (e) { }
     } catch (e) { }
@@ -10929,7 +10995,11 @@ window.__GAMES__ = [
     collect(id);
     viewTitle.textContent = g.name;
     viewGenre.innerHTML = '<span>' + g.genre + '</span><span class="tb-live" id="viewTime">00:00</span>' +
-      '<span class="tb-credit" id="viewCredit" title="공용 크레딧 · 모든 게임이 함께 써요"><span aria-hidden="true">💳</span><b id="viewCreditNum">' + fmtNum(meta.coins) + '</b></span>';
+      '<button type="button" class="tb-credit tb-credit-btn" id="viewCredit" title="크레딧 상점 열기 · 모든 게임이 함께 써요" aria-label="크레딧 상점 열기"><span aria-hidden="true">💳</span><b id="viewCreditNum">' + fmtNum(meta.coins) + '</b><span class="tb-cg">상점</span></button>';
+    try {
+      var vcBtn = $('#viewCredit');
+      if (vcBtn) vcBtn.addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { } openCreditShop(); });
+    } catch (eC1) { }
     stage.style.setProperty('--stage-glow', g.accent + '66');
     if (!homeFsWasOn && fsWide && fsWideOwner === 'game') setWide(false, true);
     view.classList.remove('closing');
@@ -11114,6 +11184,7 @@ window.__GAMES__ = [
   }
   function closeGame(opts) {
     opts = opts || {};
+    try { if (typeof cshopOpen === 'function' && cshopOpen()) closeCreditShop(); } catch (eCS) { }
     /* 멀티 HUD 정리 (방은 유지 — 로비로 돌아가 친구를 기다린다) */
     try { if (window.PocketMP && window.PocketMP.detach) window.PocketMP.detach(); } catch (e) { }
     /* 게임 화면 전체화면은 홈으로 나가기 전에 먼저 푼다 (숨긴 뒤에 풀면 멈춘 화면이 남는다) */
@@ -11869,7 +11940,7 @@ window.__GAMES__ = [
     });
   }
 
-  /* ---- ⭐ 즐겨찾기 레일 · 🔥 인기 TOP 레일 · 📊 대시보드 ---- */
+  /* ---- ⭐ 즐겨찾기 레일 · 📊 대시보드 ---- */
   function v9RailCard(g, badge) {
     var c = buildCard(g, true, false);
     c.classList.add('seen');
@@ -11885,23 +11956,6 @@ window.__GAMES__ = [
     rail.innerHTML = '';
     if (cnt) cnt.innerHTML = '<b>' + ids.length + '</b>개';
     ids.slice(0, 10).forEach(function (id) { rail.appendChild(v9RailCard(BY_ID[id], '⭐')); });
-  }
-  function renderTopRail() {
-    var sec = $('#topRailSec'), rail = $('#topRail'), m = $('#topRailMeta');
-    if (!sec || !rail) return;
-    var picks = v9PickIds();
-    var list = GAMES.filter(function (g) { return VISIBLE[g.id]; }).slice();
-    list.sort(function (a, b) {
-      var sa = (picks.indexOf(a.id) >= 0 ? 1e7 : 0) + (state.stats[a.id] || 0) * 10 + (isFav(a.id) ? 5000 : 0) + (a.isNew ? 200 : 0);
-      var sb = (picks.indexOf(b.id) >= 0 ? 1e7 : 0) + (state.stats[b.id] || 0) * 10 + (isFav(b.id) ? 5000 : 0) + (b.isNew ? 200 : 0);
-      return sb - sa;
-    });
-    list = list.slice(0, 8);
-    if (!list.length) { sec.hidden = true; return; }
-    sec.hidden = false;
-    rail.innerHTML = '';
-    if (m) m.textContent = '오늘의 픽 + 내 플레이 기준';
-    list.forEach(function (g, i) { rail.appendChild(v9RailCard(g, String(i + 1))); });
   }
   function renderDash() {
     var host = $('#dashGrid'); if (!host) return;
@@ -11936,7 +11990,6 @@ window.__GAMES__ = [
       v9Raf = 0;
       try { renderDash(); } catch (e) { }
       try { renderFavRail(); } catch (e2) { }
-      try { renderTopRail(); } catch (e3) { }
     });
   }
 
@@ -12242,7 +12295,7 @@ window.__GAMES__ = [
   function v9AnyModal() {
     try {
       return !!(sheetOpen() || patchOpen() || questOpen() || fbOpen() || admOpen() || codeOpen() || maintOpen() ||
-        authOpenState() || (PF && PF.open) || (AL && AL.open) || detailOpen() || statsOpen() || rouOpenState());
+        authOpenState() || (PF && PF.open) || (AL && AL.open) || detailOpen() || statsOpen() || rouOpenState() || cshopOpen());
     } catch (e) { return false; }
   }
 
@@ -12252,6 +12305,7 @@ window.__GAMES__ = [
     var n = $('#viewCreditNum'); if (n) n.textContent = fmtNum(creditBal());
     var w = $('#viewCredit');
     if (w && bump && !reduceMotion()) { w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); }
+    try { if (typeof cshopOpen === 'function' && cshopOpen()) cshopUpdateBal(bump); } catch (eC0) { }
   }
   function creditPersist() {
     try {
@@ -12295,6 +12349,8 @@ window.__GAMES__ = [
       return function () { try { window.removeEventListener('pgcredits:change', fn); } catch (e) { } };
     }
   };
+  CreditAPI.earn = function (n, reason) { return CreditAPI.add(n, reason); };
+  CreditAPI.subscribe = function (cb) { return CreditAPI.onChange(cb); };
   window.__PGCREDITS = CreditAPI;
   function creditHandleMessage(d, src) {
     var out = { t: 'pg.credits.balance', req: d.req };
@@ -12302,6 +12358,436 @@ window.__GAMES__ = [
     else if (d.op === 'spend') { var r2 = CreditAPI.spend(d.n, d.reason || 'game'); out.balance = r2.balance; out.ok = r2.ok; out.error = r2.error || ''; }
     else { out.balance = creditBal(); out.ok = true; }
     try { if (src && src.postMessage) src.postMessage(out, '*'); } catch (e) { }
+  }
+
+  /* ==========================================================================
+     🪙 크레딧 상점 — 포털 공용 크레딧으로 게임 아이템·재화·혜택을 산다
+     · 여는 곳: 게임 상단바의 💳 크레딧 버튼(#viewCredit) → openCreditShop()
+     · 구매 권한: CreditAPI.spend()가 잔액을 먼저 차감·검증하고, 적용이 실패하면
+       같은 금액을 자동으로 돌려준다(CreditAPI.add ... refund). 연타는 busy 락.
+     · 세이브 보존: 게임 코드를 고치지 않고, 게임이 저장한 JSON 안의 '재화 숫자'만
+       늘린 뒤 새 iframe에 그대로 밀어 넣어 연다(원본은 pg.cshop.bak.*에 백업).
+     · 직접 연동: 게임이 공개한 객체(window.SA / window.LE)로 아이템을 즉시 적용.
+     ========================================================================== */
+  var CSHOP = { gid: null, groups: [], items: [], busy: false, reloadTimer: 0, lockUntil: 0 };
+  var CSHOP_BAK_PRE = 'pg.cshop.bak.';
+  var CSHOP_CUR_NAME = { coins: '코인', coin: '코인', gold: '골드', gems: '보석', gem: '보석', money: '돈', cash: '자금', ore: '광석', scrap: '고철', pearls: '진주', credits: '크레딧', cores: '코어', tokens: '토큰' };
+  var CSHOP_CUR_ICON = { coins: '🪙', coin: '🪙', gold: '🥇', gems: '💎', gem: '💎', money: '💰', cash: '💰', ore: '⛏️', scrap: '⚙️', pearls: '🦪', credits: '🎫', cores: '🔮', tokens: '🎟️' };
+  var CSHOP_SKIP_SUB = { stats: 1, stat: 1, settings: 1, sets: 1, set: 1, ach: 1, achievements: 1, codex: 1, best: 1, bests: 1, records: 1, rlog: 1, graph: 1, history: 1, log: 1, flags: 1, missions: 1, tutorial: 1, tut: 1, seen: 1, cleared: 1, stars: 1, day: 1, daily: 1, owned: 1, ownedB: 1, ownedS: 1, own: 1, skins: 1, themes: 1, dex: 1, tank: 1, inv: 1, clues: 1, hints: 1, runs: 1 };
+  var CSHOP_SCALAR = {
+    'jelly-stack': [{ key: 'jelly_stack_coins', name: '코인', icon: '🪙', packs: [[100, 10], [500, 40], [2000, 120]] }]
+  };
+  /* 첫 부팅에는 세이브를 쓰지 않고 행동할 때만 저장하는 게임들 — 상점을 열 때 현재 상태를 한 번 저장시킨다 */
+  var CSHOP_KICK = {
+    'quake-escape': ['QE', 'save'], 'meteor-defense': ['MD', 'save'], 'tsunami-survival': ['TS', 'save'], 'volcano-escape': ['VE', 'save'],
+    'space-colony': ['SPC', 'save'], 'rail-tycoon': ['RT', 'save'], 'dino-park': ['DP', 'save'], 'snowboard-extreme': ['SB', 'save'],
+    'sniper-fps': ['SN', 'save'], 'boxing-champ': ['BX', 'save'], 'cipher-escape': ['CE', 'save'], 'ninja-parkour': ['NP', 'writeSave'],
+    'street-fighter': ['SF', 'persist'], 'stickman-arena': ['SA', 'save'], 'fc-soccer': ['SA', 'save'], 'trump-cards': ['TC', 'save'],
+    'catapult-crash': ['Game', 'persist'], 'lab-escape': ['LE', 'save']
+  };
+  function cshopKickSave(gid) {
+    var k = CSHOP_KICK[gid]; if (!k || !current || current.gid !== gid) return;
+    try {
+      var w = current.frame.contentWindow, ns = w && w[k[0]];
+      if (ns && typeof ns[k[1]] === 'function') ns[k[1]]();
+    } catch (e) { }
+  }
+  function cshopOpen() { var b = $('#cshopBd'); return !!(b && b.classList.contains('show')); }
+  function cshopItemById(id) {
+    for (var i = 0; i < CSHOP.items.length; i++) if (CSHOP.items[i].id === id) return CSHOP.items[i];
+    return null;
+  }
+  function cshopToast(msg, kind) {
+    var t = $('#toast'), sh = $('#cshopSheet');
+    if (!t || !sh) { toast(msg, kind); return; }
+    if (t.parentNode !== sh) sh.appendChild(t);
+    t.innerHTML = icon(kind === 'warn' ? 'alert' : 'check') + '<span></span>';
+    t.querySelector('span').textContent = msg;
+    t.dataset.kind = kind || 'ok';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function cshopNice(n) {
+    if (!(n > 0)) return 1;
+    var p = Math.pow(10, Math.floor(Math.log(n) / Math.LN10)), d = n / p;
+    return (d <= 1 ? 1 : d <= 2 ? 2 : d <= 5 ? 5 : 10) * p;
+  }
+  function cshopScanCur(o, path, out, depth) {
+    if (!o || typeof o !== 'object' || depth > 4) return;
+    if (Object.prototype.toString.call(o) === '[object Array]') return;
+    for (var k in o) {
+      if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
+      var v = o[k];
+      if (typeof v === 'number' && CSHOP_CUR_NAME[k] && isFinite(v) && v >= 0 && v < 1e15) {
+        out.push({ field: k, path: path.concat([k]), value: v });
+      } else if (v && typeof v === 'object' && !CSHOP_SKIP_SUB[k] && depth < 4) {
+        cshopScanCur(v, path.concat([k]), out, depth + 1);
+      }
+    }
+  }
+  /* 이 게임의 세이브에서 크레딧으로 충전할 수 있는 '재화 숫자'를 찾는다 */
+  function cshopCurrencies(gid) {
+    var g = BY_ID[gid]; if (!g) return [];
+    var seed = {}; try { seed = gsaveSeed(g) || {}; } catch (e) { seed = {}; }
+    var out = [], seen = {};
+    var sc = CSHOP_SCALAR[gid];
+    if (sc) sc.forEach(function (s) {
+      var raw = seed[s.key];
+      if (raw === undefined || raw === null || raw === '') { try { raw = localStorage.getItem(s.key); } catch (e2) { raw = null; } }
+      var n = (raw === undefined || raw === null || raw === '') ? 0 : parseInt(raw, 10);
+      if (!isFinite(n) || n < 0) n = 0;
+      out.push({ kind: 'scalar', key: s.key, field: 'coins', name: s.name, icon: s.icon, value: n, packs: s.packs });
+    });
+    var keys = Object.keys(seed).filter(function (k) {
+      return isOursKey(g, k) && String(seed[k]).charAt(0) === '{' && k.indexOf('.bak') < 0 && k.indexOf('resume') < 0;
+    });
+    keys.sort(function (a, b) { return String(seed[b]).length - String(seed[a]).length; });
+    for (var i = 0; i < keys.length && out.length < 3; i++) {
+      var pk = keys[i], o = null;
+      try { o = JSON.parse(seed[pk]); } catch (e3) { o = null; }
+      if (!o || typeof o !== 'object') continue;
+      var found = [];
+      cshopScanCur(o, [], found, 0);
+      /* 병원 타이쿤처럼 활성 지역이 따로 있으면 그 지역의 재화를 우선한다 */
+      if (o.runs && typeof o.region === 'string' && o.runs[o.region] && typeof o.runs[o.region] === 'object') {
+        cshopScanCur(o.runs[o.region], ['runs', o.region], found, 2);
+      }
+      for (var j = 0; j < found.length && out.length < 3; j++) {
+        var f = found[j];
+        if (seen[f.field]) continue;
+        seen[f.field] = 1;
+        out.push({ kind: 'json', pk: pk, field: f.field, path: f.path, name: CSHOP_CUR_NAME[f.field], icon: CSHOP_CUR_ICON[f.field] || '💰', value: f.value });
+      }
+    }
+    return out;
+  }
+  function cshopPacks(gid, cand) {
+    var f = cand.field, cur = cand.value || 0, packs = [];
+    if (cand.packs) packs = cand.packs;
+    else if (f === 'cash') {
+      if (gid === 'stock-market-pro') packs = [[1000000, 30], [5000000, 100], [20000000, 300]];
+      else { var st = Math.max(500, cshopNice(cur * 0.5 || 500)); packs = [[st, 10], [st * 5, 40], [st * 25, 120]]; }
+    } else if (f === 'credits') {
+      var st2 = Math.max(100, cshopNice(cur || 100)); packs = [[st2, 10], [st2 * 5, 40], [st2 * 25, 120]];
+    } else if (f === 'cores') packs = [[1, 20], [3, 55], [10, 160]];
+    else if (f === 'gems' || f === 'gem' || f === 'pearls') packs = [[1, 10], [5, 40], [20, 130]];
+    else if (f === 'tokens') packs = [[1, 15], [5, 60], [20, 190]];
+    else packs = [[100, 10], [500, 40], [2000, 120], [10000, 400]];
+    return packs.map(function (p) { return { amt: p[0], price: p[1] }; });
+  }
+  function cshopCreditOf(coins, div) { return Math.max(10, Math.round((+coins || 0) / (div || 5) / 5) * 5); }
+
+  /* ---- 직접 연동 ①: 스틱맨 클래식 (무기·망토·투구·강화) ---- */
+  function cshopDirectStickman(w) {
+    var SA = null; try { SA = w.SA; } catch (e) { SA = null; }
+    if (!SA || !SA.state || !SA.WEAPON) return null;
+    var items = [];
+    (SA.WEAPONS || []).forEach(function (wp) {
+      if ((SA.state.owned || []).indexOf(wp.id) >= 0) return;
+      items.push({ id: 'sk:w:' + wp.id, kind: 'direct', icon: '⚔️', price: cshopCreditOf(wp.price, 5),
+        name: wp.name + ' (' + (wp.tag || '무기') + ')', desc: (wp.desc || '') + ' · 게임 코인 ' + fmtNum(wp.price) + ' 상당',
+        apply: function () {
+          if (SA.state.owned.indexOf(wp.id) >= 0) return { ok: false, error: '이미 보유' };
+          SA.state.owned.push(wp.id); SA.state.weapon = wp.id; SA.save();
+          try { collect('stickman-classic'); } catch (e) { }
+          return { ok: true, msg: wp.name + ' 획득! 바로 장착됐어' };
+        } });
+    });
+    (SA.CLOAKS || []).forEach(function (c) {
+      if (!c || !c.price || (SA.state.ownedCloaks || []).indexOf(c.id) >= 0) return;
+      items.push({ id: 'sk:c:' + c.id, kind: 'direct', icon: '🧣', price: cshopCreditOf(c.price, 5), name: c.name,
+        desc: '망토 스킨 · 게임 코인 ' + fmtNum(c.price) + ' 상당',
+        apply: function () {
+          if (SA.state.ownedCloaks.indexOf(c.id) >= 0) return { ok: false, error: '이미 보유' };
+          SA.state.ownedCloaks.push(c.id); SA.state.cloak = c.id; SA.save();
+          try { collect('stickman-classic'); } catch (e) { }
+          return { ok: true, msg: c.name + ' 장착 완료!' };
+        } });
+    });
+    (SA.HELMETS || []).forEach(function (h) {
+      if (!h || !h.price || (SA.state.ownedHelmets || []).indexOf(h.id) >= 0) return;
+      items.push({ id: 'sk:h:' + h.id, kind: 'direct', icon: '⛑️', price: cshopCreditOf(h.price, 5), name: h.name,
+        desc: '투구 스킨 · 게임 코인 ' + fmtNum(h.price) + ' 상당',
+        apply: function () {
+          if (SA.state.ownedHelmets.indexOf(h.id) >= 0) return { ok: false, error: '이미 보유' };
+          SA.state.ownedHelmets.push(h.id); SA.state.helmet = h.id; SA.save();
+          try { collect('stickman-classic'); } catch (e) { }
+          return { ok: true, msg: h.name + ' 장착 완료!' };
+        } });
+    });
+    (SA.UPGRADES || []).forEach(function (u) {
+      var lv = (SA.state.up && SA.state.up[u.id]) | 0; if (lv >= u.max) return;
+      var price = SA.upPrice(u.id);
+      items.push({ id: 'sk:u:' + u.id, kind: 'direct', repeat: true, icon: '🔧', price: cshopCreditOf(price, 5),
+        name: u.name + ' 강화 Lv.' + (lv + 1), desc: (u.desc || '') + ' · 현재 Lv.' + lv + ' / ' + u.max + ' · 게임 코인 ' + fmtNum(price) + ' 상당',
+        apply: function () {
+          var cur = (SA.state.up[u.id] | 0); if (cur >= u.max) return { ok: false, error: '최대 레벨' };
+          SA.state.up[u.id] = cur + 1; SA.save();
+          try { collect('stickman-classic'); } catch (e) { }
+          return { ok: true, msg: u.name + ' 강화 Lv.' + (cur + 1) + ' 완료!' };
+        } });
+    });
+    return { title: '스틱맨 클래식 · 상점 아이템', sub: '무기·망토·투구·강화를 크레딧으로 바로!', items: items };
+  }
+
+  /* ---- 직접 연동 ②: 블랙랩 탈출 (장비 강화·테마) ---- */
+  function cshopDirectLab(w) {
+    var LE = null; try { LE = w.LE; } catch (e) { LE = null; }
+    if (!LE || !LE.state || !LE.UPGRADES) return null;
+    var items = [];
+    LE.UPGRADES.forEach(function (u) {
+      var lv = (LE.state.up && LE.state.up[u.id]) | 0; if (lv >= u.max) return;
+      var cost = (u.cost && u.cost[lv]) || 0;
+      items.push({ id: 'le:u:' + u.id, kind: 'direct', repeat: true, icon: u.icon || '🔧', price: Math.max(10, Math.round(cost / 3 / 5) * 5),
+        name: u.name + ' 강화 Lv.' + (lv + 1), desc: (u.desc || '') + ' · 현재 Lv.' + lv + ' / ' + u.max + ' · 게임 코인 ' + fmtNum(cost) + ' 상당',
+        apply: function () {
+          var cur = (LE.state.up[u.id] | 0); if (cur >= u.max) return { ok: false, error: '최대 레벨' };
+          LE.state.up[u.id] = cur + 1; LE.save();
+          try { if (LE.UI && LE.UI.refreshCoins) LE.UI.refreshCoins(); } catch (e) { }
+          try { collect('lab-escape'); } catch (e2) { }
+          return { ok: true, msg: u.name + ' 강화 Lv.' + (cur + 1) + ' 완료!' };
+        } });
+    });
+    var TH = LE.THEMES || {}, own = LE.state.owned || {};
+    Object.keys(TH).forEach(function (id) {
+      var t = TH[id]; if (!t || !t.cost || own[id]) return;
+      items.push({ id: 'le:t:' + id, kind: 'direct', icon: '🎨', price: Math.max(10, Math.round(t.cost / 3 / 5) * 5), name: '테마 · ' + (t.name || id),
+        desc: (t.sub || '') + ' · 게임 코인 ' + fmtNum(t.cost) + ' 상당',
+        apply: function () {
+          if (LE.state.owned[id]) return { ok: false, error: '이미 보유' };
+          LE.state.owned[id] = true; LE.state.theme = id; LE.save();
+          try { collect('lab-escape'); } catch (e) { }
+          return { ok: true, msg: (t.name || id) + ' 테마 획득!' };
+        } });
+    });
+    return { title: '블랙랩 탈출 · 장비 강화·테마', sub: '강화와 테마를 크레딧으로 바로!', items: items };
+  }
+  function cshopDirect(gid) {
+    var rec = current; if (!rec || rec.gid !== gid || !rec.frame) return null;
+    var w = null; try { w = rec.frame.contentWindow; } catch (e) { return null; }
+    if (!w) return null;
+    try {
+      if (gid === 'stickman-classic') return cshopDirectStickman(w);
+      if (gid === 'lab-escape') return cshopDirectLab(w);
+    } catch (e2) { return null; }
+    return null;
+  }
+  function cshopBuild(gid) {
+    var groups = [];
+    var direct = cshopDirect(gid);
+    if (direct && direct.items && direct.items.length) groups.push({ key: 'direct', title: direct.title, sub: direct.sub, items: direct.items });
+    var curs = cshopCurrencies(gid), pitems = [];
+    curs.forEach(function (c, ci) {
+      cshopPacks(gid, c).forEach(function (p, pi) {
+        pitems.push({ id: 'cur:' + ci + ':' + pi, kind: 'currency', cand: c, amt: p.amt, price: p.price, icon: c.icon,
+          name: c.name + ' +' + fmtNum(p.amt), desc: '현재 ' + c.name + ' ' + fmtNum(c.value) + ' · 세이브 유지', group: 'currency' });
+      });
+    });
+    if (pitems.length) groups.push({ key: 'currency', title: '게임 재화 충전', sub: '세이브는 그대로 · 게임에 바로 적용', items: pitems });
+    groups.push({ key: 'portal', title: '포털 혜택 · 모든 게임 공통', sub: '어느 게임에서든 쓸 수 있어', items: [
+      { id: 'portal:xp500', kind: 'xp', xp: 500, price: 100, icon: '⚡', name: '포털 XP +500', desc: '내 레벨·칭호를 올려 줘 · 모든 게임에서 사용 가능', group: 'portal' },
+      { id: 'portal:xp2000', kind: 'xp', xp: 2000, price: 360, icon: '⚡', name: '포털 XP +2,000', desc: '한 번에 레벨업하는 대용량 XP 팩', group: 'portal' }
+    ] });
+    return groups;
+  }
+  function cshopRender() {
+    var host = $('#cshopBody'); if (!host) return;
+    host.innerHTML = '';
+    var items = [];
+    CSHOP.groups.forEach(function (gr) {
+      gr.items.forEach(function (it) { it._i = items.length; items.push(it); });
+      var sec = el('div', 'cshop-sec');
+      var h = el('div', 'cshop-sec-h');
+      h.appendChild(el('h3', null, gr.title));
+      if (gr.sub) h.appendChild(el('span', null, gr.sub));
+      sec.appendChild(h);
+      var list = el('div', 'cshop-list');
+      gr.items.forEach(function (it) {
+        var row = el('div', 'cshop-item'); row.setAttribute('data-ci', String(it._i));
+        var ic = el('span', 'ci-ic'); ic.setAttribute('aria-hidden', 'true'); ic.textContent = it.icon || '🎁';
+        var tx = el('span', 'ci-tx');
+        tx.appendChild(el('b', null, it.name)); tx.appendChild(el('small', null, it.desc || ''));
+        var btn = el('button', 'cshop-buy' + (creditBal() < it.price ? ' short' : ''));
+        btn.type = 'button'; btn.setAttribute('data-buy', it.id);
+        btn.innerHTML = '💳 <b>' + fmtNum(it.price) + '</b>';
+        btn.setAttribute('aria-label', it.name + ' · 크레딧 ' + fmtNum(it.price) + '개로 구매');
+        row.appendChild(ic); row.appendChild(tx); row.appendChild(btn);
+        list.appendChild(row);
+      });
+      sec.appendChild(list); host.appendChild(sec);
+    });
+    CSHOP.items = items;
+    cshopUpdateBal(false);
+  }
+  function cshopUpdateBal(bump) {
+    var b = $('#cshopBal'); if (b) b.textContent = fmtNum(creditBal());
+    var w = document.querySelector('.cshop-bal');
+    if (w && bump && !reduceMotion()) { w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); }
+    var host = $('#cshopBody'); if (!host) return;
+    var bs = host.querySelectorAll('.cshop-buy[data-buy]');
+    for (var i = 0; i < bs.length; i++) {
+      var it = cshopItemById(bs[i].getAttribute('data-buy')); if (!it) continue;
+      bs[i].classList.toggle('short', creditBal() < it.price);
+    }
+  }
+  function cshopRebuild() {
+    if (!cshopOpen() || !CSHOP.gid || !BY_ID[CSHOP.gid]) return;
+    CSHOP.groups = cshopBuild(CSHOP.gid);
+    cshopRender();
+  }
+  /* 게임 세이브(JSON)에서 재화 숫자만 늘리고, 새 iframe으로 다시 연다 */
+  function cshopRemountAfterPatch(gid) {
+    if (!current || current.gid !== gid) return false;
+    var g = BY_ID[gid];
+    var secs = Math.max(0, (Date.now() - current.startedAt) / 1000);
+    if (secs > 2) { state.stats[gid] = (state.stats[gid] || 0) + secs; saveStats(); refreshTimes(); }
+    teardownFrame(current.frame);
+    current = null;
+    stopTicker();
+    applyRegistry(g);
+    mount(g);
+    return true;
+  }
+  /* 세이브 패치 직후 옛 iframe이 pagehide·주기 저장으로 옛 값을 덮어쓰지 못하게 막는다 */
+  function cshopLockFrame(rec) {
+    try {
+      var w = rec && rec.frame && rec.frame.contentWindow; if (!w) return;
+      try { w.__PGCSHOP_LOCK = 1; } catch (e0) { }
+      var P = w.Storage && w.Storage.prototype;
+      if (P) { P.setItem = function () { }; P.removeItem = function () { }; P.clear = function () { }; }
+      var ls = w.localStorage;
+      if (ls) { try { ls.setItem = function () { }; ls.removeItem = function () { }; } catch (e1) { } }
+    } catch (e) { }
+  }
+  function cshopApplyCurrency(cand, amt) {
+    var gid = CSHOP.gid, g = BY_ID[gid];
+    if (!g || !current || current.gid !== gid) return { ok: false, error: '게임이 열려 있지 않아' };
+    try { flushFrame(current); collect(gid); } catch (e) { }
+    var seed = {}; try { seed = gsaveSeed(g) || {}; } catch (e2) { seed = {}; }
+    var patch = {}, label = '', before = null;
+    if (cand.kind === 'scalar') {
+      var raw = seed[cand.key]; if (raw === undefined || raw === null || raw === '') { try { raw = localStorage.getItem(cand.key); } catch (e3) { raw = null; } }
+      var n = parseInt(raw, 10); if (!isFinite(n)) n = 0;
+      before = n; patch[cand.key] = String(n + amt); label = cand.name + ' ' + fmtNum(n) + ' → ' + fmtNum(n + amt);
+    } else {
+      var pk = cand.pk, raw2 = seed[pk];
+      if (raw2 === undefined || raw2 === null || raw2 === '') { try { raw2 = localStorage.getItem(pk); } catch (e4) { raw2 = null; } }
+      if (!raw2) return { ok: false, error: '세이브를 찾지 못했어' };
+      var o = null; try { o = JSON.parse(raw2); } catch (e5) { o = null; }
+      if (!o || typeof o !== 'object') return { ok: false, error: '세이브 형식이 달라' };
+      var path = cand.path.slice();
+      if (path[0] === 'runs' && typeof o.region === 'string' && o.runs && typeof o.runs[o.region] === 'object') path[1] = o.region;
+      var node = o, i;
+      for (i = 0; i < path.length - 1; i++) { if (!node || typeof node !== 'object') return { ok: false, error: '재화 위치를 찾지 못했어' }; node = node[path[i]]; }
+      var key = path[path.length - 1];
+      if (!node || typeof node[key] !== 'number' || !isFinite(node[key])) return { ok: false, error: '재화 값을 찾지 못했어' };
+      before = node[key]; node[key] = Math.round((before + amt) * 1000) / 1000;
+      var txt = JSON.stringify(o);
+      try { if (!JSON.parse(txt)) return { ok: false, error: '세이브 검증 실패' }; } catch (e6) { return { ok: false, error: '세이브 검증 실패' }; }
+      patch[pk] = txt; label = cand.name + ' ' + fmtNum(before) + ' → ' + fmtNum(node[key]);
+    }
+    /* 원본 백업 (되돌림·복구용) */
+    var bak = {}; var bakOK = false;
+    try {
+      Object.keys(patch).forEach(function (k) { var v = seed[k]; if (v === undefined || v === null) { try { v = localStorage.getItem(k); } catch (eB) { v = null; } } bak[k] = v; });
+      lsSet(CSHOP_BAK_PRE + gid, JSON.stringify({ at: Date.now(), keys: bak })); bakOK = true;
+    } catch (e7) { }
+    /* 패치한 값을 옛 iframe이 덮어쓰지 않도록 저장 잠금 → 패치 저장 → 새 iframe으로 교체 */
+    cshopLockFrame(current);
+    if (!gsaveWrite(gid, patch, Date.now())) return { ok: false, error: '세이브 저장 실패' };
+    try { if (!cshopRemountAfterPatch(gid)) { throw new Error('remount'); } } catch (e8) {
+      /* 재시작이 실패하면 패치를 원래 값으로 되돌리고 환불한다 */
+      try { if (bakOK) { var rb = {}; Object.keys(bak).forEach(function (k) { if (typeof bak[k] === 'string') rb[k] = bak[k]; }); if (Object.keys(rb).length) gsaveWrite(gid, rb, Date.now()); } } catch (e9) { }
+      return { ok: false, error: '게임 재시작 실패' };
+    }
+    return { ok: true, msg: label + ' 충전 완료! 게임이 새로 열렸어', remount: true };
+  }
+  function cshopApplyXp(it) {
+    var xp = Math.max(1, Math.round(+it.xp || 500));
+    try {
+      var r = grantReward(xp, 0, 0, true);
+      try { creditPersist(); } catch (e1) { }
+      var lv = levelFromXp(meta.xp).level;
+      return { ok: true, msg: '포털 XP +' + fmtNum(xp) + ' 지급! ' + (r && r.leveledUp ? ('Lv.' + lv + ' 레벨업!') : ('현재 Lv.' + lv)) };
+    } catch (e2) { return { ok: false, error: 'XP 지급 실패' }; }
+  }
+  function cshopBuy(it, btn) {
+    if (!it || CSHOP.busy || Date.now() < (CSHOP.lockUntil || 0)) return { ok: false, error: 'BUSY' };
+    if (btn && (btn.classList.contains('busy') || btn.classList.contains('owned'))) return { ok: false, error: 'BUSY' };
+    CSHOP.busy = true;
+    if (btn) btn.classList.add('busy');
+    var r = CreditAPI.spend(it.price, 'shop:' + it.id);
+    if (!r.ok) {
+      CSHOP.busy = false; if (btn) btn.classList.remove('busy');
+      var need = Math.max(0, it.price - creditBal());
+      cshopToast(r.error === 'INSUFFICIENT' ? ('크레딧이 부족해! ' + fmtNum(need) + '개 더 필요해요') : '구매할 수 없어요', 'warn');
+      if (btn && !reduceMotion()) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
+      try { Snd.play('error'); } catch (e1) { }
+      return { ok: false, error: r.error };
+    }
+    var res = null;
+    try {
+      if (it.kind === 'currency') res = cshopApplyCurrency(it.cand, it.amt);
+      else if (it.kind === 'xp') res = cshopApplyXp(it);
+      else res = it.apply ? it.apply() : { ok: false, error: '준비 안 됨' };
+    } catch (err) { res = { ok: false, error: String((err && err.message) || err) }; }
+    CSHOP.busy = false; if (btn) btn.classList.remove('busy');
+    if (!res || !res.ok) {
+      CreditAPI.add(it.price, 'shop-refund:' + it.id);   /* 실패하면 크레딧 자동 환불 */
+      cshopToast('구매 실패 — 크레딧 ' + fmtNum(it.price) + '개를 돌려줬어 (' + ((res && res.error) || '알 수 없음') + ')', 'warn');
+      return { ok: false, error: (res && res.error) || 'FAIL' };
+    }
+    cshopToast(res.msg || '구매 완료!', 'ok');
+    try { Snd.play('coin'); } catch (e2) { }
+    try { if (!reduceMotion()) burstStars(document.querySelector('.cshop-bal'), 8); } catch (e3) { }
+    if (res.remount) {
+      /* 게임이 새로 열리는 동안은 다른 구매를 잠근다(연타로 두 번 결제되는 것 방지) */
+      CSHOP.lockUntil = Date.now() + 1100;
+      try { var allB = document.querySelectorAll('#cshopBody .cshop-buy'); for (var bi = 0; bi < allB.length; bi++) allB[bi].classList.add('busy'); } catch (eB0) { }
+      clearTimeout(CSHOP.reloadTimer);
+      CSHOP.reloadTimer = setTimeout(function () { try { cshopRebuild(); } catch (e4) { } }, 900);
+    } else {
+      cshopRebuild();
+    }
+    return { ok: true, balance: creditBal(), msg: res.msg || '' };
+  }
+  function cshopOnBodyClick(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.cshop-buy[data-buy]') : null;
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    var it = cshopItemById(btn.getAttribute('data-buy')); if (!it) return;
+    cshopBuy(it, btn);
+  }
+  function openCreditShop() {
+    var bd = $('#cshopBd'); if (!bd) return false;
+    if (!current) { toast('게임에 들어간 뒤 상단의 💳 크레딧 버튼을 눌러 상점을 열어!', 'warn'); return false; }
+    var gid = current.gid, g = BY_ID[gid];
+    /* 첫 플레이 가이드 중에는 세이브가 임시라 구매가 되돌려질 수 있다 → 가이드를 마친 뒤에 연다 */
+    try { if (tutActive(gid)) { toast('첫 플레이 가이드를 마치면 💳 크레딧 상점을 열 수 있어!', 'warn'); return false; } } catch (eT) { }
+    CSHOP.gid = gid;
+    try { flushFrame(current); cshopKickSave(gid); collect(gid); } catch (e) { }
+    CSHOP.groups = cshopBuild(gid);
+    var sub = $('#cshopSub'); if (sub) sub.textContent = g ? g.name : '포털 크레딧으로 아이템을 사요';
+    cshopRender();
+    bd.classList.remove('closing'); bd.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    try { Snd.play('open'); } catch (e2) { }
+    setTimeout(function () { var x = $('#cshopClose'); if (x) try { x.focus({ preventScroll: true }); } catch (e3) { } }, 50);
+    return true;
+  }
+  function closeCreditShop() {
+    var b = $('#cshopBd'); if (!b || !b.classList.contains('show')) return;
+    b.classList.remove('show'); releaseOverflow();
+    try { Snd.play('close'); } catch (e) { }
+  }
+  function cshopItemsInfo() {
+    return CSHOP.items.map(function (it) { return { id: it.id, kind: it.kind, name: it.name, price: it.price, amt: it.amt || 0, field: it.cand ? it.cand.field : '', icon: it.icon || '' }; });
+  }
+  function cshopState() {
+    var b = $('#cshopBd');
+    return { open: cshopOpen(), gid: CSHOP.gid, busy: !!CSHOP.busy, balance: creditBal(), items: cshopItemsInfo(),
+      shown: b ? b.classList.contains('show') : false };
   }
 
   /* ---- 워치 · 초소형 화면 라이트 모드 (파티클 OFF · 3D 틸트 OFF) ---- */
@@ -12362,6 +12848,7 @@ window.__GAMES__ = [
       ds.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStats(); } });
     }
     var binds = [
+      ['cshopClose', closeCreditShop], ['cshopDone', closeCreditShop],
       ['rouClose', rouClose],
       ['rouSpin', function () { rouReset(); rouSpin(); }],
       ['rouPlay', function () { var g = ROU.pick; if (!g) return; var id = g.id; rouClose(); playGame(id); }],
@@ -12380,11 +12867,13 @@ window.__GAMES__ = [
       ['wnPatch', function () { wnClose(true); openPatch(); }]
     ];
     binds.forEach(function (p) { var b = $('#' + p[0]); if (b) b.addEventListener('click', p[1]); });
-    var bdClose = { rouletteBd: rouClose, statsBd: closeStats, detailBd: closeDetail, wnBd: function () { wnClose(true); } };
+    var bdClose = { cshopBd: closeCreditShop, rouletteBd: rouClose, statsBd: closeStats, detailBd: closeDetail, wnBd: function () { wnClose(true); } };
     Object.keys(bdClose).forEach(function (id) {
       var b = $('#' + id); if (!b) return;
       b.addEventListener('mousedown', function (e) { if (e.target === b) bdClose[id](); });
     });
+    var cshopBodyEl = $('#cshopBody');
+    if (cshopBodyEl) cshopBodyEl.addEventListener('click', cshopOnBodyClick);
     window.addEventListener('message', function (ev) {
       var d = ev.data; if (!d || typeof d !== 'object') return;
       if (d.t === 'pg.credits') creditHandleMessage(d, ev.source);
@@ -12494,8 +12983,8 @@ window.__GAMES__ = [
     fitPlaceholder();
     window.addEventListener('resize', fitPlaceholder, { passive: true });
     document.addEventListener('keydown', function (e) {
-      /* PC에서 게임 중 부모에 포커스가 남아 있으면 키를 게임 iframe 으로 전달 */
-      if (current && document.activeElement !== current.frame) {
+      /* PC에서 게임 중 부모에 포커스가 남아 있으면 키를 게임 iframe 으로 전달 (크레딧 상점이 열려 있으면 게임에 넘기지 않는다) */
+      if (current && document.activeElement !== current.frame && !(typeof cshopOpen === 'function' && cshopOpen())) {
         if (e.key === ' ' || e.key === 'Spacebar' || e.key.indexOf('Arrow') === 0) e.preventDefault();
         relayKeyToFrame(e);
       }
@@ -12503,6 +12992,7 @@ window.__GAMES__ = [
         e.preventDefault(); input.focus();
       }
       if (e.key === 'Escape') {
+        if (typeof cshopOpen === 'function' && cshopOpen()) { closeCreditShop(); return; }
         if (typeof wnIsOpen === 'function' && wnIsOpen()) { wnClose(true); return; }
         if (typeof detailOpen === 'function' && detailOpen()) { closeDetail(); return; }
         if (typeof statsOpen === 'function' && statsOpen()) { closeStats(); return; }
@@ -13006,6 +13496,12 @@ window.__GAMES__ = [
       credits: function () { return { balance: creditBal(), api: !!window.__PGCREDITS }; },
       creditAdd: function (n, r) { return CreditAPI.add(n, r); },
       creditSpend: function (n, r) { return CreditAPI.spend(n, r); },
+      cshopOpen: function () { try { return cshopOpen(); } catch (e) { return false; } },
+      openCreditShop: function () { try { return openCreditShop(); } catch (e) { return false; } },
+      closeCreditShop: function () { try { closeCreditShop(); } catch (e) { } },
+      cshopState: function () { try { return cshopState(); } catch (e) { return null; } },
+      cshopItems: function () { try { return cshopItemsInfo(); } catch (e) { return []; } },
+      cshopBuy: function (id) { try { var it = cshopItemById(id); if (!it) return { ok: false, error: 'NO_ITEM' }; var btn = document.querySelector('.cshop-buy[data-buy="' + id + '"]'); return cshopBuy(it, btn); } catch (e) { return { ok: false, error: 'ERR' }; } },
       cloudDebug: function () { return cloneObj(window.__PG_CLOUD__); },
       mergeMeta: function (a, b) { return mergeMetaSafe(a, b); },
       applySnapshot: function (snap, opts) { return applySnapshot(snap, opts || {}); },
@@ -13448,7 +13944,7 @@ window.__GAMES__ = [
   /* ---- 패치노트 데이터 (최신순) ---- */
   var PATCH_NOTES = [
     { ver: '9.0', date: '2026-12-27', title: '🚀 v9.0 초고퀄 게임 런처 대형 리마스터',
-      summary: '포켓 게임랜드가 진짜 게임 런처로 다시 태어났어! 시네마틱 히어로 · 검색/정렬/뷰 전환 · 즐겨찾기·인기 레일 · 랜덤 룰렛 · 플레이 통계 · 상세 프리뷰 · 공용 크레딧 · 애니메이션 팡팡까지 한 번에.',
+      summary: '포켓 게임랜드가 진짜 게임 런처로 다시 태어났어! 시네마틱 히어로 · 검색/정렬/뷰 전환 · 즐겨찾기 레일 · 랜덤 룰렛 · 플레이 통계 · 상세 프리뷰 · 공용 크레딧 · 애니메이션 팡팡까지 한 번에.',
       tags: ['신규 게임', '시스템', '대규모 개편', '버그 수정'],
       sections: [
         { tag: '신규 게임', items: [
@@ -13461,7 +13957,7 @@ window.__GAMES__ = [
         ] },
         { tag: '대규모 개편', items: [
           '✨ 초고퀄 게임 런처 로비 — 풀-블리드 시네마틱 히어로 쇼케이스(자동/스와이프 전환 · 라이팅 스윕 · Ken Burns 줌 · 마우스 패럴랙스 · ▶ 바로 플레이 · 54종 라이브 뱃지 · 상세 보기)',
-          '🧭 홈 섹션 재구성 — 히어로 → 📊 플레이 대시보드 → 이어서 하기 → ⭐ 즐겨찾기 레일 → 🔥 인기 TOP 레일 → 오늘의 추천 → 친구 → 멀티월드 → 전체 게임',
+          '🧭 홈 섹션 재구성 — 히어로 → 📊 플레이 대시보드 → 이어서 하기 → ⭐ 즐겨찾기 레일 → 오늘의 추천 → 친구 → 멀티월드 → 전체 게임',
           '🔎 실시간 검색 + 장르 칩(슬라이딩 필) + 정렬(내 순서/인기순/플레이 많은 순/최신순/이름순) + ▦ 카드 / ☰ 리스트 뷰 전환(기기에 저장)',
           '🎲 오늘의 랜덤 게임 룰렛 — 부드러운 슬롯 회전·감속 후 당첨 플래시·파티클과 ▶ 바로 플레이',
           '🎮 게임 상세 프리뷰 — 카드의 ⓘ 버튼 또는 카드를 길게 누르면 키아트·태그·인원·내 기록·랭크·즐겨찾기·플레이를 한눈에',
